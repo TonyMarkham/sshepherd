@@ -1,0 +1,25 @@
+[package]
+name                  = "sshepherd"
+version               = { workspace = true }
+edition               = { workspace = true }
+license               = { workspace = true }
+repository            = { workspace = true }
+description           = "Detect, start, stop and configure the SSH agent on Windows, Linux and macOS"
+
+[dependencies]
+clap                  = { workspace = true }
+error-location        = { workspace = true }
+rpassword             = { workspace = true }
+sshepherd-core        = { workspace = true }
+sshepherd-platform    = { workspace = true }
+thiserror             = { workspace = true }
+zeroize               = { workspace = true }
+
+[dev-dependencies]
+tempfile              = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys           = { workspace = true }
+
+[lints]
+workspace             = true

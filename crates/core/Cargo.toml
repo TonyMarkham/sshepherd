@@ -1,0 +1,20 @@
+[package]
+name                  = "sshepherd-core"
+version               = { workspace = true }
+edition               = { workspace = true }
+license               = { workspace = true }
+repository            = { workspace = true }
+description           = "The platform-neutral types and agent backend trait behind sshepherd"
+
+[dependencies]
+base64ct              = { workspace = true }
+error-location        = { workspace = true }
+sha2                  = { workspace = true }
+thiserror             = { workspace = true }
+zeroize               = { workspace = true }
+
+[dev-dependencies]
+tempfile              = { workspace = true }
+
+[lints]
+workspace             = true

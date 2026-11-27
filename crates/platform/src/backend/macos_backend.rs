@@ -1,0 +1,44 @@
+use crate::{
+    error::{Error as PlatformError, Result as PlatformResult},
+    operation::Operation,
+};
+
+use sshepherd_core::{AgentBackend, AgentStatus, DetectedAgent, Endpoint};
+
+/// Manages the `ssh-agent` that launchd starts for each user on demand on
+/// macOS.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct MacosBackend;
+
+impl AgentBackend for MacosBackend {
+    type Error = PlatformError;
+
+    fn detect(&self) -> Vec<DetectedAgent> {
+        // Detection is not written yet, so no agents are reported.
+        Vec::new()
+    }
+
+    fn status(&self) -> PlatformResult<AgentStatus> {
+        Err(PlatformError::not_implemented(Operation::Status))
+    }
+
+    fn start(&self) -> PlatformResult<Endpoint> {
+        Err(PlatformError::not_implemented(Operation::Start))
+    }
+
+    fn stop(&self) -> PlatformResult<()> {
+        Err(PlatformError::not_implemented(Operation::Stop))
+    }
+
+    fn enable(&self) -> PlatformResult<()> {
+        Err(PlatformError::not_implemented(Operation::Enable))
+    }
+
+    fn disable(&self) -> PlatformResult<()> {
+        Err(PlatformError::not_implemented(Operation::Disable))
+    }
+
+    fn set_autostart(&self, _enabled: bool) -> PlatformResult<()> {
+        Err(PlatformError::not_implemented(Operation::SetAutostart))
+    }
+}

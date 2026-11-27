@@ -1,0 +1,19 @@
+[package]
+name                  = "sshepherd-platform"
+version               = { workspace = true }
+edition               = { workspace = true }
+license               = { workspace = true }
+repository            = { workspace = true }
+description           = "The native SSH agent backends for Windows, Linux and macOS behind sshepherd"
+
+[dependencies]
+error-location        = { workspace = true }
+sshepherd-core        = { workspace = true }
+thiserror             = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+windows-service       = { workspace = true }
+windows-sys           = { workspace = true }
+
+[lints]
+workspace             = true
