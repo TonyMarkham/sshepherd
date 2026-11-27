@@ -21,20 +21,20 @@ Facts marked **(to verify)** haven't been checked on a real Windows machine yet.
 
 | Feature | Built | Verified | Next step |
 |---|---|---|---|
-| [`status`](#feature-status) | Yes | Run live | List other agents once detection exists; say how to install a missing agent |
-| [`start`](#feature-start) | Yes | Run live, on a running agent | Run live from a stopped agent |
-| [`stop`](#feature-stop) | Yes | Unit tests only | Run live with `--elevate`; say what happened to the keys |
-| [`enable`, `disable`](#feature-enable-disable) | Yes | Unit tests only | Run live with `--elevate` |
-| [`autostart`](#feature-autostart) | Yes | Unit tests only | Run live with `--elevate` |
+| [`status`](#feature-status) | Partly | Run live | Give the next step; say how to install a missing agent; list other agents once detection exists |
+| [`start`](#feature-start) | Partly | Run live, on a running agent | Say "already running" or "started"; then run live from a stopped agent |
+| [`stop`](#feature-stop) | Partly | Unit tests only | Say it stopped and that the keys are kept; then run live with `--elevate` |
+| [`enable`, `disable`](#feature-enable-disable) | Partly | Unit tests only | Print what changed and the next step; then run live with `--elevate` |
+| [`autostart`](#feature-autostart) | Partly | Unit tests only | Print the choice; then run live with `--elevate` |
 | [`--elevate`](#feature---elevate) | Yes | Unit tests for the command line only | Run live: the prompt, the output, the exit code, and declining |
 | [`setup`](#feature-setup) | No | No | Build: the SDDL change, `--dry-run` and `--undo` |
 | [Other-agent detection](#feature-other-agent-detection) | No | No | Build: the pipe's owner, Pageant, Git for Windows' agent |
-| [`keys list`](#feature-keys-list) | Yes | Run live with no keys anywhere | Run live with keys; add the locked-agent hint |
-| [`keys add`](#feature-keys-add) | Yes | Refusals run live | Add a real key live; then no-key defaults, `--lifetime`, `--confirm` |
-| [`keys remove`](#feature-keys-remove) | Yes | No-change cases run live | Remove real keys live; check they stay gone after a restart |
-| [`keys lock`, `keys unlock`](#feature-keys-lock-keys-unlock) | Yes | Unit tests only | Run live at a console; find out whether the agent supports locking |
-| [`keys generate`](#feature-keys-generate) | Yes | Refusals run live | Make a real key live; check its permissions with `icacls` |
-| [`keys add-new`](#feature-keys-add-new) | Yes | Refusal and help run live | Make and add a real key live |
+| [`keys list`](#feature-keys-list) | Partly | Run live with no keys anywhere | Add the locked-agent hint; then run live with keys |
+| [`keys add`](#feature-keys-add) | Partly | Refusals run live | Add the default keys when none is named, print "added", check for a terminal; then add a real key live |
+| [`keys remove`](#feature-keys-remove) | Partly | No-change cases run live | Say the removal is permanent; then remove real keys live |
+| [`keys lock`, `keys unlock`](#feature-keys-lock-keys-unlock) | Partly | Unit tests only | Fail at once with no terminal; then run live at a console |
+| [`keys generate`](#feature-keys-generate) | Partly | Refusals run live | Print the next step, check for a terminal; then make a real key live |
+| [`keys add-new`](#feature-keys-add-new) | Partly | Refusal and help run live | Close `keys add`'s and `keys generate`'s gaps; then make and add a real key live |
 | [`config`](#feature-config) | No | No | Build: the managed block and Git's `core.sshCommand` |
 | [`env`](#feature-env) | No | No | Build |
 | [`sudo-env`](#feature-sudo-env) | Not needed |  | Print that it isn't needed |
@@ -42,9 +42,15 @@ Facts marked **(to verify)** haven't been checked on a real Windows machine yet.
 | [Continuous integration](#feature-continuous-integration) | No | No | Add a `windows-latest` job |
 | [Platform README (`README_win.md`)](#feature-platform-readme-readme_winmd) | No | No | Write it |
 
+"Partly" means built, but not yet meeting its definition in [PLAN.md](PLAN.md#feature-definitions). The feature's section lists every gap.
+
 `just confidence` passes on Windows with 93 unit tests (core 37, cli 40, platform 16).
 
 > ## Features
+>
+> Each feature must meet its definition in [PLAN.md](PLAN.md#feature-definitions), including the rules for every feature: say what happened, including when nothing needed changing; name the fix in every error; fail at once when a prompt has no terminal; and exit with 0 or 1 as the definition says. Where the built code doesn't yet, the feature's **Gaps from the definition** part lists every difference, and its **Progress** part starts by closing them.
+>
+> One gap applies to every command: an argument error, such as `keys add` with no key, exits with code 2, clap's default. The definitions say 1.
 >
 >> ### Feature: `status`
 >>
@@ -60,9 +66,15 @@ Facts marked **(to verify)** haven't been checked on a real Windows machine yet.
 >>> #### Verified:
 >>> unit tests for the state and start-type mapping. Run live: "running (automatic) at `\\.\pipe\openssh-ssh-agent`".
 >>
+>>> #### Gaps from the definition:
+>>> - It shows no other agents, and doesn't say which agent `ssh` will use. Both need [other-agent detection](#feature-other-agent-detection).
+>>> - It gives no next step when the agent isn't usable.
+>>> - "not installed" doesn't say how to install the agent.
+>>
 >>> #### Progress:
->>> 1. Once `detect` exists, list the other agents under the native one, and say which one `ssh` will use. See [`detect`](#detect-other-agents).
+>>> 1. Give the next step when the agent isn't usable: `sshepherd enable --elevate` for a disabled agent, `sshepherd start` for a stopped one.
 >>> 2. Make "not installed" name the fix: add the OpenSSH Client optional feature (Settings → System → Optional features).
+>>> 3. Once other-agent detection exists, list the other agents under the native one, and say which one `ssh` will use.
 >
 >> ### Feature: `start`
 >>
@@ -83,8 +95,17 @@ Facts marked **(to verify)** haven't been checked on a real Windows machine yet.
 >>> #### Verified:
 >>> live, on a running agent. Unit tests for the poll interval.
 >>
+>>> #### Gaps from the definition:
+>>> - On an agent that's already running, it prints only the endpoint. It doesn't say the agent was already running.
+>>> - After starting, it prints only the endpoint. It doesn't say the agent started.
+>>> - A missing agent's error doesn't say how to install it.
+>>> - It never says how to make `ssh` find the agent. The Windows `ssh` always finds the pipe, so this matters only for Git for Windows' own `ssh`, which `config` will fix.
+>>
 >>> #### Progress:
->>> run it live from a stopped agent.
+>>> 1. Print "the SSH agent is already running at …" or "started the SSH agent at …".
+>>> 2. Make the missing-agent error say how to install the OpenSSH Client feature.
+>>> 3. Once `config` exists, point Git for Windows users at it.
+>>> 4. Run it live from a stopped agent.
 >
 >> ### Feature: `stop`
 >>
@@ -101,10 +122,15 @@ Facts marked **(to verify)** haven't been checked on a real Windows machine yet.
 >>> #### Verified:
 >>> unit tests only.
 >>
+>>> #### Gaps from the definition:
+>>> - It prints nothing on success.
+>>> - It doesn't say when the agent was already stopped.
+>>> - It doesn't say what happened to the keys: on Windows, they're kept and come back on the next start.
+>>
 >>> #### Progress:
->>> 1. Run `sshepherd stop --elevate` live, then `sshepherd start`, and confirm the keys come back.
->>> 2. Once `setup` exists, run `stop` without `--elevate`.
->>> 3. Make the success message say the keys are kept and come back on the next start.
+>>> 1. Print "stopped the SSH agent; its keys are kept and come back when it starts", or "the SSH agent is already stopped".
+>>> 2. Run `sshepherd stop --elevate` live, then `sshepherd start`, and confirm the keys come back.
+>>> 3. Once `setup` exists, run `stop` without `--elevate`.
 >
 >> ### Feature: `enable`, `disable`
 >>
@@ -120,8 +146,15 @@ Facts marked **(to verify)** haven't been checked on a real Windows machine yet.
 >>> #### Verified:
 >>> unit tests only.
 >>
+>>> #### Gaps from the definition:
+>>> - Neither prints anything on success.
+>>> - Neither says when the agent was already enabled or disabled.
+>>> - `enable` doesn't say that `sshepherd start` starts the agent.
+>>> - `disable` doesn't say that a running agent keeps running, or that `sshepherd stop` stops it.
+>>
 >>> #### Progress:
->>> run `enable --elevate` and `disable --elevate` live, checking each with `sc qc ssh-agent`, then restore the original start type.
+>>> 1. Print what changed, or that nothing needed changing, with the next step each definition names.
+>>> 2. Run `enable --elevate` and `disable --elevate` live, checking each with `sc qc ssh-agent`, then restore the original start type.
 >
 >> ### Feature: `autostart`
 >>
@@ -134,8 +167,12 @@ Facts marked **(to verify)** haven't been checked on a real Windows machine yet.
 >>> #### Verified:
 >>> unit tests only.
 >>
+>>> #### Gaps from the definition:
+>>> - It prints nothing on success, and doesn't say when the choice was already set.
+>>
 >>> #### Progress:
->>> run `autostart on --elevate` and `autostart off --elevate` live, checking each with `sc qc ssh-agent`.
+>>> 1. Print the new choice, or that it was already set.
+>>> 2. Run `autostart on --elevate` and `autostart off --elevate` live, checking each with `sc qc ssh-agent`.
 >
 >> ### Feature: `--elevate`
 >>
@@ -210,9 +247,12 @@ Facts marked **(to verify)** haven't been checked on a real Windows machine yet.
 >>> #### Verified:
 >>> unit tests for the protocol, scan and merge. Live with no keys anywhere: "no keys in the SSH agent, and no public key files in C:\Users\…\.ssh".
 >>
+>>> #### Gaps from the definition:
+>>> - It doesn't say when the agent may be locked. A locked agent lists no keys, so every file shows "not in agent".
+>>
 >>> #### Progress:
->>> 1. Run it live with a key file present and a key in the agent.
->>> 2. Add a hint when the agent might be locked. A locked agent lists no keys, so every file shows "not in agent".
+>>> 1. Add the locked-agent hint.
+>>> 2. Run it live with a key file present and a key in the agent.
 >
 >> ### Feature: `keys add`
 >>
@@ -228,15 +268,25 @@ Facts marked **(to verify)** haven't been checked on a real Windows machine yet.
 >>
 >>> #### Verified:
 >>> - Unit tests for finding the private key and building the command line.
->>> - Live refusals: a missing file, a `.pub` with no private key, a fingerprint with no key file, and no argument.
+>>> - Live refusals: a missing file, a `.pub` with no private key, and a fingerprint with no key file.
+>>> - Live with no key: refused, because the code requires one. That's a gap: the definition says it adds the default keys.
 >>> - Read-only check that `ssh-add` honours `SSH_AUTH_SOCK`.
 >>
+>>> #### Gaps from the definition:
+>>> - With no key, it refuses. The definition says it adds the standard key files in `~/.ssh` that exist.
+>>> - It has no `--lifetime` or `--confirm`.
+>>> - It doesn't print that the key was added, as `keys list` shows it. Only `ssh-add`'s own message appears.
+>>> - It doesn't say how long the agent keeps the key. On Windows, that's until it's removed, across restarts.
+>>> - A wrong passphrase doesn't say how to try again.
+>>> - With no terminal, `ssh-add` waits for a passphrase forever. The definition says fail at once.
+>>
 >>> #### Progress:
->>> 1. Add a throwaway key live, then check `keys list` shows it "in agent".
->>> 2. Add it again, and confirm "already holds" with no passphrase prompt.
->>> 3. Planned options:
->>>    - With no key, add the default keys, as plain `ssh-add` does.
->>>    - A key lifetime (`-t`), and confirm-on-use (`-c`) **(to verify that the Windows agent supports both)**.
+>>> 1. With no key, add the standard key files that exist, and refuse when there are none, naming `sshepherd keys generate`.
+>>> 2. Print "added {key}", and that the Windows agent keeps it until `keys remove` removes it.
+>>> 3. Check for a terminal before running `ssh-add`.
+>>> 4. Add `--lifetime` (`ssh-add -t`) and `--confirm` (`ssh-add -c`) **(to verify that the Windows agent supports both)**.
+>>> 5. Add a throwaway key live, then check `keys list` shows it "in agent".
+>>> 6. Add it again, and confirm "already holds" with no passphrase prompt.
 >
 >> ### Feature: `keys remove`
 >>
@@ -252,9 +302,13 @@ Facts marked **(to verify)** haven't been checked on a real Windows machine yet.
 >>> #### Verified:
 >>> unit tests for both requests and their replies. Live: a fingerprint the agent doesn't hold, a missing file, and no argument.
 >>
+>>> #### Gaps from the definition:
+>>> - It doesn't say that removal is permanent on Windows, where the agent stores keys across restarts.
+>>
 >>> #### Progress:
->>> 1. Live: add a throwaway key, remove it by file, add it, remove it by fingerprint, add it, and remove everything with `--all`.
->>> 2. Restart the service, and confirm the removed keys don't come back.
+>>> 1. Say the removal is permanent.
+>>> 2. Live: add a throwaway key, remove it by file, add it, remove it by fingerprint, add it, and remove everything with `--all`.
+>>> 3. Restart the service, and confirm the removed keys don't come back.
 >
 >> ### Feature: `keys lock`, `keys unlock`
 >>
@@ -275,10 +329,15 @@ Facts marked **(to verify)** haven't been checked on a real Windows machine yet.
 >>> #### Verified:
 >>> unit tests for the requests, the refusals, and the passphrase checks. Not run live; with no console, the prompt waits forever.
 >>
+>>> #### Gaps from the definition:
+>>> - With no terminal, the prompt waits forever. The definition says fail at once, with an error saying a terminal is needed.
+>>> - The definition wants separate errors: already locked, or can't be locked, for `lock`; a wrong passphrase, or not locked, for `unlock`. The agent gives the same refusal for each pair, so today each error gives both reasons. **Open question:** whether anything can tell them apart. If not, the definitions should say so.
+>>
 >>> #### Progress:
->>> 1. Live at a console: lock, check `keys list` shows no keys, unlock with a wrong passphrase, then unlock with the right one.
->>> 2. If the Windows agent doesn't support locking, make `lock` say so plainly, and record it in the plan.
->>> 3. Decide what happens without a console. One option: fail at once with "needs a terminal" instead of waiting.
+>>> 1. Check for a terminal before asking, and fail at once without one.
+>>> 2. Live at a console: lock, check `keys list` shows no keys, unlock with a wrong passphrase, then unlock with the right one.
+>>> 3. If the Windows agent doesn't support locking, make `lock` say so plainly, and record it in the plan.
+>>> 4. Settle the open question above, and update the definitions or the code.
 >
 >> ### Feature: `keys generate`
 >>
@@ -298,9 +357,15 @@ Facts marked **(to verify)** haven't been checked on a real Windows machine yet.
 >>> #### Verified:
 >>> unit tests for the path rules and the command line. Live: the `.pub` refusal and the existing-file refusal. `ssh-keygen` was reached, and waited for a passphrase.
 >>
+>>> #### Gaps from the definition:
+>>> - The output doesn't give the next step, `sshepherd keys add <path>`.
+>>> - With no terminal, `ssh-keygen` waits for a passphrase forever. The definition says fail at once.
+>>
 >>> #### Progress:
->>> 1. Live at a console: make a throwaway key, and check its permissions with `icacls`. Only the user, SYSTEM and Administrators should have access.
->>> 2. Check whether a key made by Git for Windows' `ssh-keygen` passes the Windows `ssh` permission check. That settles the reason for using the System32 copy.
+>>> 1. Print the next step, `sshepherd keys add <path>`.
+>>> 2. Check for a terminal before running `ssh-keygen`.
+>>> 3. Live at a console: make a throwaway key, and check its permissions with `icacls`. Only the user, SYSTEM and Administrators should have access.
+>>> 4. Check whether a key made by Git for Windows' `ssh-keygen` passes the Windows `ssh` permission check. That settles the reason for using the System32 copy.
 >
 >> ### Feature: `keys add-new`
 >>
@@ -316,8 +381,12 @@ Facts marked **(to verify)** haven't been checked on a real Windows machine yet.
 >>> #### Verified:
 >>> unit tests for argument parsing and the "made but not added" message. Live: the help text and the existing-file refusal.
 >>
+>>> #### Gaps from the definition:
+>>> - It has no `--lifetime` or `--confirm`, and it has `keys add`'s and `keys generate`'s other gaps, since it uses both.
+>>
 >>> #### Progress:
->>> live at a console, make and add a throwaway key, check `keys list`, then remove it.
+>>> 1. Close the gaps in `keys add` and `keys generate`, then add `--lifetime` and `--confirm` here too.
+>>> 2. Live at a console, make and add a throwaway key, check `keys list`, then remove it.
 >
 >> ### Feature: `config`
 >>
@@ -386,12 +455,13 @@ Facts marked **(to verify)** haven't been checked on a real Windows machine yet.
 
 ## Order of work on Windows
 
-1. Run every built command live at a console, with a throwaway key: the admin commands with `--elevate`, then add, list, remove, lock, unlock, generate and add-new. Record the results in this plan's status table.
-2. Settle the two open questions: lock support, and Git for Windows' `ssh-keygen` permissions.
-3. Build `setup`.
-4. Build `detect`, and list other agents in `status`.
-5. Write `README_win.md`.
-6. Build `config` (with the Git `core.sshCommand` fix) and `env`.
-7. Planned improvements: plain paths in errors, the locked-agent hint, `keys add` with no key, and `-t`/`-c`.
-8. CI on `windows-latest`.
-9. Bridge mode.
+1. Close every gap from the definitions that the feature sections list, and make argument errors exit with 1.
+2. Run every built command live at a console, with a throwaway key: the admin commands with `--elevate`, then add, list, remove, lock, unlock, generate and add-new. Record the results in the progress overview.
+3. Settle the open questions: lock support, telling lock and unlock refusals apart, and Git for Windows' `ssh-keygen` permissions.
+4. Build `setup`.
+5. Build other-agent detection, and list other agents in `status`.
+6. Write `README_win.md`.
+7. Build `config` (with the Git `core.sshCommand` fix) and `env`.
+8. Print plain paths in errors.
+9. CI on `windows-latest`.
+10. Bridge mode.

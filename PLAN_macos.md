@@ -55,6 +55,8 @@ Nothing in this plan has run on macOS yet. The shared code has a Unix path that 
 
 > ## Features
 >
+> Each feature is built to its definition in [PLAN.md](PLAN.md#feature-definitions), including the rules for every feature: say what happened, including when nothing needed changing; name the fix in every error; fail at once when a prompt has no terminal; and exit with 0 or 1 as the definition says. The shared code's gaps from the definitions are listed in [PLAN_win.md](PLAN_win.md), and closing them there closes them on macOS too.
+>
 >> ### First step: compile on macOS
 >>
 >>> #### Steps:
@@ -201,7 +203,7 @@ Nothing in this plan has run on macOS yet. The shared code has a Unix path that 
 >>> - The shared unit tests on macOS.
 >>> - Live: `ssh-add` a key, then check `keys list` shows it "in agent".
 >>
->>> #### Planned improvement:
+>>> #### Also required by the definition:
 >>> a hint when the agent may be locked. A locked agent lists no keys, so every file shows "not in agent".
 >
 >> ### Feature: `keys add`
@@ -218,9 +220,10 @@ Nothing in this plan has run on macOS yet. The shared code has a Unix path that 
 >>> - The shared unit tests, plus unit tests for the new options' command lines.
 >>> - Live: add with `--keychain`, stop the agent, run `--keychain-load`, and confirm the key is back with no prompt.
 >>
->>> #### Planned improvements:
->>> - With no key, add the default keys, as plain `ssh-add` does.
->>> - A key lifetime (`-t`), and confirm-on-use (`-c`) **(to verify that Apple's agent shows the confirm dialog)**.
+>>> #### Also required by the definition:
+>>> - With no key, add the standard key files in `~/.ssh` that exist, and refuse when there are none, naming `sshepherd keys generate`.
+>>> - `--lifetime` (`ssh-add -t`) and `--confirm` (`ssh-add -c`). **(To verify that Apple's agent shows the confirm dialog.)**
+>>> - Check for a terminal before running `ssh-add`, and fail at once without one.
 >
 >> ### Feature: `keys remove`
 >>
@@ -239,7 +242,7 @@ Nothing in this plan has run on macOS yet. The shared code has a Unix path that 
 >>> Apple's `ssh-agent` is OpenSSH's, and should support locking **(to verify)**.
 >>
 >>> #### Implementation:
->>> the shared code. `rpassword` reads from `/dev/tty`. The passphrase is wiped with `zeroize`.
+>>> the shared code. `rpassword` reads from `/dev/tty`. The passphrase is wiped with `zeroize`. With no terminal, both fail at once.
 >>
 >>> #### Verify:
 >>> live at a terminal: lock, list, unlock with a wrong passphrase, then unlock with the right one.
@@ -332,7 +335,7 @@ Nothing in this plan has run on macOS yet. The shared code has a Unix path that 
 4. Keychain support: `keys add --keychain` and `--keychain-load`.
 5. `start`, `stop`, `enable`, `disable` and `autostart`.
 6. `config` (with `--keychain`) and `env`.
-7. `detect`, and the conflict warnings.
+7. Other-agent detection, and the conflict warnings.
 8. CI on `macos-latest`.
 9. `--elevate`, `sudo-env` and `setup`.
 10. `README_macos.md`.

@@ -65,6 +65,8 @@ Nothing in this plan has run on Linux yet. The shared code (agent protocol clien
 
 > ## Features
 >
+> Each feature is built to its definition in [PLAN.md](PLAN.md#feature-definitions), including the rules for every feature: say what happened, including when nothing needed changing; name the fix in every error; fail at once when a prompt has no terminal; and exit with 0 or 1 as the definition says. The shared code's gaps from the definitions are listed in [PLAN_win.md](PLAN_win.md), and closing them there closes them on Linux too.
+>
 >> ### First step: compile on Linux
 >>
 >>> #### Steps:
@@ -218,7 +220,7 @@ Nothing in this plan has run on Linux yet. The shared code (agent protocol clien
 >>> - The shared unit tests, run on Linux.
 >>> - Live with a running agent: add a key with `ssh-add`, then check `keys list` shows it "in agent".
 >>
->>> #### Planned improvement:
+>>> #### Also required by the definition:
 >>> a hint when the agent may be locked. A locked OpenSSH agent lists no keys, so every file shows "not in agent".
 >
 >> ### Feature: `keys add`
@@ -233,9 +235,10 @@ Nothing in this plan has run on Linux yet. The shared code (agent protocol clien
 >>> - The shared unit tests on Linux.
 >>> - Live: add a throwaway key with a passphrase, then check `keys list`.
 >>
->>> #### Planned improvements:
->>> - With no key, add the default keys, as plain `ssh-add` does.
->>> - A key lifetime (`-t`), and confirm-on-use (`-c`). Confirming needs an askpass program, such as `ssh-askpass`, in a desktop session **(to verify)**.
+>>> #### Also required by the definition:
+>>> - With no key, add the standard key files in `~/.ssh` that exist, and refuse when there are none, naming `sshepherd keys generate`.
+>>> - `--lifetime` (`ssh-add -t`) and `--confirm` (`ssh-add -c`). Confirming needs an askpass program, such as `ssh-askpass`, in a desktop session **(to verify)**.
+>>> - Check for a terminal before running `ssh-add`, and fail at once without one.
 >
 >> ### Feature: `keys remove`
 >>
@@ -255,7 +258,7 @@ Nothing in this plan has run on Linux yet. The shared code (agent protocol clien
 >>> OpenSSH's `ssh-agent` supports locking. While locked, it lists no keys and signs nothing.
 >>
 >>> #### Implementation:
->>> the shared code. `rpassword` reads from `/dev/tty`. The passphrase is wiped with `zeroize`.
+>>> the shared code. `rpassword` reads from `/dev/tty`. The passphrase is wiped with `zeroize`. With no terminal, both fail at once.
 >>
 >>> #### Verify:
 >>> - The shared unit tests on Linux.
@@ -343,7 +346,7 @@ Nothing in this plan has run on Linux yet. The shared code (agent protocol clien
 >> ### Feature: Bridge mode
 >>
 >>> #### On Linux:
->>> not needed. Every Linux SSH client uses a Unix socket. WSL bridging belongs to the [Windows plan](PLAN_win.md#bridge-mode-design-b).
+>>> not needed. Every Linux SSH client uses a Unix socket. WSL bridging belongs to the [Windows plan](PLAN_win.md#feature-bridge-mode).
 >
 >> ### Feature: Continuous integration
 >>
@@ -372,7 +375,7 @@ Nothing in this plan has run on Linux yet. The shared code (agent protocol clien
 3. Run the key commands live against sshepherd's agent.
 4. `enable`, `disable` and `autostart` in systemd mode.
 5. `config` and `env`, so `ssh` finds the agent.
-6. `detect`, and the conflict warnings in `status`.
+6. Other-agent detection, and the conflict warnings in `status`.
 7. CI on `ubuntu-latest`, with the live key checks.
 8. `--elevate`, `sudo-env` and `setup`.
 9. `README_linux.md`.

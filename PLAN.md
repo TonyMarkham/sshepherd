@@ -676,29 +676,29 @@ Rules every command follows on every OS:
 
 | Feature | Windows | Linux | macOS |
 |---|---|---|---|
-| `status` | Built, run live | Planned | Planned |
-| `start` | Built, run live | Planned | Planned |
-| `stop` | Built, not run live | Planned | Planned |
-| `enable`, `disable` | Built, not run live | Planned (systemd mode) | Planned |
-| `autostart on\|off` | Built, not run live | Planned (systemd mode) | Planned; always on demand |
-| `--elevate` | Built, not run live | Planned (sudo) | Planned (sudo) |
-| `setup` | Planned (service permissions) | Planned (sudoers, system config) | Planned (sudoers, system config) |
-| `detect` (other agents) | Planned | Planned | Planned |
-| `keys list` | Built, run live with no keys | Shared code, never compiled | Shared code, never compiled |
-| `keys add` | Built, refusals run live | Shared code, never compiled | Shared code, never compiled |
-| `keys remove` | Built, no-change cases run live | Shared code, never compiled | Shared code, never compiled |
-| `keys lock`, `keys unlock` | Built, not run live | Shared code, never compiled | Shared code, never compiled |
-| `keys generate` | Built, refusals run live | Shared code, never compiled | Shared code, never compiled |
-| `keys add-new` | Built, refusals run live | Shared code, never compiled | Shared code, never compiled |
-| Keychain support | Not applicable | Not applicable | Planned |
-| `config` | Planned (Git `core.sshCommand` fix) | Planned (`IdentityAgent`) | Planned (`IdentityAgent`, `UseKeychain`) |
-| `env [--shell]` | Planned | Planned | Planned |
-| `sudo-env` | Not needed | Planned | Planned |
-| Bridge mode | Planned (WSL, MSYS, Pageant) | Not needed | Not needed |
-| CI | Planned (`windows-latest`) | Planned (`ubuntu-latest`) | Planned (`macos-latest`) |
-| Platform README | Planned (`README_win.md`, first) | Planned (`README_linux.md`) | Planned (`README_macos.md`) |
+| [`status`](#feature-status) | Partly built, run live | Planned | Planned |
+| [`start`](#feature-start) | Partly built, run live | Planned | Planned |
+| [`stop`](#feature-stop) | Partly built, not run live | Planned | Planned |
+| [`enable`](#feature-enable), [`disable`](#feature-disable) | Partly built, not run live | Planned (systemd mode) | Planned |
+| [`autostart`](#feature-autostart) | Partly built, not run live | Planned (systemd mode) | Planned; always on demand |
+| [`--elevate`](#feature---elevate) | Built, not run live | Planned (sudo) | Planned (sudo) |
+| [`setup`](#feature-setup) | Planned (service permissions) | Planned (sudoers, system config) | Planned (sudoers, system config) |
+| [Other-agent detection](#feature-other-agent-detection) | Planned | Planned | Planned |
+| [`keys list`](#feature-keys-list) | Partly built, run live with no keys | Shared code, never compiled | Shared code, never compiled |
+| [`keys add`](#feature-keys-add) | Partly built, refusals run live | Shared code, never compiled | Shared code, never compiled |
+| [`keys remove`](#feature-keys-remove) | Partly built, no-change cases run live | Shared code, never compiled | Shared code, never compiled |
+| [`keys lock`](#feature-keys-lock), [`keys unlock`](#feature-keys-unlock) | Partly built, not run live | Shared code, never compiled | Shared code, never compiled |
+| [`keys generate`](#feature-keys-generate) | Partly built, refusals run live | Shared code, never compiled | Shared code, never compiled |
+| [`keys add-new`](#feature-keys-add-new) | Partly built, refusals run live | Shared code, never compiled | Shared code, never compiled |
+| [Keychain support](#feature-keychain-support) | Not applicable | Not applicable | Planned |
+| [`config`](#feature-config) | Planned (Git `core.sshCommand` fix) | Planned (`IdentityAgent`) | Planned (`IdentityAgent`, `UseKeychain`) |
+| [`env`](#feature-env) | Planned | Planned | Planned |
+| [`sudo-env`](#feature-sudo-env) | Not needed | Planned | Planned |
+| [Bridge mode](#feature-bridge-mode) | Planned (WSL, MSYS, Pageant) | Not needed | Not needed |
+| [Continuous integration](#feature-continuous-integration) | Planned (`windows-latest`) | Planned (`ubuntu-latest`) | Planned (`macos-latest`) |
+| [Platform READMEs](#feature-platform-readmes) | Planned (`README_win.md`, first) | Planned (`README_linux.md`) | Planned (`README_macos.md`) |
 
-"Built" means it passes `just confidence` on Windows, with 93 unit tests (core 37, cli 40, platform 16). "Run live" means run against the real agent on the development machine. That machine's agent was running and empty, with no key files in `~/.ssh`. No real key has been added, removed, locked, unlocked or generated yet.
+"Built" means it passes `just confidence` on Windows, with 93 unit tests (core 37, cli 40, platform 16), and meets its definition. "Partly built" means built, but not yet meeting its definition; [PLAN_win.md](PLAN_win.md) lists every gap. Every command also has one shared gap: an argument error exits with code 2, clap's default, where the definitions say 1. "Run live" means run against the real agent on the development machine. That machine's agent was running and empty, with no key files in `~/.ssh`. No real key has been added, removed, locked, unlocked or generated yet.
 
 ## Shared architecture
 
@@ -899,19 +899,15 @@ So far they've only run on Windows. Each OS plan adds its own tests and live che
 
 Proposed. The first step on each platform is to prove what exists, then build on it.
 
-1. **Windows: verify.** Run every built command live at a console with a throwaway key. Settle whether the Windows agent supports locking, and whether Git for Windows' `ssh-keygen` sets usable permissions. ([PLAN_win.md](PLAN_win.md))
-2. **Windows: finish the agent.** `setup`, `detect`, then `README_win.md`.
+1. **Windows: meet the definitions, then verify.** Close every gap PLAN_win.md lists, and make argument errors exit with 1. Then run every built command live at a console with a throwaway key. Settle whether the Windows agent supports locking, and whether Git for Windows' `ssh-keygen` sets usable permissions. ([PLAN_win.md](PLAN_win.md))
+2. **Windows: finish the agent.** `setup`, other-agent detection, then `README_win.md`.
 3. **Linux: compile and build the backend.** Compile on Linux, then `status`, `start` and `stop`, then the key commands live, then `enable`, `disable` and `autostart`. ([PLAN_linux.md](PLAN_linux.md))
 4. **CI on all three runners.** Linux and Windows runners can verify the key commands against a real agent on every change.
 5. **macOS: compile and build the backend.** Including running `/usr/bin` tools by full path, and Keychain. ([PLAN_macos.md](PLAN_macos.md))
 6. **`config` and `env` on all three.**
-7. **`detect` and conflict warnings on Linux and macOS.**
+7. **Other-agent detection and conflict warnings on Linux and macOS.**
 8. **`--elevate`, `sudo-env` and `setup` on Linux and macOS.**
-9. **Improvements on every OS:**
-   - plain paths in errors (today they print in Rust's debug form, with doubled backslashes on Windows)
-   - the locked-agent hint in `keys list`
-   - `keys add` with no key adding the default keys
-   - `ssh-add -t` and `-c`
+9. **Plain paths in errors, on every OS.** Today they print in Rust's debug form, with doubled backslashes on Windows.
 10. **Docs:** `README_win.md` is already in step 2. Then `README_linux.md` and `README_macos.md`, then a short `README.md` that summarises them and points to each.
 11. **Publishing:** give the path dependencies versions, then publish `sshepherd-core` and `sshepherd-platform` before `sshepherd`.
 12. **Bridge mode on Windows** (design B).
@@ -933,7 +929,7 @@ Proposed. The first step on each platform is to prove what exists, then build on
   - `targets`, `check-cross`, `build`, `release`
 - **The review hook** (`.claude/hooks/review_on_stop.py`) checks each change against `.claude/review/rules.md`.
 - **A stale build cache** can make cargo report missing items that exist. Touching each crate's root file (`lib.rs`, `main.rs`) clears it.
-- **Nothing is committed to git yet.**
+- **Git:** the first commit, `c73cd81` ("Initial commit"), holds the code and these plans.
 - **`SSH-TOOL-PLAN.md`** is the earlier single plan. These four plans replace it, and it's kept unchanged for reference.
 
 ## Prior art
