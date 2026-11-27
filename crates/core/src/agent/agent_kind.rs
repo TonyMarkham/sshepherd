@@ -16,4 +16,12 @@ pub enum AgentKind {
     Bitwarden,
     /// Pageant, the agent that comes with PuTTY on Windows.
     Pageant,
+    /// The `ssh-agent` that Git for Windows ships, which serves an emulated
+    /// Unix socket that only Git's own programs can reach.
+    GitForWindows,
+    /// A program none of the other kinds names. [`DetectedAgent::program`]
+    /// names it when it is known.
+    ///
+    /// [`DetectedAgent::program`]: crate::DetectedAgent::program
+    Other,
 }

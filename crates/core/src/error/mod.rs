@@ -96,7 +96,7 @@ pub enum Error {
     },
 
     /// The folder holding key files could not be listed.
-    #[error("failed to list the key folder {path:?}: {source} {location}")]
+    #[error("failed to list the key folder {}: {source} {location}", .path.display())]
     KeyDirectoryRead {
         /// The folder that failed to list.
         path: PathBuf,
@@ -108,7 +108,7 @@ pub enum Error {
     },
 
     /// A public key file could not be read.
-    #[error("failed to read the public key file {path:?}: {source} {location}")]
+    #[error("failed to read the public key file {}: {source} {location}", .path.display())]
     KeyFileRead {
         /// The file that failed to read.
         path: PathBuf,
@@ -129,7 +129,7 @@ pub enum Error {
     },
 
     /// A `.pub` file does not hold a public key in OpenSSH's one-line format.
-    #[error("skipped {path:?}: it is not an OpenSSH public key file {location}")]
+    #[error("skipped {}: it is not an OpenSSH public key file {location}", .path.display())]
     KeyFileMalformed {
         /// The file that could not be parsed.
         path: PathBuf,

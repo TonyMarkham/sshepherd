@@ -1,4 +1,5 @@
 use crate::{
+    backend::windows_detection,
     error::{Error as PlatformError, Result as PlatformResult},
     operation::Operation,
 };
@@ -33,7 +34,13 @@ const SERVICE_NAME: &str = "ssh-agent";
 /// The named pipe the Win32-OpenSSH agent serves. The name is fixed by
 /// Win32-OpenSSH, and its `ssh` and `ssh-add` connect to it when
 /// `SSH_AUTH_SOCK` is not set.
-const PIPE_PATH: &str = r"\\.\pipe\openssh-ssh-agent";
+pub(crate) const PIPE_PATH: &str = r"\\.\pipe\openssh-ssh-agent";
+
+/// How to install the agent's service, in the words `PLAN_win.md` gives.
+/// The service comes with the OpenSSH Client optional feature, so a missing
+/// agent is fixed by adding that feature.
+pub const INSTALL_HINT: &str =
+    "add the OpenSSH Client optional feature in Settings, under System, then Optional features";
 
 /// While a service is starting or stopping, it is polled every
 /// `wait_hint / POLL_DIVISOR`, kept between [`MIN_POLL_INTERVAL`] and
@@ -58,8 +65,7 @@ impl AgentBackend for WindowsBackend {
     type Error = PlatformError;
 
     fn detect(&self) -> Vec<DetectedAgent> {
-        // Detection is not written yet, so no agents are reported.
-        Vec::new()
+        windows_detection::detect()
     }
 
     fn status(&self) -> PlatformResult<AgentStatus> {
@@ -186,6 +192,13 @@ pub(crate) fn startup_type(start_type: ServiceStartType) -> StartupType {
 /// Where clients reach the agent while its service is running.
 pub(crate) fn endpoint() -> Endpoint {
     Endpoint::NamedPipe(PathBuf::from(PIPE_PATH))
+}
+
+/// The process ID of the agent's service while it is running, or `None`
+/// when it is not running or cannot be asked.
+pub(crate) fn service_process_id() -> Option<u32> {
+    let service = open_service(ServiceAccess::QUERY_STATUS, Operation::Status).ok()??;
+    query_status(&service).ok()?.process_id
 }
 
 /// Opens the agent's service with `access`, or returns `None` when it is not

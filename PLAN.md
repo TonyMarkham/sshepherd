@@ -841,20 +841,20 @@ A summary of each OS plan's progress overview, which is the source for its colum
 
 | Feature | Windows | Linux | macOS |
 |---|---|---|---|
-| [`status`](#feature-status) | Partly built, run live | Planned | Planned |
-| [`start`](#feature-start) | Partly built, run live | Planned | Planned |
-| [`stop`](#feature-stop) | Partly built, not run live | Planned | Planned |
-| [`enable`](#feature-enable), [`disable`](#feature-disable) | Partly built, not run live | Planned (systemd mode) | Planned |
-| [`autostart`](#feature-autostart) | Partly built, not run live | Planned (systemd mode) | Planned; always on demand |
+| [`status`](#feature-status) | Built, run live | Planned | Planned |
+| [`start`](#feature-start) | Built, run live | Planned | Planned |
+| [`stop`](#feature-stop) | Built, refusal run live | Planned | Planned |
+| [`enable`](#feature-enable), [`disable`](#feature-disable) | Built, no-change and refusal cases run live | Planned (systemd mode) | Planned |
+| [`autostart`](#feature-autostart) | Built, no-change and refusal cases run live | Planned (systemd mode) | Planned; always on demand |
 | [`--elevate`](#feature---elevate) | Built, not run live | Planned (sudo) | Planned (sudo) |
 | [`setup`](#feature-setup) | Planned (enable, autostart, service permissions) | Planned (sudoers, system config) | Planned (sudoers, system config) |
-| [Other-agent detection](#feature-other-agent-detection) | Planned | Planned | Planned |
-| [`keys list`](#feature-keys-list) | Partly built, run live with no keys | Shared code, never compiled | Shared code, never compiled |
-| [`keys add`](#feature-keys-add) | Partly built, refusals run live | Shared code, never compiled | Shared code, never compiled |
-| [`keys remove`](#feature-keys-remove) | Partly built, no-change cases run live | Shared code, never compiled | Shared code, never compiled |
-| [`keys lock`](#feature-keys-lock), [`keys unlock`](#feature-keys-unlock) | Partly built; the Windows agent doesn't support locking | Shared code, never compiled | Shared code, never compiled |
-| [`keys generate`](#feature-keys-generate) | Partly built, refusals run live | Shared code, never compiled | Shared code, never compiled |
-| [`keys add-new`](#feature-keys-add-new) | Partly built, refusals run live | Shared code, never compiled | Shared code, never compiled |
+| [Other-agent detection](#feature-other-agent-detection) | Built, run live with the native agent and a stand-in Git for Windows socket | Planned | Planned |
+| [`keys list`](#feature-keys-list) | Built, run live with no keys | Shared code, never compiled | Shared code, never compiled |
+| [`keys add`](#feature-keys-add) | Built, refusals run live | Shared code, never compiled | Shared code, never compiled |
+| [`keys remove`](#feature-keys-remove) | Built, no-change cases run live | Shared code, never compiled | Shared code, never compiled |
+| [`keys lock`](#feature-keys-lock), [`keys unlock`](#feature-keys-unlock) | Built, no-terminal refusals run live; the Windows agent doesn't support locking | Shared code, never compiled | Shared code, never compiled |
+| [`keys generate`](#feature-keys-generate) | Built, refusals run live | Shared code, never compiled | Shared code, never compiled |
+| [`keys add-new`](#feature-keys-add-new) | Built, refusals run live | Shared code, never compiled | Shared code, never compiled |
 | [Keychain support](#feature-keychain-support) | Not applicable | Not applicable | Planned |
 | [`config`](#feature-config) | Planned | Planned (`IdentityAgent`) | Planned (`IdentityAgent`, `UseKeychain`) |
 | [`env`](#feature-env) | Planned | Planned | Planned |
@@ -863,7 +863,7 @@ A summary of each OS plan's progress overview, which is the source for its colum
 | [Continuous integration](#feature-continuous-integration) | Planned (`windows-latest`) | Planned (`ubuntu-latest`) | Planned (`macos-latest`) |
 | [Platform READMEs](#feature-platform-readmes) | Planned (`README_win.md`, first) | Planned (`README_linux.md`) | Planned (`README_macos.md`) |
 
-"Built" means it passes `just confidence` on Windows, with 93 unit tests (core 37, cli 40, platform 16), and meets its definition. "Partly built" means built, but not yet meeting its definition; [PLAN_win.md](PLAN_win.md) lists every gap. Every command also has two shared gaps: an argument error exits with code 2, clap's default, where the definitions say 1; and errors print paths in Rust's debug form, quoted and with doubled backslashes. "Run live" means run against the real agent on the development machine. That machine's agent was running and empty, with no key files in `~/.ssh`. No real key has been added, removed, locked, unlocked or generated yet.
+"Built" means it passes `just confidence` on Windows, with 121 unit tests (core 37, cli 56, platform 28), and meets its definition. "Partly built" means built, but not yet meeting its definition; [PLAN_win.md](PLAN_win.md) lists every gap. "Run live" means run against the real agent on the development machine. That machine's agent was running and empty, with no key files in `~/.ssh`. No real key has been added, removed, locked, unlocked or generated yet.
 
 ## Shared architecture
 
@@ -899,7 +899,7 @@ pub trait AgentBackend {
 - `AgentState` is `Stopped`, `Starting`, `Stopping` or `Running(Endpoint)`.
 - `StartupType` is `Disabled`, `Manual` or `Automatic`.
 - `Endpoint` is `UnixSocket(path)` or `NamedPipe(path)`. `Endpoint::path` gives the value `SSH_AUTH_SOCK` takes.
-- `DetectedAgent` carries an `AgentKind`: `Native`, `GnomeKeyring`, `GpgAgent`, `OnePassword`, `Bitwarden` or `Pageant`. Other-agent detection needs more kinds than these, such as Git for Windows' agent, and each OS plan lists the ones it adds.
+- `DetectedAgent` carries an `AgentKind`: `Native`, `GnomeKeyring`, `GpgAgent`, `OnePassword`, `Bitwarden`, `Pageant`, `GitForWindows` or `Other`. It also carries the agent's endpoint, whether it answered, whether `ssh` uses it, and, for `Other`, the program's file name when it's known. Each OS plan lists the kinds it finds.
 - `Operation` names each backend operation in errors.
 
 ### Agent protocol client
@@ -969,20 +969,22 @@ The CLI turns errors the user can fix into errors that name the fix:
 | From | Becomes |
 |---|---|
 | `ServiceDisabled` | "the SSH agent is disabled; run `sshepherd enable --elevate` first" |
+| `ServiceMissing` | "the SSH agent is not installed; {install}", with `{install}` given only on Windows so far |
+| `ServiceStalled { operation }` | "the SSH agent stopped making progress while starting", or "while stopping" |
 | `AccessDenied { operation }` | "{operation} needs administrator rights; run it again with --elevate" |
 | An agent that isn't running | "the SSH agent is {state}; run `sshepherd start` first" |
 | A key the agent doesn't hold | "the SSH agent does not hold {fingerprint}; `sshepherd keys list` shows the keys it does" |
 | A missing private key | "there is no private key file at {path}; `sshepherd keys list` shows your key files" |
 | A new key that couldn't be added | "the new key at {path} was made but not added to the SSH agent: {reason}; `sshepherd keys add {path}` adds it" |
 
-Any other error keeps its message. `main` prints it with Display and exits with code 1.
+Any other error keeps its message. `main` prints it with Display and exits with code 1. An argument error exits with 1 too, rather than clap's own 2, and `--help` and `--version` exit with 0. Paths in errors print as the OS shows them.
 
 ### Dependencies
 
 | Crate | For | Licence |
 |---|---|---|
 | `windows-service` 0.8 | The Windows service manager | MIT or Apache-2.0 |
-| `windows-sys` 0.61 | Elevation, the console, the service's start type | MIT or Apache-2.0 |
+| `windows-sys` 0.61 | Elevation, the console, the service's start type, and naming a pipe's server process | MIT or Apache-2.0 |
 | `sha2`, `base64ct` | Fingerprints and key data | MIT or Apache-2.0 |
 | `clap` 4 | The CLI | MIT or Apache-2.0 |
 | `rpassword` 7.5 | Reading the lock passphrase without showing it | Apache-2.0 |
@@ -1031,7 +1033,7 @@ The [rules for every feature](#rules-for-every-feature) hold them: admin only wh
 
 ## Tests that cover every OS
 
-The 93 unit tests cover:
+The 121 unit tests cover:
 - **The agent protocol, against a fake agent:**
   - the bytes sent for list, remove, remove-all, lock and unlock
   - success and refusal replies
@@ -1047,9 +1049,13 @@ The 93 unit tests cover:
   - the passphrase checks
   - `generate`/`add-new` argument parsing
   - `keys list` rows
-  - the error conversions and messages
+  - the next step `status` gives
+  - the standard key files `keys add` takes when no key is named, and their order
+  - telling an agent that closed the connection from one that refused
+  - the error conversions and messages, including plain paths
   - the Windows elevation command line
 - **The platform:**
+  - Windows detection: where `ssh` looks, pipes and socket files, comparing endpoints, emulated sockets' ports, and each program's kind
   - the Windows service state and start-type mapping
   - the poll interval
   - the `ssh-keygen` and `ssh-add` command lines, including `SSH_AUTH_SOCK`
@@ -1060,7 +1066,7 @@ So far they've only run on Windows. Each OS plan adds its own tests and live che
 
 This follows the milestones of the original plan. The first step on each platform is to prove what exists, then build on it.
 
-1. **Windows agent (milestone 2).** Close every gap PLAN_win.md lists, and make argument errors exit with 1. Run every built command live at a console with a throwaway key. Then build `setup` and other-agent detection, print plain paths in errors, and write `README_win.md`. ([PLAN_win.md](PLAN_win.md))
+1. **Windows agent (milestone 2).** Close every gap PLAN_win.md lists. Run every built command live at a console with a throwaway key. Then build `setup`, run other-agent detection live with each other agent, and write `README_win.md`. ([PLAN_win.md](PLAN_win.md))
 2. **macOS and Linux (milestone 3).** Compile on both. Build each backend: `status`, `start`, `stop`, `enable`, `disable` and `autostart`, then other-agent detection and conflict warnings. Run the key commands live on each, then write `README_linux.md` and `README_macos.md`. ([PLAN_linux.md](PLAN_linux.md), [PLAN_macos.md](PLAN_macos.md))
 3. **Config and shell integration (milestone 4).** `config` and `env` on all three, then `sudo-env`, `setup` and `--elevate` on Linux and macOS.
 4. **Key operations (milestone 5).** The key commands are built on Windows. Close any gaps left on Linux and macOS, and add Keychain support on macOS.

@@ -7,13 +7,17 @@ pub(crate) use crate::error::result::Result;
 // ---------------------------------------------------------------------------------------------- //
 
 use sshepherd_core::{AgentState, Error as CoreError, KeyFingerprint};
+#[cfg(windows)]
+use sshepherd_platform::INSTALL_HINT;
 use sshepherd_platform::{Error as PlatformError, Operation};
 
 use error_location::ErrorLocation;
 use std::{
+    fmt::Display,
     io,
     panic::Location,
     path::{Path, PathBuf},
+    process::ExitStatus,
 };
 
 /// Every error this crate reports to the user.
@@ -57,9 +61,28 @@ pub(crate) enum Error {
         location: ErrorLocation,
     },
 
-    /// The agent is not installed, so there is nothing to talk to.
-    #[error("the SSH agent is not installed {location}")]
+    /// The agent is not installed, so there is nothing to talk to. On
+    /// Windows the message also says how to install it.
+    #[cfg_attr(
+        windows,
+        error("the SSH agent is not installed; {} {location}", INSTALL_HINT)
+    )]
+    #[cfg_attr(not(windows), error("the SSH agent is not installed {location}"))]
     AgentNotInstalled {
+        /// Where the error was raised.
+        location: ErrorLocation,
+    },
+
+    /// The agent stopped reporting progress before it finished starting.
+    #[error("the SSH agent stopped making progress while starting {location}")]
+    StartStalled {
+        /// Where the error was raised.
+        location: ErrorLocation,
+    },
+
+    /// The agent stopped reporting progress before it finished stopping.
+    #[error("the SSH agent stopped making progress while stopping {location}")]
+    StopStalled {
         /// Where the error was raised.
         location: ErrorLocation,
     },
@@ -77,7 +100,7 @@ pub(crate) enum Error {
 
     /// The agent refused to lock.
     #[error(
-        "the SSH agent refused to lock; it may be locked already, or may not support locking {location}"
+        "the SSH agent refused to lock; it may be locked already, or may not allow locking {location}"
     )]
     LockRefused {
         /// Where the error was raised.
@@ -86,9 +109,27 @@ pub(crate) enum Error {
 
     /// The agent refused to unlock.
     #[error(
-        "the SSH agent refused to unlock; the passphrase may be wrong, or the agent was not locked {location}"
+        "the SSH agent refused to unlock; the passphrase may be wrong, or the agent was not locked; `sshepherd keys unlock` tries again {location}"
     )]
     UnlockRefused {
+        /// Where the error was raised.
+        location: ErrorLocation,
+    },
+
+    /// The agent closed the connection instead of answering a lock or unlock
+    /// request, as the Windows agent does, because it does not handle them.
+    #[error("the SSH agent doesn't support locking {location}")]
+    LockingUnsupported {
+        /// Where the error was raised.
+        location: ErrorLocation,
+    },
+
+    /// The command must ask for a passphrase, but there is no terminal to ask
+    /// at, so it stops at once instead of waiting forever.
+    #[error("{command} needs a terminal to ask for a passphrase {location}")]
+    NoTerminal {
+        /// The sshepherd command as typed, such as `keys lock`.
+        command: &'static str,
         /// Where the error was raised.
         location: ErrorLocation,
     },
@@ -119,7 +160,8 @@ pub(crate) enum Error {
 
     /// The new key's name ends in `.pub`, which is the public key's name.
     #[error(
-        "{path:?} names a public key; give the private key's name, without .pub, and the .pub is made beside it {location}"
+        "{} names a public key; give the private key's name, without .pub, and the .pub is made beside it {location}",
+        .path.display()
     )]
     KeyNameIsPublic {
         /// The name that was given.
@@ -138,7 +180,8 @@ pub(crate) enum Error {
 
     /// The private key file to add is not there.
     #[error(
-        "there is no private key file at {path:?}; `sshepherd keys list` shows your key files {location}"
+        "there is no private key file at {}; `sshepherd keys list` shows your key files {location}",
+        .path.display()
     )]
     PrivateKeyMissing {
         /// Where the private key was looked for.
@@ -149,13 +192,41 @@ pub(crate) enum Error {
 
     /// No key file in the `.ssh` folder has the fingerprint given.
     #[error(
-        "no key file in {folder:?} has the fingerprint {fingerprint}; give the key file's path instead {location}"
+        "no key file in {} has the fingerprint {fingerprint}; give the key file's path instead {location}",
+        .folder.display()
     )]
     FingerprintNotOnDisk {
         /// The fingerprint that was given.
         fingerprint: KeyFingerprint,
         /// The folder that was searched.
         folder: PathBuf,
+        /// Where the error was raised.
+        location: ErrorLocation,
+    },
+
+    /// `keys add` was given no key, and none of the standard key files is in
+    /// the `.ssh` folder.
+    #[error(
+        "no standard key files in {}; `sshepherd keys generate` makes one {location}",
+        .folder.display()
+    )]
+    NoStandardKeys {
+        /// The folder that was searched.
+        folder: PathBuf,
+        /// Where the error was raised.
+        location: ErrorLocation,
+    },
+
+    /// `ssh-add` ran but did not add the key, as for a wrong passphrase.
+    #[error(
+        "ssh-add stopped with {status}; its message above says why, and `sshepherd keys add {}` tries again {location}",
+        .path.display()
+    )]
+    SshAddFailed {
+        /// How `ssh-add` ended.
+        status: ExitStatus,
+        /// The private key it was given.
+        path: PathBuf,
         /// Where the error was raised.
         location: ErrorLocation,
     },
@@ -177,7 +248,8 @@ pub(crate) enum Error {
 
     /// A file the new key would write is already there.
     #[error(
-        "{path:?} already exists, so no key was made; give the new key another name, such as `github` {location}"
+        "{} already exists, so no key was made; give the new key another name, such as `github` {location}",
+        .path.display()
     )]
     KeyFileExists {
         /// The file that is already there.
@@ -188,7 +260,7 @@ pub(crate) enum Error {
 
     /// Whether a file the new key would write is already there could not be
     /// checked.
-    #[error("failed to check whether {path:?} exists: {source} {location}")]
+    #[error("failed to check whether {} exists: {source} {location}", .path.display())]
     KeyPathCheck {
         /// The file that was checked.
         path: PathBuf,
@@ -200,7 +272,7 @@ pub(crate) enum Error {
     },
 
     /// The `.ssh` folder could not be made.
-    #[error("failed to make the folder {path:?}: {source} {location}")]
+    #[error("failed to make the folder {}: {source} {location}", .path.display())]
     KeyFolderCreate {
         /// The folder that could not be made.
         path: PathBuf,
@@ -379,6 +451,24 @@ impl Error {
         }
     }
 
+    /// Builds [`Error::LockingUnsupported`], recording the caller's location.
+    #[track_caller]
+    pub(crate) fn locking_unsupported() -> Self {
+        Self::LockingUnsupported {
+            location: ErrorLocation::from(Location::caller()),
+        }
+    }
+
+    /// Builds [`Error::NoTerminal`] for `command`, recording the caller's
+    /// location.
+    #[track_caller]
+    pub(crate) fn no_terminal(command: &'static str) -> Self {
+        Self::NoTerminal {
+            command,
+            location: ErrorLocation::from(Location::caller()),
+        }
+    }
+
     /// Builds [`Error::PassphraseEmpty`], recording the caller's location.
     #[track_caller]
     pub(crate) fn passphrase_empty() -> Self {
@@ -440,11 +530,30 @@ impl Error {
         }
     }
 
+    /// Builds [`Error::NoStandardKeys`], recording the caller's location.
+    #[track_caller]
+    pub(crate) fn no_standard_keys(folder: PathBuf) -> Self {
+        Self::NoStandardKeys {
+            folder,
+            location: ErrorLocation::from(Location::caller()),
+        }
+    }
+
+    /// Builds [`Error::SshAddFailed`], recording the caller's location.
+    #[track_caller]
+    pub(crate) fn ssh_add_failed(status: ExitStatus, path: PathBuf) -> Self {
+        Self::SshAddFailed {
+            status,
+            path,
+            location: ErrorLocation::from(Location::caller()),
+        }
+    }
+
     /// Builds [`Error::KeyMadeNotAdded`] from the error that stopped the new
     /// key at `path` being added, keeping that error as its message and
     /// recording the caller's location.
     #[track_caller]
-    pub(crate) fn key_made_not_added(path: &Path, source: &PlatformError) -> Self {
+    pub(crate) fn key_made_not_added(path: &Path, source: &dyn Display) -> Self {
         Self::KeyMadeNotAdded {
             path: path.to_path_buf(),
             message: source.to_string(),
@@ -591,16 +700,27 @@ impl From<CoreError> for Error {
 }
 
 impl From<PlatformError> for Error {
-    /// Turns the errors the user can fix with another sshepherd command into
-    /// errors that name that command: [`Error::AgentDisabled`] for a disabled
-    /// agent and [`Error::NeedsElevation`] for a refused operation. Every
-    /// other error is kept as its message in [`Error::Backend`]. Records the
-    /// caller's location, which for `?` is where `?` is used.
+    /// Turns the platform errors that a feature's definition words itself
+    /// into this crate's own: [`Error::AgentDisabled`] for a disabled agent,
+    /// [`Error::AgentNotInstalled`] for a missing one, [`Error::StartStalled`]
+    /// and [`Error::StopStalled`] for one that stopped making progress, and
+    /// [`Error::NeedsElevation`] for a refused operation. Every other error is
+    /// kept as its message in [`Error::Backend`]. Records the caller's
+    /// location, which for `?` is where `?` is used.
     #[track_caller]
     fn from(source: PlatformError) -> Self {
         let location = ErrorLocation::from(Location::caller());
         match &source {
             PlatformError::ServiceDisabled { .. } => Self::AgentDisabled { location },
+            PlatformError::ServiceMissing { .. } => Self::AgentNotInstalled { location },
+            PlatformError::ServiceStalled {
+                operation: Operation::Start,
+                ..
+            } => Self::StartStalled { location },
+            PlatformError::ServiceStalled {
+                operation: Operation::Stop,
+                ..
+            } => Self::StopStalled { location },
             PlatformError::AccessDenied { operation, .. } => Self::NeedsElevation {
                 operation: *operation,
                 location,

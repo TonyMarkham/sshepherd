@@ -162,7 +162,7 @@ pub enum Error {
     },
 
     /// An OpenSSH program is not installed where it was looked for.
-    #[error("{path:?} was not found; install the OpenSSH client first {location}")]
+    #[error("{} was not found; install the OpenSSH client first {location}", .path.display())]
     ProgramMissing {
         /// Where the program was looked for.
         path: PathBuf,
@@ -171,7 +171,7 @@ pub enum Error {
     },
 
     /// An OpenSSH program could not be started.
-    #[error("failed to start {path:?}: {source} {location}")]
+    #[error("failed to start {}: {source} {location}", .path.display())]
     ProgramLaunch {
         /// The program that was run.
         path: PathBuf,
@@ -184,7 +184,7 @@ pub enum Error {
 
     /// An OpenSSH program ran but reported a failure. It prints its own
     /// reason to the terminal it shares with sshepherd.
-    #[error("{program} stopped with {status}; its own message above says why {location}")]
+    #[error("{program} stopped with {status}; its message above says why {location}")]
     ProgramFailed {
         /// The program that failed.
         program: &'static str,

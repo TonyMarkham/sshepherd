@@ -62,6 +62,12 @@ impl SystemProgram {
         })
     }
 
+    /// What is run: a full path on Windows, the bare name elsewhere.
+    #[cfg(windows)]
+    pub(crate) fn path(&self) -> &std::path::Path {
+        &self.path
+    }
+
     /// A command line that runs this program, with nothing added yet. It
     /// shares sshepherd's terminal, so the program can ask its own questions.
     pub(crate) fn command(&self) -> Command {

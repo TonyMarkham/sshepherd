@@ -23,4 +23,4 @@ pub use crate::backend::{LinuxBackend, NativeBackend};
 #[cfg(target_os = "macos")]
 pub use crate::backend::{MacosBackend, NativeBackend};
 #[cfg(windows)]
-pub use crate::backend::{NativeBackend, WindowsBackend};
+pub use crate::backend::{NativeBackend, WindowsBackend, windows_backend::INSTALL_HINT};

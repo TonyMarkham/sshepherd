@@ -7,6 +7,8 @@ mod linux_backend;
 mod macos_backend;
 #[cfg(windows)]
 pub(crate) mod windows_backend;
+#[cfg(windows)]
+pub(crate) mod windows_detection;
 
 #[cfg(target_os = "linux")]
 pub use crate::backend::linux_backend::{LinuxBackend, LinuxBackend as NativeBackend};

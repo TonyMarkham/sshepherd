@@ -21,20 +21,20 @@ Facts checked on this machine say so. Facts that come from a source link to it.
 
 | Feature | Built | Verified | Next step |
 |---|---|---|---|
-| [`status`](#feature-status) | Partly | Run live | Give the next step; say how to install a missing agent; list other agents once detection exists |
-| [`start`](#feature-start) | Partly | Run live, on a running agent | Say "already running" or "started"; then run live from a stopped agent |
-| [`stop`](#feature-stop) | Partly | Unit tests only | Say it stopped and that the keys are kept; then run live with `--elevate` |
-| [`enable`, `disable`](#feature-enable-disable) | Partly | Unit tests only | Print what changed and the next step; then run live with `--elevate` |
-| [`autostart`](#feature-autostart) | Partly | Unit tests only | Print the choice; then run live with `--elevate` |
+| [`status`](#feature-status) | Yes | Run live, on a running agent | Run live on a stopped and a disabled agent |
+| [`start`](#feature-start) | Yes | Run live, on a running agent | Run live from a stopped agent |
+| [`stop`](#feature-stop) | Yes | Refusal without admin run live | Run live with `--elevate` |
+| [`enable`, `disable`](#feature-enable-disable) | Yes | No-change and refusal cases run live | Run live with `--elevate` |
+| [`autostart`](#feature-autostart) | Yes | No-change and refusal cases run live | Run live with `--elevate` |
 | [`--elevate`](#feature---elevate) | Yes | Unit tests for the command line only | Run live: the prompt, the output, the exit code, and declining |
 | [`setup`](#feature-setup) | No | No | Build: the three changes, listed before elevating, and `--dry-run` |
-| [Other-agent detection](#feature-other-agent-detection) | No | No | Build: the pipe's owner, Pageant, Git for Windows' agent |
-| [`keys list`](#feature-keys-list) | Partly | Run live with no keys anywhere | Add the locked-agent hint; then run live with keys |
-| [`keys add`](#feature-keys-add) | Partly | Refusals run live | Add the default keys when none is named, print "added", check for a terminal; then add a real key live |
-| [`keys remove`](#feature-keys-remove) | Partly | No-change cases run live | Say the removal is permanent; then remove real keys live |
-| [`keys lock`, `keys unlock`](#feature-keys-lock-keys-unlock) | Partly | Unit tests only | Say plainly that the Windows agent doesn't support locking; fail at once with no terminal |
-| [`keys generate`](#feature-keys-generate) | Partly | Refusals run live | Print the next step, check for a terminal; then make a real key live |
-| [`keys add-new`](#feature-keys-add-new) | Partly | Refusal and help run live | Close `keys add`'s and `keys generate`'s gaps; then make and add a real key live |
+| [Other-agent detection](#feature-other-agent-detection) | Yes | Run live with the native agent and a stand-in Git for Windows socket | Run live with Pageant, Git Bash's `ssh-agent` and 1Password |
+| [`keys list`](#feature-keys-list) | Yes | Run live with no keys anywhere | Run live with keys |
+| [`keys add`](#feature-keys-add) | Yes | Refusals run live | Add a real key live, at a console |
+| [`keys remove`](#feature-keys-remove) | Yes | No-change cases run live | Remove real keys live |
+| [`keys lock`, `keys unlock`](#feature-keys-lock-keys-unlock) | Yes | No-terminal refusals run live | Run live at a console, and confirm "doesn't support locking" |
+| [`keys generate`](#feature-keys-generate) | Yes | Refusals run live | Make a real key live, at a console |
+| [`keys add-new`](#feature-keys-add-new) | Yes | Refusals and help run live | Make and add a real key live, at a console |
 | [`config`](#feature-config) | No | No | Build: say there's nothing to add |
 | [`env`](#feature-env) | No | No | Build: say there's nothing to set |
 | [`sudo-env`](#feature-sudo-env) | Not needed |  | Print that it isn't needed |
@@ -44,21 +44,23 @@ Facts checked on this machine say so. Facts that come from a source link to it.
 
 "Partly" means built, but not yet meeting its definition in [PLAN.md](PLAN.md#feature-definitions). The feature's section lists every gap.
 
-`just confidence` passes on Windows with 93 unit tests (core 37, cli 40, platform 16).
+`just confidence` passes on Windows with 121 unit tests (core 37, cli 56, platform 28), and `just check-cross` passes for Linux and macOS.
 
 > ## Features
 >
 > Each feature must meet its definition in [PLAN.md](PLAN.md#feature-definitions), including the rules for every feature: say what happened, including when nothing needed changing; name the fix in every error; fail at once when a prompt has no terminal; and exit with 0 or 1 as the definition says. Where the built code doesn't yet, the feature's **Gaps from the definition** part lists every difference, and its **Progress** part starts by closing them.
 >
 > On Windows, the definitions' OS-specific message parts are:
-> - **How to install the agent:** ``add the OpenSSH Client optional feature in Settings, under System, then Optional features``
+> - **How to install the agent:** ``add the OpenSSH Client optional feature in Settings, under System, then Optional features`` (`INSTALL_HINT` in `crates/platform/src/backend/windows_backend.rs`)
 > - **The disabled message** names ``sshepherd enable --elevate``, because `enable` needs admin on Windows.
 > - **The native agent's `{kind}`:** ``the Windows ssh-agent service``
 > - **`stop`** uses the keys-kept line. **`keys add` and `keys remove`** use the endings for an agent that keeps keys across restarts.
 >
-> Two gaps apply to every command:
-> - An argument error exits with code 2, clap's default. The definitions say 1.
-> - Errors print paths in Rust's debug form, in quotes and with doubled backslashes, such as `"C:\\Users\\me\\.ssh"`. The definitions say paths print as the OS shows them.
+> These OS-specific parts are compiled only on Windows. On Linux and macOS the same commands print the shared part of each line alone, until their own plans word theirs.
+>
+> The two gaps every command had are closed:
+> - An argument error exits with code 1, as every other error does. `--help` and `--version` exit with 0.
+> - Errors print paths as Windows shows them, with no quotes and no doubled backslashes.
 >
 >> ### Feature: `status`
 >>
@@ -70,19 +72,14 @@ Facts checked on this machine say so. Facts that come from a source link to it.
 >>> - The state maps to `AgentState`: running becomes `Running(\\.\pipe\openssh-ssh-agent)`, and the pending states become `Starting` or `Stopping`.
 >>> - The start type maps to `StartupType`: `Disabled` stays Disabled, `OnDemand` becomes Manual, `AutoStart` becomes Automatic.
 >>> - The CLI prints, for example, "running (automatic) at `\\.\pipe\openssh-ssh-agent`", "stopped (disabled)" or "not installed".
+>>> - Then, from [other-agent detection](#feature-other-agent-detection), one ``also found: {kind} at {endpoint}`` line for each other agent, and ``ssh uses: {kind} at {endpoint}``. When that isn't the native agent, standard error gets ``warning: ssh uses {kind}, not the agent sshepherd manages``. When nothing answers where `ssh` looks, there's no agent to name, so neither line is printed; the definition gives no wording for that case.
+>>> - When the agent isn't usable, a last line gives the next step (`next_step` in `crates/cli/src/commands/command.rs`): ``next: run `sshepherd enable --elevate` `` for a disabled agent, ``next: run `sshepherd start` `` for one that isn't running, and ``next:`` followed by the install wording above for a missing one.
 >>
 >>> #### Verified:
->>> unit tests for the state and start-type mapping. Run live: "running (automatic) at `\\.\pipe\openssh-ssh-agent`".
->>
->>> #### Gaps from the definition:
->>> - It shows no other agents, and doesn't say which agent `ssh` will use. Both need [other-agent detection](#feature-other-agent-detection).
->>> - It gives no next step when the agent isn't usable.
->>> - "not installed" doesn't say how to install the agent.
+>>> unit tests for the state and start-type mapping, the next step, and the agents' names. Run live: "running (automatic) at `\\.\pipe\openssh-ssh-agent`", then "ssh uses: the Windows ssh-agent service at `\\.\pipe\openssh-ssh-agent`", with no next step.
 >>
 >>> #### Progress:
->>> 1. Give the next step when the agent isn't usable: `sshepherd enable --elevate` for a disabled agent, `sshepherd start` for a stopped one.
->>> 2. Make "not installed" give the Windows install wording above.
->>> 3. Once other-agent detection exists, list the other agents under the native one, and say which one `ssh` will use.
+>>> 1. Run it live on a stopped agent and on a disabled one, and check the next step.
 >
 >> ### Feature: `start`
 >>
@@ -90,28 +87,25 @@ Facts checked on this machine say so. Facts that come from a source link to it.
 >>> the service starts on request. Authenticated Users have start rights, so no admin is needed. A disabled service can't be started.
 >>
 >>> #### Implementation (built):
->>> 1. Open the service with start and query rights, then start it.
->>> 2. Results:
+>>> 1. Read the status first (`start` in `crates/cli/src/commands/command.rs`):
+>>>    - An agent that's already running gives ``the SSH agent is already running at {endpoint}``.
+>>>    - A missing agent gives the shared not-installed message, and a disabled one the disabled message, before anything is started.
+>>> 2. Open the service with start and query rights, then start it.
+>>> 3. Results:
 >>>    - Already running counts as success.
 >>>    - `ERROR_SERVICE_DISABLED` gives `ServiceDisabled`, which the CLI shows as "the SSH agent is disabled; run `sshepherd enable --elevate` first".
 >>>    - `ERROR_ACCESS_DENIED` gives `AccessDenied`, which the CLI shows as a hint to add `--elevate`.
->>> 3. Wait while the service is start-pending, following Microsoft's "Starting a Service" sample:
+>>>    - A missing service gives `ServiceMissing`, which the CLI shows as the shared not-installed message.
+>>> 4. Wait while the service is start-pending, following Microsoft's "Starting a Service" sample:
 >>>    - Poll every wait hint ÷ 10, kept between 1 and 10 seconds.
->>>    - Give up with `ServiceStalled` once the checkpoint hasn't advanced for longer than the wait hint.
->>> 4. On success, print the endpoint.
+>>>    - Give up with `ServiceStalled` once the checkpoint hasn't advanced for longer than the wait hint. The CLI shows it as ``the SSH agent stopped making progress while starting``.
+>>> 5. On success, print ``started the SSH agent at {endpoint}``.
 >>
 >>> #### Verified:
->>> live, on a running agent. Unit tests for the poll interval.
->>
->>> #### Gaps from the definition:
->>> - On an agent that's already running, it prints only the endpoint. It doesn't say the agent was already running.
->>> - After starting, it prints only the endpoint. It doesn't say the agent started.
->>> - A missing agent's error says how to install it, but in the service's words, ``the `ssh-agent` service is not installed; add the OpenSSH Client optional feature``, not the shared message.
->>> - A stalled start says ``the `ssh-agent` service stopped making progress during start``, not the definition's message.
+>>> live, on a running agent: "the SSH agent is already running at `\\.\pipe\openssh-ssh-agent`". Unit tests for the poll interval, and for turning a missing service and a stalled start into the definition's messages.
 >>
 >>> #### Progress:
->>> 1. Give the definition's messages.
->>> 2. Run it live from a stopped agent.
+>>> 1. Run it live from a stopped agent.
 >
 >> ### Feature: `stop`
 >>
@@ -119,25 +113,20 @@ Facts checked on this machine say so. Facts that come from a source link to it.
 >>> stopping needs admin with the default SDDL. The keys stay in the registry and come back on the next start.
 >>
 >>> #### Implementation (built):
->>> 1. Open the service with stop and query rights, then stop it.
->>> 2. Results:
+>>> 1. Read the status first. A missing agent gives the shared not-installed message, and one that's already stopped gives ``the SSH agent is already stopped``.
+>>> 2. Open the service with stop and query rights, then stop it.
+>>> 3. Results:
 >>>    - Already stopped counts as success.
 >>>    - Access denied gives the `--elevate` hint.
->>> 3. Wait while it's stop-pending, as `start` does.
+>>> 4. Wait while it's stop-pending, as `start` does. A stall gives ``the SSH agent stopped making progress while stopping``.
+>>> 5. On success, print ``stopped the SSH agent; its keys are kept, and come back when it starts``.
 >>
 >>> #### Verified:
->>> unit tests only.
->>
->>> #### Gaps from the definition:
->>> - It prints nothing on success.
->>> - It doesn't say when the agent was already stopped.
->>> - It doesn't say what happened to the keys: on Windows, they're kept and come back on the next start.
->>> - A stalled stop says ``the `ssh-agent` service stopped making progress during stop``, not the definition's message.
+>>> unit tests for turning a stalled stop into the definition's message. Run live without admin: "stop needs administrator rights; run it again with --elevate".
 >>
 >>> #### Progress:
->>> 1. Give the definition's messages, with the keys-kept line.
->>> 2. Run `sshepherd stop --elevate` live, then `sshepherd start`, and confirm the keys come back.
->>> 3. Once `setup` exists, run `stop` without `--elevate`.
+>>> 1. Run `sshepherd stop --elevate` live, then `sshepherd start`, and confirm the keys come back.
+>>> 2. Once `setup` exists, run `stop` without `--elevate`.
 >
 >> ### Feature: `enable`, `disable`
 >>
@@ -145,23 +134,17 @@ Facts checked on this machine say so. Facts that come from a source link to it.
 >>> the start type is Disabled, Manual (`OnDemand`) or Automatic (`AutoStart`). Changing it needs admin.
 >>
 >>> #### Implementation (built):
->>> - **`enable`:** turns Disabled into Manual, and leaves Manual or Automatic alone. It doesn't start the agent.
->>> - **`disable`:** sets Disabled. A running agent keeps running until stopped.
+>>> - **Both** read the status first. A missing agent gives the shared not-installed message.
+>>> - **`enable`:** turns Disabled into Manual, and prints ``enabled the SSH agent; `sshepherd start` starts it``. It leaves Manual or Automatic alone, printing ``the SSH agent is already enabled``. It doesn't start the agent.
+>>> - **`disable`:** sets Disabled, and prints ``disabled the SSH agent``, or ``the SSH agent is already disabled``. A running agent keeps running until stopped, and the line then ends ``; it keeps running until `sshepherd stop` stops it``.
 >>> - **How the start type changes:** through `ChangeServiceConfigW` directly, with null pointers and `SERVICE_NO_CHANGE` for everything else. `windows-service`'s `change_config` would rewrite the whole configuration, including the executable path.
 >>> - **Access denied** gives the `--elevate` hint.
 >>
 >>> #### Verified:
->>> unit tests only.
->>
->>> #### Gaps from the definition:
->>> - Neither prints anything on success.
->>> - Neither says when the agent was already enabled or disabled.
->>> - `enable` doesn't say that `sshepherd start` starts the agent.
->>> - `disable` doesn't say that a running agent keeps running, or that `sshepherd stop` stops it.
+>>> live without admin, on this machine's enabled agent: `enable` says "the SSH agent is already enabled", and `disable` says "disable needs administrator rights; run it again with --elevate".
 >>
 >>> #### Progress:
->>> 1. Print what changed, or that nothing needed changing, with the next step each definition names.
->>> 2. Run `enable --elevate` and `disable --elevate` live, checking each with `sc qc ssh-agent`, then restore the original start type.
+>>> 1. Run `enable --elevate` and `disable --elevate` live, checking each with `sc qc ssh-agent`, then restore the original start type.
 >
 >> ### Feature: `autostart`
 >>
@@ -169,17 +152,13 @@ Facts checked on this machine say so. Facts that come from a source link to it.
 >>> Automatic starts the service at boot; Manual starts it only when asked.
 >>
 >>> #### Implementation (built):
->>> switches between `AutoStart` and `OnDemand`. On a disabled service it refuses with `ServiceDisabled`, so the user is told to run `enable` first. It needs admin.
+>>> switches between `AutoStart` and `OnDemand`. It reads the status first: a missing agent gives the shared not-installed message, and a disabled one the disabled message, so the user is told to run `enable` first. A choice that's already set gives ``the SSH agent already starts by itself`` or ``the SSH agent already starts only when asked``, with no admin needed. Otherwise it needs admin, and prints ``turned autostart on: the SSH agent now starts by itself`` or ``turned autostart off: the SSH agent now starts only when asked``.
 >>
 >>> #### Verified:
->>> unit tests only.
->>
->>> #### Gaps from the definition:
->>> - It prints nothing on success, and doesn't say when the choice was already set.
+>>> live without admin, on this machine's automatic agent: `autostart on` says "the SSH agent already starts by itself", and `autostart off` says "autostart needs administrator rights; run it again with --elevate".
 >>
 >>> #### Progress:
->>> 1. Print the new choice, or that it was already set.
->>> 2. Run `autostart on --elevate` and `autostart off --elevate` live, checking each with `sc qc ssh-agent`.
+>>> 1. Run `autostart on --elevate` and `autostart off --elevate` live, checking each with `sc qc ssh-agent`.
 >
 >> ### Feature: `--elevate`
 >>
@@ -233,17 +212,20 @@ Facts checked on this machine say so. Facts that come from a source link to it.
 >>> #### On Windows:
 >>> several agents can be present, and some take over the native pipe.
 >>
->>> #### Implementation (not built):
->>> `WindowsBackend::detect` returns nothing yet. Steps:
->>> 1. **Native:** the `ssh-agent` service, as `status` reads it.
->>> 2. **Pipe owner:** if `\\.\pipe\openssh-ssh-agent` answers while the service is stopped, another program serves it. Use `GetNamedPipeServerProcessId` to name the process, for example 1Password or Bitwarden.
->>> 3. **Pageant:** look for both. Since PuTTY 0.75 it listens on a named pipe whose name is derived from the user rather than fixed ([PuTTY](https://putty.cs.utah.edu/wishlist/pageant-named-pipe.html)), and it still answers older clients through its window ([pageant.c](https://sources.debian.org/src/putty/0.83-3/windows/pageant.c)).
->>> 4. **Git for Windows' MSYS agent:** a running `ssh-agent.exe` from the Git install, and `SSH_AUTH_SOCK` pointing at an MSYS socket path.
->>> 5. Report each as a `DetectedAgent` with its `AgentKind`. `AgentKind` has no kind for Git for Windows' agent today, so it gains one, shown as ``Git for Windows' ssh-agent``. `status` lists them and warns about conflicts.
+>>> #### Implementation (built) (`crates/platform/src/backend/windows_detection.rs`):
+>>> `WindowsBackend::detect` reports each agent as a `DetectedAgent`: its `AgentKind`, its endpoint, whether it answered, whether `ssh` uses it, and, for a program no kind names, its file name. It never changes, stops or takes over an agent.
+>>> 1. **The native pipe:** open `\\.\pipe\openssh-ssh-agent`, and name its server with `GetNamedPipeServerProcessId`. The native service's own process, from the service's status, is the native agent. Any other process is named by its program, read with `QueryFullProcessImageNameW`: `1Password.exe`, `Bitwarden.exe`, `Pageant.exe`, the System32 `ssh-agent.exe`, an `ssh-agent.exe` under a `Git` folder, or else its file name. A server that can't be named is taken to be the native service while the service is running. Checked on this machine: the pipe's server process is the service's process.
+>>> 2. **Pageant:** every pipe in `\\.\pipe\` whose name starts `pageant.`. Since PuTTY 0.75 it serves a pipe whose name comes from the user rather than being fixed ([PuTTY](https://putty.cs.utah.edu/wishlist/pageant-named-pipe.html)). Pageant's window, which older clients use ([pageant.c](https://sources.debian.org/src/putty/0.83-3/windows/pageant.c)), has no endpoint to report, so it isn't looked for.
+>>> 3. **Git for Windows' agent:** its emulated Unix sockets, the `agent.*` files in `ssh-*` folders in the temporary folder that Git maps `/tmp` to. Each file starts `!<socket >` and names a port on this machine. A socket whose port doesn't accept a connection is left out, because the files outlive their agent.
+>>> 4. **Where `ssh` looks:** `IdentityAgent`, as `ssh -G sshepherd.invalid` prints it, then `SSH_AUTH_SOCK`, then the native pipe. An `IdentityAgent` of `none` means no agent. A pipe or socket found there that steps 1 to 3 didn't find is checked and reported too, such as an agent pipe named in `SSH_AUTH_SOCK`. The agent at that endpoint is marked as the one `ssh` uses.
+>>> 5. `AgentKind` gains two kinds: `GitForWindows`, shown as ``Git for Windows' ssh-agent``, and `Other`, shown by its program's file name, or ``an unknown program``. `status` lists the agents and warns about conflicts.
 >>
->>> #### Verify:
->>> - Unit tests for mapping each finding to an `AgentKind`.
->>> - Live, with Pageant, Git Bash's `ssh-agent` and 1Password installed in turn.
+>>> #### Verified:
+>>> - Unit tests for where `ssh` looks, telling pipes from socket files, comparing endpoints, reading an emulated socket's port, and naming each program's kind.
+>>> - Live on this machine: the native agent on its pipe. With `SSH_AUTH_SOCK` naming a stand-in Git for Windows socket whose port was listening, `status` printed it under "also found" and "ssh uses", with the warning. With `SSH_AUTH_SOCK` naming a pipe nobody serves, it named no agent.
+>>
+>>> #### Progress:
+>>> 1. Live, with Pageant, Git Bash's `ssh-agent` and 1Password installed in turn.
 >
 >> ### Feature: `keys list`
 >>
@@ -255,15 +237,13 @@ Facts checked on this machine say so. Facts that come from a source link to it.
 >>> 2. Ask the agent for its keys (`SSH_AGENTC_REQUEST_IDENTITIES`) over the pipe, opened as a file.
 >>> 3. Merge the two by fingerprint. Rows read "in agent" or "not in agent". A key the agent holds with no file is marked "(no matching key file)".
 >>> 4. Report problems after the list, on standard error, without stopping it: an unknown home folder, an unreadable `.pub`, or an agent that isn't running.
+>>> 5. When the agent is running and lists no keys but key files exist, note on standard error: ``note: the SSH agent lists no keys; if it's locked, `sshepherd keys unlock` unlocks it``.
 >>
 >>> #### Verified:
 >>> unit tests for the protocol, scan and merge. Live with no keys anywhere: "no keys in the SSH agent, and no public key files in C:\Users\…\.ssh".
 >>
->>> #### Gaps from the definition:
->>> - It doesn't say when the agent may be locked. A locked agent lists no keys, so every file shows "not in agent".
->>
 >>> #### Progress:
->>> 1. Add the locked-agent hint.
+>>> 1. Run it live with a key file present and an empty agent, and check the note.
 >>> 2. Run it live with a key file present and a key in the agent.
 >
 >> ### Feature: `keys add`
@@ -273,30 +253,21 @@ Facts checked on this machine say so. Facts that come from a source link to it.
 >>
 >>> #### Implementation (built):
 >>> 1. Check that the agent is running.
->>> 2. Find the private key from a file, its `.pub`, or a fingerprint of a key in `~/.ssh` (`KeyArgument::private_key`).
->>> 3. If the `.pub` is there and the agent already holds that key, print "the SSH agent already holds {key}" and stop.
->>> 4. Otherwise run `%SystemRoot%\System32\OpenSSH\ssh-add.exe <private key>` with `SSH_AUTH_SOCK=\\.\pipe\openssh-ssh-agent` (`SshAdd`). `ssh-add` asks for the passphrase.
->>> 5. If `ssh-add` fails, show `ProgramFailed`, which points to `ssh-add`'s own message above it.
+>>> 2. Find the private key from a file, its `.pub`, or a fingerprint of a key in `~/.ssh` (`KeyArgument::private_key`). With no key named, take the standard files in `~/.ssh` that exist, in the order `id_ed25519`, `id_ecdsa`, `id_rsa` (`standard_keys`). When none is there, give ``no standard key files in {folder}; `sshepherd keys generate` makes one``.
+>>> 3. For each key: if the `.pub` is there and the agent already holds that key, print "the SSH agent already holds {key}" and go on to the next.
+>>> 4. Otherwise check that standard input is a terminal, and fail at once with ``keys add needs a terminal to ask for a passphrase`` if it isn't. Then run `%SystemRoot%\System32\OpenSSH\ssh-add.exe <private key>` with `SSH_AUTH_SOCK=\\.\pipe\openssh-ssh-agent` (`SshAdd`). `ssh-add` asks for the passphrase.
+>>> 5. List the agent's keys again, and print ``added {key}; the agent keeps it until `sshepherd keys remove` removes it``. A key with no `.pub` is found as the one the agent didn't hold before.
+>>> 6. If `ssh-add` fails, give ``ssh-add stopped with {status}; its message above says why, and `sshepherd keys add {path}` tries again``. With several standard keys, it stops at the first one that fails.
 >>
 >>> #### Verified:
->>> - Unit tests for finding the private key and building the command line.
->>> - Live refusals: a missing file, a `.pub` with no private key, and a fingerprint with no key file.
->>> - Live with no key: refused, because the code requires one. That's a gap: the definition says it adds the default keys.
+>>> - Unit tests for finding the private key, finding the standard key files in their order, and building the command line.
+>>> - Live refusals: a missing file, a `.pub` with no private key, a fingerprint with no key file, and no key named with no standard key files in `~/.ssh`.
 >>> - Read-only check that `ssh-add` honours `SSH_AUTH_SOCK`.
 >>
->>> #### Gaps from the definition:
->>> - With no key, it refuses. The definition says it adds the standard key files in `~/.ssh` that exist.
->>> - It doesn't print that the key was added, as `keys list` shows it. Only `ssh-add`'s own message appears.
->>> - It doesn't say how long the agent keeps the key. On Windows, that's until it's removed, across restarts.
->>> - A wrong passphrase doesn't say how to try again.
->>> - With no terminal, `ssh-add` waits for a passphrase forever. The definition says fail at once.
->>
 >>> #### Progress:
->>> 1. With no key, add the standard key files that exist, and refuse when there are none, naming `sshepherd keys generate`.
->>> 2. Give the definition's added message, with the line for an agent that keeps keys across restarts.
->>> 3. Check for a terminal before running `ssh-add`.
->>> 4. Add a throwaway key live, then check `keys list` shows it "in agent".
->>> 5. Add it again, and confirm "already holds" with no passphrase prompt.
+>>> 1. Add a throwaway key live at a console, then check `keys list` shows it "in agent".
+>>> 2. Add it again, and confirm "already holds" with no passphrase prompt.
+>>> 3. Remove it, then run `keys add` with no key, with the throwaway key saved as `id_ed25519`.
 >
 >> ### Feature: `keys remove`
 >>
@@ -307,18 +278,15 @@ Facts checked on this machine say so. Facts that come from a source link to it.
 >>> 1. Check that the agent is running.
 >>> 2. **One key:** find its fingerprint, reading a file through its `.pub`. List the agent's keys; a key it doesn't hold gives "the SSH agent does not hold {fingerprint}; `sshepherd keys list` shows the keys it does". Otherwise send `SSH_AGENTC_REMOVE_IDENTITY` with the key's blob, and print "removed {key}".
 >>> 3. **`--all`:** send `SSH_AGENTC_REMOVE_ALL_IDENTITIES`, and print "removed every key from the SSH agent". Leaving out the key never removes everything, and `--all` with a key is rejected.
->>> 4. Key files are never touched.
+>>> 4. Both lines end ``; it won't come back when the agent restarts``, because the removal is permanent.
+>>> 5. Key files are never touched.
 >>
 >>> #### Verified:
 >>> unit tests for both requests and their replies. Live: a fingerprint the agent doesn't hold, a missing file, and no argument.
 >>
->>> #### Gaps from the definition:
->>> - It doesn't say that removal is permanent on Windows, where the agent stores keys across restarts.
->>
 >>> #### Progress:
->>> 1. Say the removal is permanent.
->>> 2. Live: add a throwaway key, remove it by file, add it, remove it by fingerprint, add it, and remove everything with `--all`.
->>> 3. Restart the service, and confirm the removed keys don't come back.
+>>> 1. Live: add a throwaway key, remove it by file, add it, remove it by fingerprint, add it, and remove everything with `--all`.
+>>> 2. Restart the service, and confirm the removed keys don't come back.
 >
 >> ### Feature: `keys lock`, `keys unlock`
 >>
@@ -326,27 +294,22 @@ Facts checked on this machine say so. Facts that come from a source link to it.
 >>> the Windows agent doesn't handle the lock and unlock messages. Its request dispatch has no case for them, so it closes the connection without replying ([connection.c](https://raw.githubusercontent.com/PowerShell/openssh-portable/latestw_all/contrib/win32/win32compat/ssh-agent/connection.c)).
 >>
 >>> #### Implementation (built):
->>> 1. Check that the agent is running.
+>>> 1. Check that the agent is running, then that standard input is a terminal. Without one, fail at once with ``keys lock needs a terminal to ask for a passphrase``, or the same for `keys unlock`.
 >>> 2. Read the passphrase from the console with `rpassword`, without showing it.
 >>>    - `lock` asks twice ("Passphrase to lock the SSH agent:", then "Type it again:"), and refuses an empty passphrase or two that differ.
 >>>    - `unlock` asks once.
 >>> 3. Send `SSH_AGENTC_LOCK` or `SSH_AGENTC_UNLOCK`.
 >>> 4. The passphrase lives in `zeroize` buffers, including the copy built to send it, so its memory is wiped after use.
->>> 5. A refusal becomes an error with the likely reasons:
->>>    - for `lock`: it's already locked, or doesn't support locking
->>>    - for `unlock`: a wrong passphrase, or it wasn't locked
+>>> 5. A refusal becomes an error with the likely reasons, in the definitions' words:
+>>>    - for `lock`: it's already locked, or doesn't allow locking
+>>>    - for `unlock`: a wrong passphrase, or it wasn't locked, and that `sshepherd keys unlock` tries again
+>>> 6. An agent that closes the connection instead of replying, as the Windows agent does, gives ``the SSH agent doesn't support locking`` (`is_closed_without_reply`). A closed connection reaches sshepherd as an end of file or a broken pipe.
 >>
 >>> #### Verified:
->>> unit tests for the requests, the refusals, and the passphrase checks. Not run live; with no console, the prompt waits forever.
->>
->>> #### Gaps from the definition:
->>> - With no terminal, the prompt waits forever. The definition says fail at once, with an error saying a terminal is needed.
->>> - The Windows agent closes the connection instead of answering, and sshepherd reports that as "failed to read the SSH agent's reply". The definition says it must say plainly that the agent doesn't handle locking.
+>>> unit tests for the requests, the refusals, the passphrase checks, and telling a closed connection from a refusal. Live without a terminal: both fail at once with the no-terminal message.
 >>
 >>> #### Progress:
->>> 1. Check for a terminal before asking, and fail at once without one.
->>> 2. When the agent closes the connection after a lock or unlock request, give the definition's ``the SSH agent doesn't support locking``.
->>> 3. Live at a console: run `keys lock` and `keys unlock`, and confirm both say so.
+>>> 1. Live at a console: run `keys lock` and `keys unlock`, and confirm both say ``the SSH agent doesn't support locking``. That also confirms how the Windows agent's closed connection reaches sshepherd.
 >
 >> ### Feature: `keys generate`
 >>
@@ -359,21 +322,16 @@ Facts checked on this machine say so. Facts that come from a source link to it.
 >>>    - A path is used as given.
 >>>    - With no name, the key gets the usual name for its type: `id_ed25519`, `id_rsa` or `id_ecdsa`.
 >>>    - A name ending in `.pub` is refused.
->>> 2. **Never write over a file:** refuse if either file of the pair exists, and create `.ssh` if it's missing.
->>> 3. **Make the key:** run `%SystemRoot%\System32\OpenSSH\ssh-keygen.exe -t <type> -f <path> [-C <comment>]` by full path (`SshKeygen`). It asks for the passphrase.
->>> 4. **Report:** read the new `.pub`, then print "created {fingerprint} {comment} ({type})", "private key, keep it secret: {path}" and "public key, give it to servers and sites such as GitHub: {path}".
+>>> 2. **Never write over a file:** refuse if either file of the pair exists.
+>>> 3. **Check for a terminal:** without one, fail at once with ``keys generate needs a terminal to ask for a passphrase``, before anything is made.
+>>> 4. **Make the key:** create `.ssh` if it's missing, then run `%SystemRoot%\System32\OpenSSH\ssh-keygen.exe -t <type> -f <path> [-C <comment>]` by full path (`SshKeygen`). It asks for the passphrase.
+>>> 5. **Report:** read the new `.pub`, then print "created {key}", without the comment when there's none, "private key, keep it secret: {path}", "public key, give it to servers and sites such as GitHub: {path}" and ``next: run `sshepherd keys add {path}` ``.
 >>
 >>> #### Verified:
->>> unit tests for the path rules and the command line. Live: the `.pub` refusal and the existing-file refusal. `ssh-keygen` was reached, and waited for a passphrase.
->>
->>> #### Gaps from the definition:
->>> - The output doesn't give the next step, `sshepherd keys add <path>`.
->>> - With no terminal, `ssh-keygen` waits for a passphrase forever. The definition says fail at once.
+>>> unit tests for the path rules and the command line. Live: the `.pub` refusal and the existing-file refusal. Live without a terminal: refused before anything was made.
 >>
 >>> #### Progress:
->>> 1. Print the next step, `sshepherd keys add <path>`.
->>> 2. Check for a terminal before running `ssh-keygen`.
->>> 3. Live at a console: make a throwaway key, and check its permissions with `icacls`. Only the user, SYSTEM and Administrators should have access.
+>>> 1. Live at a console: make a throwaway key, and check its permissions with `icacls`. Only the user, SYSTEM and Administrators should have access.
 >
 >> ### Feature: `keys add-new`
 >>
@@ -381,20 +339,16 @@ Facts checked on this machine say so. Facts that come from a source link to it.
 >>> the same as `generate`, then `keys add`.
 >>
 >>> #### Implementation (built):
->>> 1. Check that the agent is running before making anything.
->>> 2. Make the key as `generate` does. Both share `NewKeyArguments`.
->>> 3. Add it as `keys add` does. The passphrase is typed twice: once for `ssh-keygen`, then once for `ssh-add`.
+>>> 1. Check that the agent is running, then that there's a terminal, before making anything.
+>>> 2. Make the key as `generate` does, with all of its messages. Both share `NewKeyArguments`.
+>>> 3. Add it as `keys add` does, printing its added line. The passphrase is typed twice: once for `ssh-keygen`, then once for `ssh-add`. The help says why.
 >>> 4. If the add fails, the key stays, and the error gives the `sshepherd keys add <path>` command.
 >>
 >>> #### Verified:
 >>> unit tests for argument parsing and the "made but not added" message. Live: the help text and the existing-file refusal.
 >>
->>> #### Gaps from the definition:
->>> - It has `keys add`'s and `keys generate`'s gaps, since it uses both.
->>
 >>> #### Progress:
->>> 1. Close the gaps in `keys add` and `keys generate`.
->>> 2. Live at a console, make and add a throwaway key, check `keys list`, then remove it.
+>>> 1. Live at a console, make and add a throwaway key, check `keys list`, then remove it.
 >
 >> ### Feature: `config`
 >>
@@ -446,6 +400,8 @@ Facts checked on this machine say so. Facts that come from a source link to it.
 >>> a GitHub Actions `windows-latest` job that runs `just confidence`.
 >>>
 >>> The `ssh-agent` service ships disabled, so the job first runs `Set-Service -Name ssh-agent -StartupType Manual` and `Start-Service ssh-agent`, as other Windows CI setups do ([write-up](https://maroontress.github.io/GitHub-Actions-and-Dungeons/ssh-agent-on-windows.html)). Then it runs the key commands against the agent, with a key that has no passphrase, so they're verified on every change. Build a release binary as an artifact.
+>>>
+>>> Open point: `keys add`, `keys generate` and `keys add-new` refuse when standard input isn't a terminal, even for a key with no passphrase, because sshepherd can't tell whether a key has one without reading the private key. A CI runner has no terminal, so the job has to give those commands one, or run `ssh-add` and `ssh-keygen` directly.
 >
 >> ### Feature: Platform README (`README_win.md`)
 >>
@@ -466,10 +422,10 @@ This follows the milestones in [PLAN.md's order of work](PLAN.md#order-of-work).
 
 Milestone 2, the Windows agent:
 
-1. Close every gap from the definitions that the feature sections list, including the two every command shares.
+1. Close every gap from the definitions that the feature sections list, including the two every command shares. Done.
 2. Run every built command live at a console, with a throwaway key: the admin commands with `--elevate`, then add, list, remove, lock, unlock, generate and add-new. Record the results in the progress overview.
 3. Build `setup`.
-4. Build other-agent detection, and list other agents in `status`.
+4. Build other-agent detection, and list other agents in `status`. Built, which closed `status`'s last gap. It still needs running live with each other agent installed.
 5. Write `README_win.md`.
 
 Then, after milestone 3 (macOS and Linux):
