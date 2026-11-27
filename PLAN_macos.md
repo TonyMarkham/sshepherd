@@ -20,11 +20,22 @@ Nothing in this plan has run on macOS yet. The shared code has a Unix path that 
 
 ## The agent sshepherd manages on macOS
 
-**Decision:** sshepherd manages Apple's launchd agent, `com.openssh.ssh-agent` in the user's GUI domain (`gui/<uid>`), and never runs an agent of its own. Its endpoint is the socket launchd advertises: `launchctl getenv SSH_AUTH_SOCK`, falling back to `SSH_AUTH_SOCK` in the environment.
+**Decision, from Design A (manage each platform's own agent):** sshepherd manages Apple's launchd agent, `com.openssh.ssh-agent` in the user's GUI domain (`gui/<uid>`), and never runs an agent of its own. Its endpoint is the socket launchd advertises: `launchctl getenv SSH_AUTH_SOCK`, falling back to `SSH_AUTH_SOCK` in the environment.
 
-**Decision:** on macOS, sshepherd runs `/usr/bin/ssh-keygen` and `/usr/bin/ssh-add` by full path, as it runs the System32 copies on Windows.
+**Proposed decision, not approved:** on macOS, sshepherd runs `/usr/bin/ssh-keygen` and `/usr/bin/ssh-add` by full path, as it runs the System32 copies on Windows.
 
 **Why:** Apple's copies support Keychain, and Homebrew's copies don't. This means changing `SystemProgram` (`crates/platform/src/openssh/system_program.rs`), which today uses the `PATH` on every non-Windows platform.
+
+## Awaiting your approval
+
+Each proposal below is marked **(proposed)** where it's defined, and stays a proposal until you approve it. Proposals for every OS are in [PLAN.md](PLAN.md#awaiting-your-approval).
+
+| # | Proposal | Where |
+|---|---|---|
+| 1 | sshepherd runs `/usr/bin/ssh-keygen` and `/usr/bin/ssh-add` by full path | [The agent sshepherd manages on macOS](#the-agent-sshepherd-manages-on-macos) |
+| 2 | Other-agent detection adds Secretive as a new agent kind | [Other-agent detection](#feature-other-agent-detection) |
+| 3 | The Keychain option names: `--keychain`, `--keychain-load` and `config --keychain`. Keychain support exists only on macOS | [Keychain support](PLAN.md#feature-keychain-support) |
+| 4 | What `README_macos.md` covers | [Platform README](#feature-platform-readme-readme_macosmd) |
 
 ## Progress overview
 
@@ -166,6 +177,7 @@ Nothing in this plan has run on macOS yet. The shared code has a Unix path that 
 >>> - install the sudoers drop-in, with root and after confirmation
 >>> - run `enable`
 >>> - run `config`, with Keychain options if the user wants them
+>>> - optionally, install a system-wide `/etc/ssh/ssh_config.d/` snippet, as on Linux **(to decide whether that's wanted)**
 >>>
 >>> Every step shows the change first, offers `--dry-run`, and is idempotent.
 >>
@@ -188,7 +200,7 @@ Nothing in this plan has run on macOS yet. The shared code has a Unix path that 
 >>> | gpg-agent | `gpgconf --list-dirs agent-ssh-socket` |
 >>> | Bitwarden | `~/.bitwarden-ssh-agent.sock` |
 >>>
->>> Read which agent `ssh` will use from `ssh -G <any host>`, otherwise `SSH_AUTH_SOCK`, and mark it as in use. `AgentKind` gains `Secretive`.
+>>> Read which agent `ssh` will use from `ssh -G <any host>`, otherwise `SSH_AUTH_SOCK`, and mark it as in use. **(proposed)** `AgentKind` gains `Secretive`.
 >>
 >>> #### Verify:
 >>> - Unit tests for the path matching.
@@ -222,7 +234,6 @@ Nothing in this plan has run on macOS yet. The shared code has a Unix path that 
 >>
 >>> #### Also required by the definition:
 >>> - With no key, add the standard key files in `~/.ssh` that exist, and refuse when there are none, naming `sshepherd keys generate`.
->>> - `--lifetime` (`ssh-add -t`) and `--confirm` (`ssh-add -c`). **(To verify that Apple's agent shows the confirm dialog.)**
 >>> - Check for a terminal before running `ssh-add`, and fail at once without one.
 >
 >> ### Feature: `keys remove`
@@ -277,7 +288,7 @@ Nothing in this plan has run on macOS yet. The shared code has a Unix path that 
 >>> #### Implementation:
 >>> 1. The managed block between marker comments at the top of `~/.ssh/config`, as on Linux. It holds `IdentityAgent` only when the user picks an agent other than the launchd one, for example 1Password.
 >>> 2. With `--keychain`, add `UseKeychain yes` and `AddKeysToAgent yes`, so a key used by `ssh` is added to the agent with its passphrase taken from Keychain.
->>> 3. Mode 0600 on a new file. `--dry-run` and `--remove`.
+>>> 3. Mode 0600 on a new file, and `--dry-run`.
 >>
 >>> #### Verify:
 >>> - Unit tests for the block.
@@ -318,7 +329,7 @@ Nothing in this plan has run on macOS yet. The shared code has a Unix path that 
 >> ### Feature: Platform README (`README_macos.md`)
 >>
 >>> #### Not written:
->>> It will cover:
+>>> It will cover, **(proposed)**:
 >>> - the agent that's already there
 >>> - `status`
 >>> - making and adding a key, with `--keychain`

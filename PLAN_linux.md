@@ -19,13 +19,13 @@ Nothing in this plan has run on Linux yet. The shared code (agent protocol clien
 
 ## The agent sshepherd manages on Linux
 
-**Decision:** sshepherd manages its own OpenSSH `ssh-agent`, at a socket it owns. It reports any other agent it finds rather than taking it over. Commands that act on "the agent" act on sshepherd's agent.
+**Proposed decision, not approved:** sshepherd manages its own OpenSSH `ssh-agent`, at a socket it owns. It reports any other agent it finds rather than taking it over. Commands that act on "the agent" act on sshepherd's agent.
 
 **Why:** that gives the same behaviour as the native agent on Windows and macOS. sshepherd never fights gnome-keyring, gpg-agent or 1Password for their sockets.
 
-**Endpoint:** `$XDG_RUNTIME_DIR/sshepherd/agent.sock`. `XDG_RUNTIME_DIR` is per-user, mode 0700, and cleared at logout. If `XDG_RUNTIME_DIR` isn't set, fall back to a 0700 folder under `/tmp` named after the user ID.
+**Endpoint (proposed):** `$XDG_RUNTIME_DIR/sshepherd/agent.sock`. `XDG_RUNTIME_DIR` is per-user, mode 0700, and cleared at logout. If `XDG_RUNTIME_DIR` isn't set, fall back to a 0700 folder under `/tmp` named after the user ID.
 
-**Two modes**, chosen when sshepherd runs:
+**Two modes** **(proposed)**, chosen when sshepherd runs:
 - **systemd mode,** when `systemctl --user` reaches a user manager. The agent runs as the user unit `sshepherd-agent.service`, with this command line:
 
   ```
@@ -36,6 +36,16 @@ Nothing in this plan has run on Linux yet. The shared code (agent protocol clien
 - **Process mode,** when there's no systemd user manager: containers, WSL without systemd, minimal systems. The agent is a spawned `ssh-agent -a <socket>`. Its PID is recorded in `$XDG_RUNTIME_DIR/sshepherd/agent.pid`.
 
 **Open question:** whether to reuse a distribution-supplied `ssh-agent.service` user unit when one exists, instead of installing our own **(to verify which distributions ship one)**.
+
+## Awaiting your approval
+
+Each proposal below is marked **(proposed)** where it's defined, and stays a proposal until you approve it. Proposals for every OS are in [PLAN.md](PLAN.md#awaiting-your-approval).
+
+| # | Proposal | Where |
+|---|---|---|
+| 1 | sshepherd runs its own `ssh-agent` at `$XDG_RUNTIME_DIR/sshepherd/agent.sock`, as a systemd user unit or a spawned process, with `enable` and `disable` as unmask and mask | [The agent sshepherd manages on Linux](#the-agent-sshepherd-manages-on-linux) |
+| 2 | `env --start`, which starts the agent first. Only process mode needs it, because nothing else starts the agent at login | [`env`](PLAN.md#feature-env) |
+| 3 | What `README_linux.md` covers | [Platform README](#feature-platform-readme-readme_linuxmd) |
 
 ## Progress overview
 
@@ -237,7 +247,6 @@ Nothing in this plan has run on Linux yet. The shared code (agent protocol clien
 >>
 >>> #### Also required by the definition:
 >>> - With no key, add the standard key files in `~/.ssh` that exist, and refuse when there are none, naming `sshepherd keys generate`.
->>> - `--lifetime` (`ssh-add -t`) and `--confirm` (`ssh-add -c`). Confirming needs an askpass program, such as `ssh-askpass`, in a desktop session **(to verify)**.
 >>> - Check for a terminal before running `ssh-add`, and fail at once without one.
 >
 >> ### Feature: `keys remove`
@@ -302,10 +311,10 @@ Nothing in this plan has run on Linux yet. The shared code (agent protocol clien
 >>>    Whether every supported OpenSSH version expands `${XDG_RUNTIME_DIR}` there is **(to verify)**; if not, write the expanded path.
 >>> 2. Leave the rest of the file alone.
 >>> 3. Create the file with mode 0600 if it's missing, and keep its mode otherwise. `ssh` refuses a config that others can write.
->>> 4. Show the change first, and offer `--dry-run` and `--remove`.
+>>> 4. Show the change first, and offer `--dry-run`.
 >>
 >>> #### Verify:
->>> - Unit tests for inserting, replacing and removing the block.
+>>> - Unit tests for inserting and replacing the block.
 >>> - Live: after `config`, `ssh -G example.com | grep identityagent` shows the socket.
 >
 >> ### Feature: `env`
@@ -360,7 +369,7 @@ Nothing in this plan has run on Linux yet. The shared code (agent protocol clien
 >> ### Feature: Platform README (`README_linux.md`)
 >>
 >>> #### Not written:
->>> It will cover:
+>>> It will cover, **(proposed)**:
 >>> - installing OpenSSH
 >>> - `start`, `autostart on` and `config`
 >>> - the two modes
