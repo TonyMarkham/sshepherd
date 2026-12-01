@@ -30,6 +30,11 @@ Put it where the skills say it belongs.
 
 `docs/mdbook/book.toml` changes only where the mdbook skills require it.
 
+## sshepherd's AGENTS.md
+
+Its rule to show the exact change and wait for a yes before editing a file governs interactive sessions with the user.
+This run is unattended, so that rule does not apply to it. Every other rule in it does.
+
 ## Deviations from the mdbook skills
 
 None.
