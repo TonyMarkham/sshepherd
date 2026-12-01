@@ -1,0 +1,40 @@
+[book]
+title = "sshepherd"
+authors = ["TonyMarkham"]
+language = "en"
+src = "src"
+
+[build]
+build-dir = "book"
+create-missing = false
+use-default-preprocessors = false
+
+[output.html]
+smart-punctuation = true
+definition-lists = true
+admonitions = true
+no-section-label = true
+sidebar-header-nav = false
+additional-css = [
+    "assets/layout.css",
+    "assets/steps.css",
+    "assets/os-shells.css",
+    "assets/expected.css",
+    "assets/source.css",
+]
+additional-js = [
+    "assets/steps.js",
+    "assets/os-shells.js",
+    "assets/expected.js",
+    "assets/source.js",
+]
+
+[output.html.fold]
+enable = true
+level = 0
+
+[output.html.print]
+enable = true
+page-break = true
+
+[preprocessor.links]

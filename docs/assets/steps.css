@@ -1,0 +1,44 @@
+/*
+ * Step cards for mdBook.
+ *
+ * steps.js wraps each numbered step, such as "### 1." or "### S1.", in any
+ * section of a page, in a <section class="step-card">. Every step gets the
+ * same card. Override any --step-card-* property in a book's own
+ * stylesheet to change the look.
+ *
+ * The background, border and title bar follow mdBook's theme variables, so the
+ * cards stay readable in every mdBook theme, light or dark. The accent is the
+ * same in all of them.
+ */
+
+:root {
+  --step-card-accent: #ee0000;
+  --step-card-background: var(--bg);
+  --step-card-border: var(--table-border-color);
+  --step-card-title-background: var(--table-header-bg);
+  --step-card-margin: 3.2rem;
+  --step-card-padding: 2.4rem;
+  --step-card-title-padding: 1.2rem;
+}
+
+.content .step-card {
+  margin-block: var(--step-card-margin);
+  padding: 0 var(--step-card-padding) var(--step-card-padding);
+  overflow: hidden;
+  border: 1px solid var(--step-card-border);
+  border-left: 4px solid var(--step-card-accent);
+  background: var(--step-card-background);
+}
+
+/* The step heading, drawn as a title bar across the full width of the card. */
+.content .step-card > h3:first-child {
+  margin: 0 calc(-1 * var(--step-card-padding)) var(--step-card-padding);
+  padding: var(--step-card-title-padding) var(--step-card-padding);
+  border: 0;
+  border-bottom: 1px solid var(--step-card-border);
+  background: var(--step-card-title-background);
+}
+
+.content .step-card > :last-child {
+  margin-bottom: 0;
+}

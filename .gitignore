@@ -6,3 +6,6 @@ target/
 
 # LLM
 .claude/
+
+# mdBook
+docs/book/
