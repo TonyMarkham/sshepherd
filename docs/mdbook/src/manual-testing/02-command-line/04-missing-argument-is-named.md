@@ -41,7 +41,7 @@ For more information, try '--help'.
 sshepherd autostart 2>$null
 ```
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 3. Confirm the startup type is unchanged

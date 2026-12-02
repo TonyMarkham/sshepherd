@@ -39,7 +39,7 @@
 >
 > If the agent takes a moment to start, PowerShell prints a `WARNING: Waiting for service …` line.
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 2. Confirm the agent is back as it was
@@ -88,7 +88,7 @@ $env:SSH_AUTH_SOCK
 
 If step 3 of the setup printed nothing:
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 If step 3 of the setup printed a path:

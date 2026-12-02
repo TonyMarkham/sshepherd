@@ -18,11 +18,13 @@ Get-Process ssh-agent, pageant -ErrorAction SilentlyContinue | Select-Object Nam
 >
 > If it lists `pageant`, or more than one `ssh-agent`, stop here: close that program, then start this setup again.
 
-> [!EXPECTED]
->
-> A table with a `Name` and an `Id` column, and one row: `ssh-agent`, with its process ID.
->
-> The process ID varies between runs.
+```text expected-result
+
+Name         Id
+----         --
+ssh-agent 41792
+
+```
 
 ### 2. Check that ssh has no IdentityAgent setting
 
@@ -38,7 +40,7 @@ Get-Process ssh-agent, pageant -ErrorAction SilentlyContinue | Select-Object Nam
 >
 > If it prints an `identityagent` line, stop here: the test needs no `IdentityAgent` line in `~/.ssh/config`.
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 3. Record SSH_AUTH_SOCK
@@ -53,7 +55,7 @@ $env:SSH_AUTH_SOCK
 
 If `SSH_AUTH_SOCK` is not set:
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 If `SSH_AUTH_SOCK` is set:
@@ -78,7 +80,7 @@ If `SSH_AUTH_SOCK` is set:
 Remove-Item Env:SSH_AUTH_SOCK -ErrorAction SilentlyContinue
 ```
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 5. Record the agent's state and startup type

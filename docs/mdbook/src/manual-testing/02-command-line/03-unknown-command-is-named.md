@@ -40,7 +40,7 @@ For more information, try '--help'.
 sshepherd frobnicate 2>$null
 ```
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 > [!TEARDOWN]
