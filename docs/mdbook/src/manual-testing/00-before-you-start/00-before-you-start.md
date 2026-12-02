@@ -5,12 +5,21 @@
 > Every test needs:
 >
 > - A Windows machine with the OpenSSH Client optional feature, which provides the `ssh-agent` service and `C:\Windows\System32\OpenSSH\ssh-add.exe` and `ssh-keygen.exe`.
-> - An account in the Administrators group, but only if step 3 below shows the agent is not running and starting at boot: steps 4 and 5 then need a console opened with **Run as administrator**.
+> - PowerShell 7.3 or later, the `pwsh` console: Windows PowerShell 5.1 and PowerShell before 7.3 drop empty arguments such as `-N ''`, which several tests pass to `ssh-keygen`.
+> - An account in the Administrators group, so you can approve UAC prompts yourself, for every test: an elevated copy started with another account's credentials runs as that account, with a different `.ssh` folder and temporary folder, and the tests do not cover that. If step 3 below shows the agent is not running and starting at boot, steps 4 and 5 also need a console opened with **Run as administrator**.
 > - The steps below done: the build, the `sshepherd` alias in the console you run the tests in, and the agent running and starting at boot.
 >
 > If the agent is not already running and starting at boot, steps 4 and 5 below make it start at boot and start it.
 >
 > That change stays after the tests: no doc puts the agent back.
+>
+> The tests change the machine's state.
+>
+> They stop and start the agent, so `ssh` and `git` cannot use your keys while it is stopped, and they change its startup type and put it back.
+>
+> They add and remove keys in the agent, and [08. Remove Every Key](../10-remove-keys/08-remove-every-key.md) and [09. Remove Every Key From An Empty Agent](../10-remove-keys/09-remove-every-key-from-an-empty-agent.md) remove your own keys as well as the test keys, then ask you to add yours back.
+>
+> They write files named `sshepherd-test-…` in your `.ssh` folder and your temporary folder.
 >
 > Each test's setup doc records what the test changes, and its teardown doc puts it back.
 >

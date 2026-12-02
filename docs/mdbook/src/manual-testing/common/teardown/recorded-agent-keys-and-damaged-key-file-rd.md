@@ -1,0 +1,52 @@
+# Recorded Agent Keys And Damaged Key File RD Teardown
+
+> [!PURPOSE]
+>
+> Deletes the damaged file `sshepherd-test-rd.pub`, then checks it is gone and the agent holds what it did before.
+>
+> Run it even if a step of the test failed, or you stopped part way.
+
+### 1. Delete the damaged file
+
+> [!WHY]
+>
+> This deletes the file step 5 of the setup made.
+
+> [!NOTE]
+>
+> Files named `sshepherd-test-…` are only ever made by these tests.
+
+```powershell shell-windows
+Remove-Item "$HOME\.ssh\sshepherd-test-rd.pub" -ErrorAction SilentlyContinue
+```
+
+```text expected-result __unverified__
+```
+
+### 2. Confirm the file is gone
+
+> [!WHY]
+>
+> This checks that step 1 deleted the file.
+
+```powershell shell-windows
+Test-Path "$HOME\.ssh\sshepherd-test-rd.pub"
+```
+
+```text expected-result __unverified__
+False
+```
+
+### 3. Confirm the agent holds what it did before
+
+> [!WHY]
+>
+> This checks the agent against the list step 4 of the setup recorded.
+
+```powershell shell-windows
+& "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
+```
+
+> [!EXPECTED]
+>
+> The same lines step 4 of the setup recorded.

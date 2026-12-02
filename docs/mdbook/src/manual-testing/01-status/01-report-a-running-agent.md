@@ -116,4 +116,4 @@ True
 
 > [!NEXT]
 >
-> [Manual Testing](../README.md)
+> [02. Command Line](../02-command-line/README.md)
