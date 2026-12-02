@@ -1,4 +1,4 @@
-# 02. Status
+# 01. Status
 
 > [!PURPOSE]
 >

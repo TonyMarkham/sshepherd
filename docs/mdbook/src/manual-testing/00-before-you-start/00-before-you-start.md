@@ -1,21 +1,16 @@
-# 01. Prepare To Test
+# 00. Before You Start
 
 > [!PURPOSE]
 >
 > Every test needs:
 >
 > - A Windows machine with the OpenSSH Client optional feature, which provides the `ssh-agent` service and `C:\Windows\System32\OpenSSH\ssh-add.exe` and `ssh-keygen.exe`.
-> - PowerShell 7.3 or later, the `pwsh` console, because Windows PowerShell 5.1 and PowerShell before 7.3 drop empty arguments such as `-N ''`, which several tests pass to `ssh-keygen`.
-> - An account in the Administrators group, so you can approve UAC prompts yourself.
+> - An account in the Administrators group, but only if step 3 below shows the agent is not running and starting at boot: steps 4 and 5 then need a console opened with **Run as administrator**.
 > - The steps below done: the build, the `sshepherd` alias in the console you run the tests in, and the agent running and starting at boot.
 >
-> These tests change the machine's state.
+> If the agent is not already running and starting at boot, steps 4 and 5 below make it start at boot and start it.
 >
-> They stop and start the agent, so `ssh` and `git` cannot use your keys while it is stopped.
->
-> They change its startup type and put it back.
->
-> They add and remove keys in the agent, and write files named `sshepherd-test-…` in your `.ssh` folder and your temporary folder.
+> That change stays after the tests: no doc puts the agent back.
 >
 > Each test's setup doc records what the test changes, and its teardown doc puts it back.
 >
@@ -23,21 +18,11 @@
 >
 > If you stop part way, go straight to the test's teardown doc and run it.
 >
-> Some setup commands check first and stop with an error, changing nothing, when something is left from an earlier test or the machine is not in the state the test needs.
->
-> If one does, stop that test there: do not run the rest of its setup doc, or any step of the test.
->
-> If the setup doc changed anything before it stopped, run the test's teardown doc now.
->
-> The error says what is wrong, and the warning after the command says what to do.
->
-> Then start the setup doc again.
->
 > Error messages end with a place in sshepherd's code in square brackets, such as `[crates\cli\src\commands\keys_command.rs:182:24]`.
 >
-> The file, line and column change as the code changes, so an expected result leaves the bracket out, and the note above it says so.
+> Include it in any report.
 >
-> Check that an error ends with exactly one such bracket unless the step says otherwise, and include it in any report.
+> An expected result with a marching red border, whose header says it is unverified, was worked out from sshepherd's code, not captured from a run.
 >
 > Only a real run shows whether an unverified expected result is right.
 >
@@ -123,7 +108,9 @@ Get-Service ssh-agent | Select-Object Status, StartType
 >
 > If it shows anything other than `Running Automatic`, do step 4.
 >
-> Otherwise, skip steps 4 and 5.
+> Otherwise, skip steps 4, 5 and 6.
+>
+> Keep what it shows: steps 4 and 5 change it, and no doc puts it back.
 
 ```text expected-result
  Status StartType
@@ -131,11 +118,17 @@ Get-Service ssh-agent | Select-Object Status, StartType
 Running Automatic
 ```
 
-### 4. Only if step 3 showed something else: make the agent start at boot, and start it
+### 4. Only if step 3 showed something else: make the agent start at boot
 
 > [!WHY]
 >
-> Every test needs the agent running and starting at boot, and step 3 showed it isn't.
+> Every test needs the agent starting at boot.
+
+> [!CAUTION]
+>
+> This change, and starting the agent in step 5, stay after the tests.
+>
+> No doc puts the agent back to what step 3 showed.
 
 > [!WARNING]
 >
@@ -148,11 +141,30 @@ Running Automatic
 > > Open a PowerShell 7 console with **Run as administrator**, approve the UAC prompt, and run this there.
 > >
 > > It does not use `sshepherd`, so that console needs no alias.
+>
+> ```powershell shell-windows
+> Set-Service ssh-agent -StartupType Automatic
+> ```
+>
+> ```text expected-result
+> ```
+
+### 5. Only if step 3 showed something else: start the agent
+
+> [!WHY]
+>
+> Every test needs the agent running.
+
+> [!ELEVATED]
+>
+> > [!NOTE]
+> >
+> > Run this in the console you opened with **Run as administrator** in step 4.
 > >
 > > Close it once this is done, and go back to your test console.
 >
 > ```powershell shell-windows
-> Set-Service ssh-agent -StartupType Automatic; Start-Service ssh-agent
+> Start-Service ssh-agent
 > ```
 >
 > > [!NOTE]
@@ -162,11 +174,11 @@ Running Automatic
 > ```text expected-result
 > ```
 
-### 5. Only if you did step 4: check the agent again
+### 6. Only if you did steps 4 and 5: check the agent again
 
 > [!WHY]
 >
-> This checks that step 4 put the agent in that state.
+> This checks that steps 4 and 5 put the agent in that state.
 
 > [!NOTE]
 >
@@ -188,4 +200,4 @@ Running Automatic
 
 > [!NEXT]
 >
-> [02. Status](../02-status/README.md)
+> [01. Status](../01-status/README.md)

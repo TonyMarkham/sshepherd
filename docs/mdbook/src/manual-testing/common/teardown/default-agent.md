@@ -24,15 +24,19 @@
 >
 > Open a new PowerShell 7 console, not one opened with **Run as administrator**, and run this there.
 >
-> This is now your test console, so give it the `sshepherd` alias again, as step 2 of [01. Prepare To Test](../../01-prepare-to-test/README.md) does.
+> This is now your test console, so give it the `sshepherd` alias again, as step 2 of [00. Before You Start](../../00-before-you-start/00-before-you-start.md) does.
 
 ```powershell shell-windows
 $env:SSH_AUTH_SOCK
 ```
 
-> [!NOTE]
->
-> If step 3 of the setup printed a path, this prints the same path instead.
+If step 3 of the setup printed nothing:
 
 ```text expected-result __unverified__
 ```
+
+If step 3 of the setup printed a path:
+
+> [!EXPECTED]
+>
+> The same path.

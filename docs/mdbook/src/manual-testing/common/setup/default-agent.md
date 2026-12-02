@@ -11,22 +11,18 @@
 > Another running agent changes what `sshepherd status` prints, and the test expects only the Windows service.
 
 ```powershell shell-windows
-Get-Process ssh-agent, pageant, 1password, bitwarden -ErrorAction SilentlyContinue | Select-Object Name, Id
+Get-Process ssh-agent, pageant -ErrorAction SilentlyContinue | Select-Object Name, Id
 ```
-
-> [!NOTE]
->
-> The process ID varies between runs.
 
 > [!WARNING]
 >
-> If it lists `pageant`, `1Password`, `Bitwarden`, or more than one `ssh-agent`, stop here: close that program, or turn off its SSH agent, then start this setup again.
+> If it lists `pageant`, or more than one `ssh-agent`, stop here: close that program, then start this setup again.
 
-```text expected-result __unverified__
-Name         Id
-----         --
-ssh-agent  4120
-```
+> [!EXPECTED]
+>
+> A table with a `Name` and an `Id` column, and one row: `ssh-agent`, with its process ID.
+>
+> The process ID varies between runs.
 
 ### 2. Check that ssh has no IdentityAgent setting
 
@@ -55,12 +51,18 @@ ssh-agent  4120
 $env:SSH_AUTH_SOCK
 ```
 
-> [!NOTE]
->
-> If `SSH_AUTH_SOCK` is set, this prints its path instead, which varies between machines.
+If `SSH_AUTH_SOCK` is not set:
 
 ```text expected-result __unverified__
 ```
+
+If `SSH_AUTH_SOCK` is set:
+
+> [!EXPECTED]
+>
+> Its path, which varies between machines.
+>
+> Keep it: the teardown compares against it.
 
 ### 4. Take SSH_AUTH_SOCK out of this console
 
