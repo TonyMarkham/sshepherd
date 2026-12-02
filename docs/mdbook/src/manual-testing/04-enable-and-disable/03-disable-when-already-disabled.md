@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Disabled Agent](../common/setup/disabled-agent.md)
+> [S05. Disabled Agent](../common/setup/S05-disabled-agent.md)
 
 ### 1. Disable the disabled agent, without `--elevate`
 
@@ -40,7 +40,7 @@ Running  Disabled
 
 > [!TEARDOWN]
 >
-> [Disabled Agent](../common/teardown/disabled-agent.md)
+> [T03. Startup Type](../common/teardown/T03-startup-type.md)
 
 > [!NEXT]
 >

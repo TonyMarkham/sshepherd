@@ -14,7 +14,7 @@
 
 > [!SETUP]
 >
-> [Recorded Agent Keys And Added Key LD](../common/setup/recorded-agent-keys-and-added-key-ld.md)
+> [S49. Recorded Agent Keys And Added Key LD](../common/setup/S49-recorded-agent-keys-and-added-key-ld.md)
 
 ### 1. Lock with two different passphrases
 
@@ -95,13 +95,13 @@ Type it again:
 
 > [!EXPECTED]
 >
-> The lines step 3 of the setup recorded, plus one ending `sshepherd test ld (ED25519)`.
+> The lines step 2 of the setup recorded, plus one ending `sshepherd test ld (ED25519)`.
 >
 > If the setup recorded `The agent has no identities.`, the test key's line is the only output.
 
 > [!TEARDOWN]
 >
-> [Recorded Agent Keys And Added Key LD](../common/teardown/recorded-agent-keys-and-added-key-ld.md)
+> [T44. Recorded Agent Keys And Added Key LD](../common/teardown/T44-recorded-agent-keys-and-added-key-ld.md)
 
 > [!NEXT]
 >

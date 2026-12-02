@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> No setup is needed.
+> [S01. Alias](../common/setup/S01-alias.md)
 
 ### 1. Enable the enabled agent, without `--elevate`
 

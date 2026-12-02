@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Stopped Disabled Agent And App Agent](../common/setup/stopped-disabled-agent-and-app-agent.md)
+> [S58. Stopped Disabled Agent And App Agent](../common/setup/S58-stopped-disabled-agent-and-app-agent.md)
 
 ### 1. Run status
 
@@ -100,7 +100,7 @@ next: run `sshepherd enable --elevate`
 
 > [!TEARDOWN]
 >
-> [Stopped Disabled Agent And App Agent](../common/teardown/stopped-disabled-agent-and-app-agent.md)
+> [T54. Stopped Disabled Agent And App Agent](../common/teardown/T54-stopped-disabled-agent-and-app-agent.md)
 
 > [!NEXT]
 >

@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Recorded Default Agent And Key G](../common/setup/recorded-default-agent-and-key-g.md)
+> [S03. Recorded Agent Keys And Added Key G](../common/setup/S03-recorded-agent-keys-and-added-key-g.md)
 
 ### 1. Disable the running agent
 
@@ -91,11 +91,11 @@ Running  Disabled
 
 > [!EXPECTED]
 >
-> One line: `256`, the fingerprint you noted in step 8 of the setup, `sshepherd test g` and `(ED25519)`.
+> One line: `256`, the fingerprint you noted in step 4 of the setup, `sshepherd test g` and `(ED25519)`.
 
 > [!TEARDOWN]
 >
-> [Recorded Default Agent And Key G](../common/teardown/recorded-default-agent-and-key-g.md)
+> [T02. Recorded Agent Keys And Added Key G](../common/teardown/T02-recorded-agent-keys-and-added-key-g.md)
 
 > [!NEXT]
 >

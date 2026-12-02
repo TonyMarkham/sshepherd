@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Recorded Agent Keys And Standard Key Files](../common/setup/recorded-agent-keys-and-standard-key-files.md)
+> [S30. Recorded Agent Keys And Standard Key Files](../common/setup/S30-recorded-agent-keys-and-standard-key-files.md)
 
 ### 1. Add with no key named
 
@@ -28,7 +28,7 @@ sshepherd keys add
 
 > [!EXPECTED]
 >
-> One result for each standard private key file step 4 of the setup listed, in the order `id_ed25519`, `id_ecdsa`, `id_rsa`.
+> One result for each standard private key file step 2 of the setup listed, in the order `id_ed25519`, `id_ecdsa`, `id_rsa`.
 >
 > For a key the agent did not hold: `Enter passphrase for` and its path, only if it has a passphrase; then `Identity added:`, its path and its comment in brackets; then `added`, its fingerprint, its comment and its type in brackets, then ``; the agent keeps it until `sshepherd keys remove` removes it``.
 >
@@ -48,7 +48,7 @@ sshepherd keys add
 
 > [!EXPECTED]
 >
-> One line for each standard private key file step 4 of the setup listed, in the order `id_ed25519`, `id_ecdsa`, `id_rsa`: `the SSH agent already holds`, its fingerprint, its comment and its type in brackets.
+> One line for each standard private key file step 2 of the setup listed, in the order `id_ed25519`, `id_ecdsa`, `id_rsa`: `the SSH agent already holds`, its fingerprint, its comment and its type in brackets.
 >
 > No passphrase is asked for, and there is no `Identity added:` line.
 
@@ -64,7 +64,7 @@ sshepherd keys add
 
 > [!EXPECTED]
 >
-> Every key line step 5 of the setup recorded, plus one line for each `added` line in step 1, with the same fingerprint.
+> Every key line step 3 of the setup recorded, plus one line for each `added` line in step 1, with the same fingerprint.
 >
 > If the setup recorded `The agent has no identities.`, the new lines are the only output.
 >
@@ -72,7 +72,7 @@ sshepherd keys add
 
 > [!TEARDOWN]
 >
-> [Recorded Agent Keys And Standard Key Files](../common/teardown/recorded-agent-keys-and-standard-key-files.md)
+> [T25. Recorded Agent Keys And Standard Key Files](../common/teardown/T25-recorded-agent-keys-and-standard-key-files.md)
 
 > [!NEXT]
 >

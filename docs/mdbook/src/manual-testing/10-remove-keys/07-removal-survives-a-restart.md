@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Recorded Agent State, Keys And Added Key RS](../common/setup/recorded-agent-state-keys-and-added-key-rs.md)
+> [S44. Recorded Agent Keys And Added Key RS](../common/setup/S44-recorded-agent-keys-and-added-key-rs.md)
 
 ### 1. Remove the test key
 
@@ -20,7 +20,7 @@ sshepherd keys remove "$HOME\.ssh\sshepherd-test-rs"
 
 > [!EXPECTED]
 >
-> One line: `removed`, the fingerprint step 6 of the setup printed, then ``sshepherd test rs (ssh-ed25519); it won't come back when the agent restarts``.
+> One line: `removed`, the fingerprint step 3 of the setup printed, then ``sshepherd test rs (ssh-ed25519); it won't come back when the agent restarts``.
 
 ### 2. Confirm with Windows that the agent no longer holds it
 
@@ -34,7 +34,7 @@ sshepherd keys remove "$HOME\.ssh\sshepherd-test-rs"
 
 > [!EXPECTED]
 >
-> The same lines step 5 of the setup recorded, with no line for the test key's fingerprint or `sshepherd test rs`.
+> The same lines step 2 of the setup recorded, with no line for the test key's fingerprint or `sshepherd test rs`.
 
 ### 3. Stop the agent
 
@@ -46,7 +46,7 @@ sshepherd keys remove "$HOME\.ssh\sshepherd-test-rs"
 >
 > This stops the agent, so `ssh` and `git` cannot use your keys until the next step starts it.
 >
-> The teardown puts the agent back as the setup recorded it.
+> If you stop the test before the next step, the teardown starts it again.
 
 > [!WARNING]
 >
@@ -92,7 +92,7 @@ started the SSH agent at \\.\pipe\openssh-ssh-agent
 
 > [!EXPECTED]
 >
-> The same lines step 5 of the setup recorded.
+> The same lines step 2 of the setup recorded.
 >
 > Your own keys are back, and there is no line for `sshepherd test rs`.
 
@@ -112,11 +112,11 @@ sshepherd keys list 2>$null | Select-String 'sshepherd-test-rs'
 
 > [!EXPECTED]
 >
-> One line: `not in agent`, two spaces, the fingerprint step 6 of the setup printed, `sshepherd test rs (ssh-ed25519)`, two spaces, and the path of `sshepherd-test-rs` in your `.ssh` folder.
+> One line: `not in agent`, two spaces, the fingerprint step 3 of the setup printed, `sshepherd test rs (ssh-ed25519)`, two spaces, and the path of `sshepherd-test-rs` in your `.ssh` folder.
 
 > [!TEARDOWN]
 >
-> [Recorded Agent State, Keys And Added Key RS](../common/teardown/recorded-agent-state-keys-and-added-key-rs.md)
+> [T39. Recorded Agent Keys And Added Key RS](../common/teardown/T39-recorded-agent-keys-and-added-key-rs.md)
 
 > [!NEXT]
 >

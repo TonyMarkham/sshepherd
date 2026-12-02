@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Free Name E](../common/setup/free-name-e.md)
+> [S14. Free Name E](../common/setup/S14-free-name-e.md)
 
 ### 1. Generate an ECDSA key
 
@@ -62,7 +62,7 @@ sshepherd keys generate sshepherd-test-e --type ecdsa --comment "sshepherd test 
 
 > [!TEARDOWN]
 >
-> [Free Name E](../common/teardown/free-name-e.md)
+> [T11. Free Name E](../common/teardown/T11-free-name-e.md)
 
 > [!NEXT]
 >

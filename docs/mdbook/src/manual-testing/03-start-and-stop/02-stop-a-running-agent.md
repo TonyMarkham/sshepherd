@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Recorded Default Agent](../common/setup/recorded-default-agent.md)
+> [S01. Alias](../common/setup/S01-alias.md)
 
 ### 1. Stop the agent
 
@@ -101,7 +101,7 @@ False
 
 > [!TEARDOWN]
 >
-> [Recorded Default Agent](../common/teardown/recorded-default-agent.md)
+> [T01. Stopped Agent](../common/teardown/T01-stopped-agent.md)
 
 > [!NEXT]
 >

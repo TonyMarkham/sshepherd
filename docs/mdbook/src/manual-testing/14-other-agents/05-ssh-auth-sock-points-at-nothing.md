@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Unset SSH_AUTH_SOCK And Free Test Pipe](../common/setup/unset-ssh-auth-sock-and-free-test-pipe.md)
+> [S57. Unset SSH_AUTH_SOCK And Free Test Pipe](../common/setup/S57-unset-ssh-auth-sock-and-free-test-pipe.md)
 
 ### 1. Point SSH_AUTH_SOCK at a pipe nobody serves
 
@@ -63,7 +63,7 @@ Error connecting to agent: No such file or directory
 
 > [!TEARDOWN]
 >
-> [Unset SSH_AUTH_SOCK And Free Test Pipe](../common/teardown/unset-ssh-auth-sock-and-free-test-pipe.md)
+> [T53. Unset SSH_AUTH_SOCK And Free Test Pipe](../common/teardown/T53-unset-ssh-auth-sock-and-free-test-pipe.md)
 
 > [!NEXT]
 >

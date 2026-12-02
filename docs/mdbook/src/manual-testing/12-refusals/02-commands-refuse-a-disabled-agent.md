@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Disabled Stopped Agent And Free Name D](../common/setup/disabled-stopped-agent-and-free-name-d.md)
+> [S51. Disabled Stopped Agent And Free Name D](../common/setup/S51-disabled-stopped-agent-and-free-name-d.md)
 
 ### 1. Start the agent
 
@@ -179,7 +179,7 @@ Stopped  Disabled
 
 > [!TEARDOWN]
 >
-> [Disabled Stopped Agent And Free Name D](../common/teardown/disabled-stopped-agent-and-free-name-d.md)
+> [T46. Disabled Stopped Agent And Free Name D](../common/teardown/T46-disabled-stopped-agent-and-free-name-d.md)
 
 > [!NEXT]
 >

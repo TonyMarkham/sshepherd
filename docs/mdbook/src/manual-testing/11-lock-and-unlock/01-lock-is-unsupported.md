@@ -14,7 +14,7 @@
 
 > [!SETUP]
 >
-> [Recorded Agent Keys And Added Key LU](../common/setup/recorded-agent-keys-and-added-key-lu.md)
+> [S47. Recorded Agent Keys And Added Key LU](../common/setup/S47-recorded-agent-keys-and-added-key-lu.md)
 
 ### 1. Lock the agent
 
@@ -119,7 +119,7 @@ Failed to lock agent: communication with agent failed
 
 > [!EXPECTED]
 >
-> The lines step 4 of the setup recorded, plus one ending `sshepherd test lu (ED25519)`.
+> The lines step 2 of the setup recorded, plus one ending `sshepherd test lu (ED25519)`.
 >
 > If the setup recorded `The agent has no identities.`, the test key's line is the only output.
 
@@ -144,7 +144,7 @@ ssh uses: the Windows ssh-agent service at \\.\pipe\openssh-ssh-agent
 
 > [!TEARDOWN]
 >
-> [Recorded Agent Keys And Added Key LU](../common/teardown/recorded-agent-keys-and-added-key-lu.md)
+> [T42. Recorded Agent Keys And Added Key LU](../common/teardown/T42-recorded-agent-keys-and-added-key-lu.md)
 
 > [!NEXT]
 >

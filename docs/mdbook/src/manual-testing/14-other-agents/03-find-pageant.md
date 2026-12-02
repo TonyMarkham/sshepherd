@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Pageant Not Running](../common/setup/pageant-not-running.md)
+> [S52. Ordinary Console](../common/setup/S52-ordinary-console.md)
 
 ### 1. Start Pageant
 
@@ -76,7 +76,7 @@ sshepherd status 2>$null
 
 > [!TEARDOWN]
 >
-> [Pageant Not Running](../common/teardown/pageant-not-running.md)
+> [T51. Pageant Not Running](../common/teardown/T51-pageant-not-running.md)
 
 > [!NEXT]
 >

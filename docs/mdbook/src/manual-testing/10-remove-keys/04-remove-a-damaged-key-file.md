@@ -16,7 +16,7 @@
 
 > [!SETUP]
 >
-> [Recorded Agent Keys And Damaged Key File RD](../common/setup/recorded-agent-keys-and-damaged-key-file-rd.md)
+> [S41. Recorded Agent Keys And Damaged Key File RD](../common/setup/S41-recorded-agent-keys-and-damaged-key-file-rd.md)
 
 ### 1. Remove by the damaged file
 
@@ -60,11 +60,11 @@ sshepherd keys remove "$HOME\.ssh\sshepherd-test-rd.pub"
 
 > [!EXPECTED]
 >
-> The same lines step 4 of the setup recorded.
+> The same lines step 2 of the setup recorded.
 
 > [!TEARDOWN]
 >
-> [Recorded Agent Keys And Damaged Key File RD](../common/teardown/recorded-agent-keys-and-damaged-key-file-rd.md)
+> [T36. Recorded Agent Keys And Damaged Key File RD](../common/teardown/T36-recorded-agent-keys-and-damaged-key-file-rd.md)
 
 > [!NEXT]
 >

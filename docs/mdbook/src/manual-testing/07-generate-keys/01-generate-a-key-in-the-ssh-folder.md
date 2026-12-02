@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Recorded Agent Keys And Free Name G](../common/setup/recorded-agent-keys-and-free-name-g.md)
+> [S12. Recorded Agent Keys And Free Name G](../common/setup/S12-recorded-agent-keys-and-free-name-g.md)
 
 ### 1. Generate the key
 
@@ -104,11 +104,11 @@ sshepherd keys list 2>$null | Select-String 'sshepherd-test-g'
 
 > [!EXPECTED]
 >
-> The same lines step 3 of the setup recorded, with `sshepherd test g` not among them.
+> The same lines step 2 of the setup recorded, with `sshepherd test g` not among them.
 
 > [!TEARDOWN]
 >
-> [Recorded Agent Keys And Free Name G](../common/teardown/recorded-agent-keys-and-free-name-g.md)
+> [T09. Recorded Agent Keys And Free Name G](../common/teardown/T09-recorded-agent-keys-and-free-name-g.md)
 
 > [!NEXT]
 >

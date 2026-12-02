@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Recorded Agent Keys And Added Key RR](../common/setup/recorded-agent-keys-and-added-key-rr.md)
+> [S42. Recorded Agent Keys And Added Key RR](../common/setup/S42-recorded-agent-keys-and-added-key-rr.md)
 
 ### 1. Run remove with no key
 
@@ -64,13 +64,13 @@ sshepherd keys remove 2>$null
 
 > [!EXPECTED]
 >
-> One line for each fingerprint step 4 of the setup printed, plus one ending `sshepherd test rr (ED25519)`.
+> One line for each fingerprint step 3 of the setup printed, plus one ending `sshepherd test rr (ED25519)`.
 >
 > If the setup printed `The agent has no identities.`, the test key's line is the only output.
 
 > [!TEARDOWN]
 >
-> [Recorded Agent Keys And Added Key RR](../common/teardown/recorded-agent-keys-and-added-key-rr.md)
+> [T37. Recorded Agent Keys And Added Key RR](../common/teardown/T37-recorded-agent-keys-and-added-key-rr.md)
 
 > [!NEXT]
 >

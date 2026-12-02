@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Git Agent In Git Bash](../common/setup/git-agent-in-git-bash.md)
+> [S55. Git Agent In Git Bash](../common/setup/S55-git-agent-in-git-bash.md)
 
 ### 1. Run status
 
@@ -32,7 +32,7 @@ sshepherd status
 >
 > `running (automatic) at \\.\pipe\openssh-ssh-agent`.
 >
-> `also found: Git for Windows' ssh-agent at`, then the socket path as Windows names it: your temporary folder, then the `ssh-` folder and the `agent.` file step 8 of the setup printed, joined by backslashes.
+> `also found: Git for Windows' ssh-agent at`, then the socket path as Windows names it: your temporary folder, then the `ssh-` folder and the `agent.` file step 3 of the setup printed, joined by backslashes.
 >
 > `ssh uses: the Windows ssh-agent service at \\.\pipe\openssh-ssh-agent`.
 
@@ -96,7 +96,7 @@ sshepherd status 2>$null
 
 > [!NOTE]
 >
-> In the path, put the folder and file names step 8 of the setup printed after `/tmp/` in place of `ssh-Vb7mKp3xQe9w\agent.2416`, with a backslash between them.
+> In the path, put the folder and file names step 3 of the setup printed after `/tmp/` in place of `ssh-Vb7mKp3xQe9w\agent.2416`, with a backslash between them.
 
 ```powershell shell-windows
 Test-Path "$env:TEMP\ssh-Vb7mKp3xQe9w\agent.2416"
@@ -108,7 +108,7 @@ True
 
 > [!TEARDOWN]
 >
-> [Git Agent In Git Bash](../common/teardown/git-agent-in-git-bash.md)
+> [T50. Git Agent In Git Bash](../common/teardown/T50-git-agent-in-git-bash.md)
 
 > [!NEXT]
 >

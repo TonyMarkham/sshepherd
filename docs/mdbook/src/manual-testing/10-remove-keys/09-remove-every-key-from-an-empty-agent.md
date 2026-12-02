@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Emptied Agent With Recorded Key Files](../common/setup/emptied-agent-with-recorded-key-files.md)
+> [S46. Emptied Agent With Recorded Key Files](../common/setup/S46-emptied-agent-with-recorded-key-files.md)
 
 ### 1. Remove every key from the empty agent
 
@@ -38,7 +38,7 @@ The agent has no identities.
 
 > [!TEARDOWN]
 >
-> [Emptied Agent With Recorded Key Files](../common/teardown/emptied-agent-with-recorded-key-files.md)
+> [T41. Emptied Agent With Recorded Key Files](../common/teardown/T41-emptied-agent-with-recorded-key-files.md)
 
 > [!NEXT]
 >

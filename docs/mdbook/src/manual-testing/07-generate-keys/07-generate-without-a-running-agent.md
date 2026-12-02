@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Stopped Agent And Free Name S](../common/setup/stopped-agent-and-free-name-s.md)
+> [S18. Stopped Agent And Free Name S](../common/setup/S18-stopped-agent-and-free-name-s.md)
 
 ### 1. Check the agent is stopped
 
@@ -93,7 +93,7 @@ Stopped
 
 > [!TEARDOWN]
 >
-> [Stopped Agent And Free Name S](../common/teardown/stopped-agent-and-free-name-s.md)
+> [T15. Stopped Agent And Free Name S](../common/teardown/T15-stopped-agent-and-free-name-s.md)
 
 > [!NEXT]
 >

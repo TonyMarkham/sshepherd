@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Free Names Y](../common/setup/free-names-y.md)
+> [S20. Free Names Y](../common/setup/S20-free-names-y.md)
 
 ### 1. Try to generate a key with a .pub name
 
@@ -71,7 +71,7 @@ False
 
 > [!TEARDOWN]
 >
-> [Free Names Y](../common/teardown/free-names-y.md)
+> [T17. Free Names Y](../common/teardown/T17-free-names-y.md)
 
 > [!NEXT]
 >

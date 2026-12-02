@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Recorded Agent Keys And Added Key RK](../common/setup/recorded-agent-keys-and-added-key-rk.md)
+> [S40. Recorded Agent Keys And Added Key RK](../common/setup/S40-recorded-agent-keys-and-added-key-rk.md)
 
 ### 1. Remove the key by its private key file
 
@@ -20,7 +20,7 @@ sshepherd keys remove "$HOME\.ssh\sshepherd-test-rk"
 
 > [!EXPECTED]
 >
-> One line: `removed`, the fingerprint step 5 of the setup printed, then ``sshepherd test rk (ssh-ed25519); it won't come back when the agent restarts``.
+> One line: `removed`, the fingerprint step 3 of the setup printed, then ``sshepherd test rk (ssh-ed25519); it won't come back when the agent restarts``.
 
 ### 2. Confirm with Windows that the agent no longer holds the key
 
@@ -34,7 +34,7 @@ sshepherd keys remove "$HOME\.ssh\sshepherd-test-rk"
 
 > [!EXPECTED]
 >
-> The same lines step 4 of the setup recorded, with no line for the test key's fingerprint or `sshepherd test rk`.
+> The same lines step 2 of the setup recorded, with no line for the test key's fingerprint or `sshepherd test rk`.
 
 ### 3. Add the key back with Windows' ssh-add
 
@@ -62,7 +62,7 @@ sshepherd keys remove "$HOME\.ssh\sshepherd-test-rk.pub"
 
 > [!EXPECTED]
 >
-> One line: `removed`, the fingerprint step 5 of the setup printed, then ``sshepherd test rk (ssh-ed25519); it won't come back when the agent restarts``.
+> One line: `removed`, the fingerprint step 3 of the setup printed, then ``sshepherd test rk (ssh-ed25519); it won't come back when the agent restarts``.
 
 ### 5. Confirm with Windows that the agent no longer holds the key
 
@@ -76,7 +76,7 @@ sshepherd keys remove "$HOME\.ssh\sshepherd-test-rk.pub"
 
 > [!EXPECTED]
 >
-> The same lines step 4 of the setup recorded, with no line for the test key's fingerprint or `sshepherd test rk`.
+> The same lines step 2 of the setup recorded, with no line for the test key's fingerprint or `sshepherd test rk`.
 
 ### 6. Confirm both key files are untouched
 
@@ -95,7 +95,7 @@ True
 
 > [!TEARDOWN]
 >
-> [Recorded Agent Keys And Added Key RK](../common/teardown/recorded-agent-keys-and-added-key-rk.md)
+> [T35. Recorded Agent Keys And Added Key RK](../common/teardown/T35-recorded-agent-keys-and-added-key-rk.md)
 
 > [!NEXT]
 >

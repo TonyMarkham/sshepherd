@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Recorded Agent Keys And Key F](../common/setup/recorded-agent-keys-and-key-f.md)
+> [S24. Recorded Agent Keys And Key F](../common/setup/S24-recorded-agent-keys-and-key-f.md)
 
 ### 1. Read the key's fingerprint
 
@@ -25,7 +25,7 @@ $fingerprint
 
 > [!EXPECTED]
 >
-> One line: the fingerprint step 5 of the setup printed, starting `SHA256:`.
+> One line: the fingerprint step 3 of the setup printed, starting `SHA256:`.
 
 ### 2. Add the key by its fingerprint
 
@@ -49,7 +49,7 @@ sshepherd keys add $fingerprint
 >
 > `Identity added:`, the path of `sshepherd-test-f` in your `.ssh` folder, and `(sshepherd test f)`.
 >
-> ``added``, the fingerprint step 5 of the setup printed, then ``sshepherd test f (ssh-ed25519); the agent keeps it until `sshepherd keys remove` removes it``.
+> ``added``, the fingerprint step 3 of the setup printed, then ``sshepherd test f (ssh-ed25519); the agent keeps it until `sshepherd keys remove` removes it``.
 
 ### 3. Confirm with Windows that the agent holds the key
 
@@ -63,13 +63,13 @@ sshepherd keys add $fingerprint
 
 > [!EXPECTED]
 >
-> Every key line step 4 of the setup recorded, plus one more line, the same line the setup printed for the test key: `256`, its fingerprint, then `sshepherd test f (ED25519)`.
+> Every key line step 2 of the setup recorded, plus one more line, the same line the setup printed for the test key: `256`, its fingerprint, then `sshepherd test f (ED25519)`.
 >
 > If the setup recorded `The agent has no identities.`, that new line is the only output.
 
 > [!TEARDOWN]
 >
-> [Recorded Agent Keys And Key F](../common/teardown/recorded-agent-keys-and-key-f.md)
+> [T21. Recorded Agent Keys And Key F](../common/teardown/T21-recorded-agent-keys-and-key-f.md)
 
 > [!NEXT]
 >

@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Ordinary Console And Sole Agent](../common/setup/ordinary-console-and-sole-agent.md)
+> [S52. Ordinary Console](../common/setup/S52-ordinary-console.md)
 
 ### 1. Run status with elevate
 

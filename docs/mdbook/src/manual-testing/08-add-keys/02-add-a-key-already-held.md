@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Recorded Agent Keys And Added Key H](../common/setup/recorded-agent-keys-and-added-key-h.md)
+> [S23. Recorded Agent Keys And Added Key H](../common/setup/S23-recorded-agent-keys-and-added-key-h.md)
 
 ### 1. Add the key the agent already holds
 
@@ -24,7 +24,7 @@ sshepherd keys add "$HOME\.ssh\sshepherd-test-h"
 
 > [!EXPECTED]
 >
-> One line: `the SSH agent already holds`, the fingerprint step 5 of the setup printed, then `sshepherd test h (ssh-ed25519)`.
+> One line: `the SSH agent already holds`, the fingerprint step 3 of the setup printed, then `sshepherd test h (ssh-ed25519)`.
 
 ### 2. Check the message is on standard output
 
@@ -38,7 +38,7 @@ sshepherd keys add "$HOME\.ssh\sshepherd-test-h" 2>$null
 
 > [!EXPECTED]
 >
-> One line: `the SSH agent already holds`, the fingerprint step 5 of the setup printed, then `sshepherd test h (ssh-ed25519)`.
+> One line: `the SSH agent already holds`, the fingerprint step 3 of the setup printed, then `sshepherd test h (ssh-ed25519)`.
 
 ### 3. Add it again with no terminal
 
@@ -60,7 +60,7 @@ sshepherd keys add "$HOME\.ssh\sshepherd-test-h" 2>$null
 
 > [!EXPECTED]
 >
-> One line: `the SSH agent already holds`, the fingerprint step 5 of the setup printed, then `sshepherd test h (ssh-ed25519)`.
+> One line: `the SSH agent already holds`, the fingerprint step 3 of the setup printed, then `sshepherd test h (ssh-ed25519)`.
 
 ### 4. Confirm with Windows that the agent holds the key once
 
@@ -74,13 +74,13 @@ sshepherd keys add "$HOME\.ssh\sshepherd-test-h" 2>$null
 
 > [!EXPECTED]
 >
-> Every key line step 4 of the setup recorded, plus exactly one more line, the same line the setup's `ssh-keygen` printed for the test key: `256`, its fingerprint, then `sshepherd test h (ED25519)`.
+> Every key line step 2 of the setup recorded, plus exactly one more line, the same line the setup's `ssh-keygen` printed for the test key: `256`, its fingerprint, then `sshepherd test h (ED25519)`.
 >
 > If the setup recorded `The agent has no identities.`, that new line is the only output.
 
 > [!TEARDOWN]
 >
-> [Recorded Agent Keys And Added Key H](../common/teardown/recorded-agent-keys-and-added-key-h.md)
+> [T20. Recorded Agent Keys And Added Key H](../common/teardown/T20-recorded-agent-keys-and-added-key-h.md)
 
 > [!NEXT]
 >

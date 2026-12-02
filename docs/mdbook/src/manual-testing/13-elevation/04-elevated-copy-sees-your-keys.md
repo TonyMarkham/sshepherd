@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Ordinary Console, Recorded Agent Keys And Added Key V](../common/setup/ordinary-console-recorded-agent-keys-and-added-key-v.md)
+> [S53. Ordinary Console, Recorded Agent Keys And Added Key V](../common/setup/S53-ordinary-console-recorded-agent-keys-and-added-key-v.md)
 
 ### 1. List the keys without elevate
 
@@ -52,7 +52,7 @@ sshepherd keys list
 
 > [!TEARDOWN]
 >
-> [Ordinary Console, Recorded Agent Keys And Added Key V](../common/teardown/ordinary-console-recorded-agent-keys-and-added-key-v.md)
+> [T48. Ordinary Console, Recorded Agent Keys And Added Key V](../common/teardown/T48-ordinary-console-recorded-agent-keys-and-added-key-v.md)
 
 > [!NEXT]
 >

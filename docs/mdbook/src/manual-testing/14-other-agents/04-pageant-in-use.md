@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Backed-Up SSH Config And Pageant Not Running](../common/setup/backed-up-ssh-config-and-pageant-not-running.md)
+> [S56. Backed-Up SSH Config And Pageant Not Running](../common/setup/S56-backed-up-ssh-config-and-pageant-not-running.md)
 
 ### 1. Start Pageant with an OpenSSH config file
 
@@ -157,7 +157,7 @@ sshepherd status 2>$null
 
 > [!TEARDOWN]
 >
-> [Backed-Up SSH Config And Pageant Not Running](../common/teardown/backed-up-ssh-config-and-pageant-not-running.md)
+> [T52. Backed-Up SSH Config And Pageant Not Running](../common/teardown/T52-backed-up-ssh-config-and-pageant-not-running.md)
 
 > [!NEXT]
 >

@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Recorded Agent](../common/setup/recorded-agent.md)
+> [S01. Alias](../common/setup/S01-alias.md)
 
 ### 1. Turn autostart off
 
@@ -74,7 +74,7 @@ Running    Manual
 
 > [!TEARDOWN]
 >
-> [Recorded Agent](../common/teardown/recorded-agent.md)
+> [T03. Startup Type](../common/teardown/T03-startup-type.md)
 
 > [!NEXT]
 >

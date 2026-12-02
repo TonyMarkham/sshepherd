@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Free Name R](../common/setup/free-name-r.md)
+> [S17. Free Name R](../common/setup/S17-free-name-r.md)
 
 ### 1. Generate an RSA key at a full path
 
@@ -81,7 +81,7 @@ False
 
 > [!TEARDOWN]
 >
-> [Free Name R](../common/teardown/free-name-r.md)
+> [T14. Free Name R](../common/teardown/T14-free-name-r.md)
 
 > [!NEXT]
 >

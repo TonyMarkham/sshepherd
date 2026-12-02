@@ -12,7 +12,7 @@ Windows.
 
 | Feature | What its tests cover | Platforms |
 | --- | --- | --- |
-| [00. Before You Start](00-before-you-start/README.md) | What every test needs, and the steps to run before the first test. | All |
+| [00. Before You Start](00-before-you-start/README.md) | What every test needs, the build, and each SSH agent the tests use. | All |
 | [01. Status](01-status/README.md) | Reporting a running agent's state, startup type and pipe, and the agent `ssh` uses. | All |
 | [02. Command Line](02-command-line/README.md) | Help, version, and the message for a wrong argument. | All |
 | [03. Start And Stop](03-start-and-stop/README.md) | Starting and stopping the agent, and saying so when there is nothing to do. | All |

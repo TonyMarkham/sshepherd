@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Free Name T](../common/setup/free-name-t.md)
+> [S21. Free Name T](../common/setup/S21-free-name-t.md)
 
 ### 1. Generate with no terminal
 
@@ -49,7 +49,7 @@ False
 
 > [!TEARDOWN]
 >
-> [Free Name T](../common/teardown/free-name-t.md)
+> [T18. Free Name T](../common/teardown/T18-free-name-t.md)
 
 > [!NEXT]
 >

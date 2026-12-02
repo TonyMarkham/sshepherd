@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Recorded Agent Keys And Empty USERPROFILE](../common/setup/recorded-agent-keys-and-empty-userprofile.md)
+> [S31. Recorded Agent Keys And Empty USERPROFILE](../common/setup/S31-recorded-agent-keys-and-empty-userprofile.md)
 
 ### 1. Add with no key named
 
@@ -40,11 +40,11 @@ sshepherd keys add
 
 > [!EXPECTED]
 >
-> The same lines step 4 of the setup recorded.
+> The same lines step 2 of the setup recorded.
 
 > [!TEARDOWN]
 >
-> [Recorded Agent Keys And Empty USERPROFILE](../common/teardown/recorded-agent-keys-and-empty-userprofile.md)
+> [T26. Recorded Agent Keys And Empty USERPROFILE](../common/teardown/T26-recorded-agent-keys-and-empty-userprofile.md)
 
 > [!NEXT]
 >

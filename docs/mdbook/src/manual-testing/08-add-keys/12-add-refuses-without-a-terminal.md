@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Recorded Agent Keys And Key T](../common/setup/recorded-agent-keys-and-key-t.md)
+> [S33. Recorded Agent Keys And Key T](../common/setup/S33-recorded-agent-keys-and-key-t.md)
 
 ### 1. Add the key with no terminal
 
@@ -44,11 +44,11 @@ keys add needs a terminal to ask for a passphrase
 
 > [!EXPECTED]
 >
-> The same lines step 4 of the setup recorded, with no line for `sshepherd test t`.
+> The same lines step 2 of the setup recorded, with no line for `sshepherd test t`.
 
 > [!TEARDOWN]
 >
-> [Recorded Agent Keys And Key T](../common/teardown/recorded-agent-keys-and-key-t.md)
+> [T28. Recorded Agent Keys And Key T](../common/teardown/T28-recorded-agent-keys-and-key-t.md)
 
 > [!NEXT]
 >

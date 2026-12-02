@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Recorded Agent And Added Key R](../common/setup/recorded-agent-and-added-key-r.md)
+> [S34. Recorded Agent Keys And Added Key R](../common/setup/S34-recorded-agent-keys-and-added-key-r.md)
 
 ### 1. Record the keys the agent holds before the restart
 
@@ -34,7 +34,7 @@
 >
 > This stops the agent, so `ssh` and `git` cannot use your keys until step 3 starts it again.
 >
-> If you stop the test before step 3, the teardown starts it again, as the setup recorded it.
+> If you stop the test before step 3, the teardown starts it again.
 
 > [!WARNING]
 >
@@ -106,7 +106,7 @@ sshepherd keys list | Select-String 'sshepherd-test-r$'
 
 > [!TEARDOWN]
 >
-> [Recorded Agent And Added Key R](../common/teardown/recorded-agent-and-added-key-r.md)
+> [T29. Recorded Agent Keys And Added Key R](../common/teardown/T29-recorded-agent-keys-and-added-key-r.md)
 
 > [!NEXT]
 >

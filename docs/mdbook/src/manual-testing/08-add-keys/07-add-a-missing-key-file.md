@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Recorded Agent Keys And No Missing Key File](../common/setup/recorded-agent-keys-and-no-missing-key-file.md)
+> [S28. Recorded Agent Keys And No Missing Key File](../common/setup/S28-recorded-agent-keys-and-no-missing-key-file.md)
 
 ### 1. Add a key file that does not exist
 
@@ -51,7 +51,7 @@ sshepherd keys add "$HOME\.ssh\sshepherd-test-missing" 2>$null
 
 > [!EXPECTED]
 >
-> The same lines step 5 of the setup recorded.
+> The same lines step 3 of the setup recorded.
 
 > [!TEARDOWN]
 >

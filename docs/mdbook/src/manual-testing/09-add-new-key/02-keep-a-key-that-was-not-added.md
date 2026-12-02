@@ -18,7 +18,7 @@
 
 > [!SETUP]
 >
-> [Recorded Agent Keys And Free Name C](../common/setup/recorded-agent-keys-and-free-name-c.md)
+> [S36. Recorded Agent Keys And Free Name C](../common/setup/S36-recorded-agent-keys-and-free-name-c.md)
 
 ### 1. Make a key, and give its passphrase to ssh-keygen
 
@@ -125,7 +125,7 @@ True
 
 > [!EXPECTED]
 >
-> The same lines step 5 of the setup recorded, with no line for the fingerprint you noted in step 1.
+> The same lines step 2 of the setup recorded, with no line for the fingerprint you noted in step 1.
 
 ### 5. Add the key with the command the error gave
 
@@ -153,7 +153,7 @@ sshepherd keys add "$HOME\.ssh\sshepherd-test-c"
 
 > [!TEARDOWN]
 >
-> [Recorded Agent Keys And Free Name C](../common/teardown/recorded-agent-keys-and-free-name-c.md)
+> [T31. Recorded Agent Keys And Free Name C](../common/teardown/T31-recorded-agent-keys-and-free-name-c.md)
 
 > [!NEXT]
 >

@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Free Name DC](../common/setup/free-name-dc.md)
+> [S16. Free Name DC](../common/setup/S16-free-name-dc.md)
 
 ### 1. Generate a key with no `--comment`
 
@@ -78,7 +78,7 @@ sshepherd keys generate sshepherd-test-dc
 
 > [!TEARDOWN]
 >
-> [Free Name DC](../common/teardown/free-name-dc.md)
+> [T13. Free Name DC](../common/teardown/T13-free-name-dc.md)
 
 > [!NEXT]
 >

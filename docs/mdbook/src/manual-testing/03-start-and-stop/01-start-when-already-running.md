@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Running Agent](../common/setup/running-agent.md)
+> [S01. Alias](../common/setup/S01-alias.md)
 
 ### 1. Start the running agent
 
@@ -44,7 +44,7 @@ the SSH agent is already running at \\.\pipe\openssh-ssh-agent
 
 > [!WHY]
 >
-> This checks that `start` left the agent's state and startup type as the setup found them.
+> This checks that `start` left the agent's state and startup type at the baseline.
 
 ```powershell shell-windows
 Get-Service ssh-agent | Select-Object Status, StartType
@@ -52,7 +52,7 @@ Get-Service ssh-agent | Select-Object Status, StartType
 
 > [!NOTE]
 >
-> The output below is the state the setup checked, so `start` changed nothing.
+> The output below is the state [01. Windows SSH Agent](../00-before-you-start/01-windows-ssh-agent.md) sets up, so `start` changed nothing.
 
 ```text expected-result
 

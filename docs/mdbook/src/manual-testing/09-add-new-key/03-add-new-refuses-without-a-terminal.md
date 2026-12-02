@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Recorded Agent Keys And Free Name D](../common/setup/recorded-agent-keys-and-free-name-d.md)
+> [S37. Recorded Agent Keys And Free Name D](../common/setup/S37-recorded-agent-keys-and-free-name-d.md)
 
 ### 1. Make and add a key with no terminal
 
@@ -55,11 +55,11 @@ False
 
 > [!EXPECTED]
 >
-> The same lines step 5 of the setup recorded.
+> The same lines step 2 of the setup recorded.
 
 > [!TEARDOWN]
 >
-> [Recorded Agent Keys And Free Name D](../common/teardown/recorded-agent-keys-and-free-name-d.md)
+> [T32. Recorded Agent Keys And Free Name D](../common/teardown/T32-recorded-agent-keys-and-free-name-d.md)
 
 > [!NEXT]
 >

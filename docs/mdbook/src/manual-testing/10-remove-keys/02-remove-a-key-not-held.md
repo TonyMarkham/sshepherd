@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Recorded Agent Keys And Key RN](../common/setup/recorded-agent-keys-and-key-rn.md)
+> [S39. Recorded Agent Keys And Key RN](../common/setup/S39-recorded-agent-keys-and-key-rn.md)
 
 ### 1. Remove the key the agent does not hold
 
@@ -16,7 +16,7 @@
 
 > [!NOTE]
 >
-> The part in brackets gives the test key's fingerprint, as Windows' `ssh-keygen` reads it from the key's `.pub` file: the same one step 5 of the setup printed, `SHA256:` included.
+> The part in brackets gives the test key's fingerprint, as Windows' `ssh-keygen` reads it from the key's `.pub` file: the same one step 3 of the setup printed, `SHA256:` included.
 
 ```powershell shell-windows
 sshepherd keys remove (& "$env:SystemRoot\System32\OpenSSH\ssh-keygen.exe" -lf "$HOME\.ssh\sshepherd-test-rn.pub").Split(' ')[1]
@@ -28,7 +28,7 @@ sshepherd keys remove (& "$env:SystemRoot\System32\OpenSSH\ssh-keygen.exe" -lf "
 
 > [!EXPECTED]
 >
-> One line on standard error: `the SSH agent does not hold`, the fingerprint step 5 of the setup printed, then ``; `sshepherd keys list` shows the keys it does``.
+> One line on standard error: `the SSH agent does not hold`, the fingerprint step 3 of the setup printed, then ``; `sshepherd keys list` shows the keys it does``.
 
 ### 2. Check the error is on standard error
 
@@ -55,11 +55,11 @@ sshepherd keys remove (& "$env:SystemRoot\System32\OpenSSH\ssh-keygen.exe" -lf "
 
 > [!EXPECTED]
 >
-> The same lines step 4 of the setup recorded.
+> The same lines step 2 of the setup recorded.
 
 > [!TEARDOWN]
 >
-> [Recorded Agent Keys And Key RN](../common/teardown/recorded-agent-keys-and-key-rn.md)
+> [T34. Recorded Agent Keys And Key RN](../common/teardown/T34-recorded-agent-keys-and-key-rn.md)
 
 > [!NEXT]
 >

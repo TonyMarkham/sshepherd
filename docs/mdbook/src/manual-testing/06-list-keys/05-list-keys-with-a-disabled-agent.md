@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Disabled Stopped Agent And Key LD](../common/setup/disabled-stopped-agent-and-key-ld.md)
+> [S11. Disabled Stopped Agent And Key LD](../common/setup/S11-disabled-stopped-agent-and-key-ld.md)
 
 ### 1. List the keys
 
@@ -26,7 +26,7 @@ sshepherd keys list
 
 > [!EXPECTED]
 >
-> The test key's row: `not in agent`, two spaces, the fingerprint step 4 of the setup printed, `sshepherd test ld (ssh-ed25519)`, two spaces, and the path of `sshepherd-test-ld` in your `.ssh` folder.
+> The test key's row: `not in agent`, two spaces, the fingerprint step 2 of the setup printed, `sshepherd test ld (ssh-ed25519)`, two spaces, and the path of `sshepherd-test-ld` in your `.ssh` folder.
 >
 > Last, one line: ``the SSH agent is disabled; run `sshepherd enable --elevate` first``, followed by one code location in square brackets.
 
@@ -46,7 +46,7 @@ sshepherd keys list 2>$null
 
 > [!TEARDOWN]
 >
-> [Disabled Stopped Agent And Key LD](../common/teardown/disabled-stopped-agent-and-key-ld.md)
+> [T08. Disabled Stopped Agent And Key LD](../common/teardown/T08-disabled-stopped-agent-and-key-ld.md)
 
 > [!NEXT]
 >

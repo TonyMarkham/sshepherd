@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Stopped Agent And Free Name D](../common/setup/stopped-agent-and-free-name-d.md)
+> [S50. Stopped Agent And Free Name D](../common/setup/S50-stopped-agent-and-free-name-d.md)
 
 ### 1. Add the standard keys
 
@@ -127,7 +127,7 @@ False
 
 > [!TEARDOWN]
 >
-> [Stopped Agent And Free Name D](../common/teardown/stopped-agent-and-free-name-d.md)
+> [T45. Stopped Agent And Free Name D](../common/teardown/T45-stopped-agent-and-free-name-d.md)
 
 > [!NEXT]
 >

@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Disabled Stopped Default Agent](../common/setup/disabled-stopped-default-agent.md)
+> [S04. Disabled Stopped Agent](../common/setup/S04-disabled-stopped-agent.md)
 
 ### 1. Run status
 
@@ -62,7 +62,7 @@ Stopped  Disabled
 
 > [!TEARDOWN]
 >
-> [Disabled Stopped Default Agent](../common/teardown/disabled-stopped-default-agent.md)
+> [T03. Startup Type](../common/teardown/T03-startup-type.md)
 
 > [!NEXT]
 >

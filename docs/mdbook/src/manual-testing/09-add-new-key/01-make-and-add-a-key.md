@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Recorded Agent Keys And Free Name B](../common/setup/recorded-agent-keys-and-free-name-b.md)
+> [S35. Recorded Agent Keys And Free Name B](../common/setup/S35-recorded-agent-keys-and-free-name-b.md)
 
 ### 1. Make and add a key with a passphrase
 
@@ -93,13 +93,13 @@ True
 
 > [!EXPECTED]
 >
-> Every key line step 5 of the setup recorded, plus one more line, the same line step 3 printed.
+> Every key line step 2 of the setup recorded, plus one more line, the same line step 3 printed.
 >
 > If the setup recorded `The agent has no identities.`, that new line is the only output.
 
 > [!TEARDOWN]
 >
-> [Recorded Agent Keys And Free Name B](../common/teardown/recorded-agent-keys-and-free-name-b.md)
+> [T30. Recorded Agent Keys And Free Name B](../common/teardown/T30-recorded-agent-keys-and-free-name-b.md)
 
 > [!NEXT]
 >

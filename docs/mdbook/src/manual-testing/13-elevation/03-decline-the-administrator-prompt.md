@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Ordinary Console And Recorded Agent](../common/setup/ordinary-console-and-recorded-agent.md)
+> [S52. Ordinary Console](../common/setup/S52-ordinary-console.md)
 
 ### 1. Run stop with elevate, and decline the prompt
 
@@ -58,7 +58,7 @@ Running Automatic
 
 > [!TEARDOWN]
 >
-> [Ordinary Console And Recorded Agent](../common/teardown/ordinary-console-and-recorded-agent.md)
+> [T47. Ordinary Console](../common/teardown/T47-ordinary-console.md)
 
 > [!NEXT]
 >

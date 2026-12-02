@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Keys L, M And O](../common/setup/keys-l-m-and-o.md)
+> [S07. Keys L, M And O](../common/setup/S07-keys-l-m-and-o.md)
 
 ### 1. List the test keys' rows
 
@@ -32,7 +32,7 @@ sshepherd keys list 2>$null | Select-String 'sshepherd test'
 
 > [!EXPECTED]
 >
-> Three rows, in this order, each with the fingerprint step 5 of the setup printed for that key:
+> Three rows, in this order, each with the fingerprint step 3 of the setup printed for that key:
 >
 > `not in agent`, two spaces, the fingerprint, `sshepherd test l (ssh-ed25519)`, two spaces, and the path of `sshepherd-test-l` in your `.ssh` folder.
 >
@@ -95,7 +95,7 @@ sshepherd keys list 1>$null
 
 > [!TEARDOWN]
 >
-> [Keys L, M And O](../common/teardown/keys-l-m-and-o.md)
+> [T04. Keys L, M And O](../common/teardown/T04-keys-l-m-and-o.md)
 
 > [!NEXT]
 >

@@ -7,7 +7,7 @@
 | Docs | What they do |
 | --- | --- |
 | [Setup](setup/README.md) | Prepare the machine for a test, recording what it changes. |
-| [Teardown](teardown/README.md) | Put the machine back as the setup found it. |
+| [Teardown](teardown/README.md) | Put the machine back at the baseline. |
 
 > [!NEXT]
 >

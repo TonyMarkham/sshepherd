@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Recorded Agent Key Files And Added Key RA](../common/setup/recorded-agent-key-files-and-added-key-ra.md)
+> [S45. Recorded Agent Key Files And Added Key RA](../common/setup/S45-recorded-agent-key-files-and-added-key-ra.md)
 
 ### 1. Remove every key
 
@@ -59,7 +59,7 @@ True
 
 > [!TEARDOWN]
 >
-> [Recorded Agent Key Files And Added Key RA](../common/teardown/recorded-agent-key-files-and-added-key-ra.md)
+> [T40. Recorded Agent Key Files And Added Key RA](../common/teardown/T40-recorded-agent-key-files-and-added-key-ra.md)
 
 > [!NEXT]
 >

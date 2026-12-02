@@ -18,7 +18,7 @@
 
 > [!SETUP]
 >
-> [Recorded Agent Keys And Damaged Key Pair](../common/setup/recorded-agent-keys-and-damaged-key-pair.md)
+> [S32. Recorded Agent Keys And Damaged Key Pair](../common/setup/S32-recorded-agent-keys-and-damaged-key-pair.md)
 
 ### 1. Add the damaged key
 
@@ -77,11 +77,11 @@ sshepherd keys add "$HOME\.ssh\sshepherd-test-add-damaged" 2>$null
 
 > [!EXPECTED]
 >
-> The same lines step 4 of the setup recorded.
+> The same lines step 2 of the setup recorded.
 
 > [!TEARDOWN]
 >
-> [Recorded Agent Keys And Damaged Key Pair](../common/teardown/recorded-agent-keys-and-damaged-key-pair.md)
+> [T27. Recorded Agent Keys And Damaged Key Pair](../common/teardown/T27-recorded-agent-keys-and-damaged-key-pair.md)
 
 > [!NEXT]
 >

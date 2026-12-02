@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Default Agent](../common/setup/default-agent.md)
+> [S01. Alias](../common/setup/S01-alias.md)
 
 ### 1. Run status
 
@@ -112,7 +112,7 @@ True
 
 > [!TEARDOWN]
 >
-> [Default Agent](../common/teardown/default-agent.md)
+> No teardown is needed.
 
 > [!NEXT]
 >

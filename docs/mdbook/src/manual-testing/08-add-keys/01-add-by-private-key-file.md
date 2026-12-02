@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Recorded Agent Keys And Key A](../common/setup/recorded-agent-keys-and-key-a.md)
+> [S22. Recorded Agent Keys And Key A](../common/setup/S22-recorded-agent-keys-and-key-a.md)
 
 ### 1. Add the key by its private key file
 
@@ -28,7 +28,7 @@ sshepherd keys add "$HOME\.ssh\sshepherd-test-a"
 >
 > `Identity added:`, the path of `sshepherd-test-a` in your `.ssh` folder, and `(sshepherd test a)`.
 >
-> ``added``, the fingerprint step 5 of the setup printed, then ``sshepherd test a (ssh-ed25519); the agent keeps it until `sshepherd keys remove` removes it``.
+> ``added``, the fingerprint step 3 of the setup printed, then ``sshepherd test a (ssh-ed25519); the agent keeps it until `sshepherd keys remove` removes it``.
 
 ### 2. Check keys list shows the key in the agent
 
@@ -46,7 +46,7 @@ sshepherd keys list | Select-String 'sshepherd-test-a$'
 
 > [!EXPECTED]
 >
-> One row: `in agent`, six spaces, so the fingerprint lines up with the `not in agent` rows, the fingerprint from step 5 of the setup, `sshepherd test a (ssh-ed25519)`, two spaces, and the path of `sshepherd-test-a` in your `.ssh` folder.
+> One row: `in agent`, six spaces, so the fingerprint lines up with the `not in agent` rows, the fingerprint from step 3 of the setup, `sshepherd test a (ssh-ed25519)`, two spaces, and the path of `sshepherd-test-a` in your `.ssh` folder.
 
 ### 3. Confirm with Windows that the agent holds the key
 
@@ -60,13 +60,13 @@ sshepherd keys list | Select-String 'sshepherd-test-a$'
 
 > [!EXPECTED]
 >
-> Every key line step 4 of the setup recorded, plus one more line, the same line the setup printed for the test key: `256`, its fingerprint, then `sshepherd test a (ED25519)`.
+> Every key line step 2 of the setup recorded, plus one more line, the same line the setup printed for the test key: `256`, its fingerprint, then `sshepherd test a (ED25519)`.
 >
 > If the setup recorded `The agent has no identities.`, that new line is the only output.
 
 > [!TEARDOWN]
 >
-> [Recorded Agent Keys And Key A](../common/teardown/recorded-agent-keys-and-key-a.md)
+> [T19. Recorded Agent Keys And Key A](../common/teardown/T19-recorded-agent-keys-and-key-a.md)
 
 > [!NEXT]
 >

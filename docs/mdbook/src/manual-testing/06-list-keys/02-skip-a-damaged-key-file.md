@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Key K And A Damaged Key File](../common/setup/key-k-and-a-damaged-key-file.md)
+> [S08. Key K And A Damaged Key File](../common/setup/S08-key-k-and-a-damaged-key-file.md)
 
 ### 1. List the keys
 
@@ -26,7 +26,7 @@ sshepherd keys list
 
 > [!EXPECTED]
 >
-> A row for the test key: `not in agent`, two spaces, the fingerprint step 4 of the setup printed, `sshepherd test k (ssh-ed25519)`, two spaces, and the path of `sshepherd-test-k` in your `.ssh` folder.
+> A row for the test key: `not in agent`, two spaces, the fingerprint step 2 of the setup printed, `sshepherd test k (ssh-ed25519)`, two spaces, and the path of `sshepherd-test-k` in your `.ssh` folder.
 >
 > There is no row for `sshepherd-test-bad.pub`.
 >
@@ -48,7 +48,7 @@ sshepherd keys list 2>$null
 
 > [!TEARDOWN]
 >
-> [Key K And A Damaged Key File](../common/teardown/key-k-and-a-damaged-key-file.md)
+> [T05. Key K And A Damaged Key File](../common/teardown/T05-key-k-and-a-damaged-key-file.md)
 
 > [!NEXT]
 >

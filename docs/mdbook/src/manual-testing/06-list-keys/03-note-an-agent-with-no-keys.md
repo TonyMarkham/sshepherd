@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Empty Agent And Key N](../common/setup/empty-agent-and-key-n.md)
+> [S09. Empty Agent And Key N](../common/setup/S09-empty-agent-and-key-n.md)
 
 ### 1. Confirm with Windows that the agent holds no keys
 
@@ -44,7 +44,7 @@ sshepherd keys list
 >
 > A row starting `not in agent` for each of your own `.pub` files in `.ssh`, sorted by path with the test key's row.
 >
-> The test key's row: `not in agent`, two spaces, the fingerprint step 5 of the setup printed, `sshepherd test n (ssh-ed25519)`, two spaces, and the path of `sshepherd-test-n` in your `.ssh` folder.
+> The test key's row: `not in agent`, two spaces, the fingerprint step 3 of the setup printed, `sshepherd test n (ssh-ed25519)`, two spaces, and the path of `sshepherd-test-n` in your `.ssh` folder.
 >
 > After all the rows, with no code location after it, because it is a note, not an error: ``note: the SSH agent lists no keys; if it's locked, `sshepherd keys unlock` unlocks it``
 
@@ -64,7 +64,7 @@ sshepherd keys list 2>$null
 
 > [!TEARDOWN]
 >
-> [Empty Agent And Key N](../common/teardown/empty-agent-and-key-n.md)
+> [T06. Empty Agent And Key N](../common/teardown/T06-empty-agent-and-key-n.md)
 
 > [!NEXT]
 >

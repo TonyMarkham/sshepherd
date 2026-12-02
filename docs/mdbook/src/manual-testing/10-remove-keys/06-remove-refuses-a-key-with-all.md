@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Recorded Agent Keys And Added Key RC](../common/setup/recorded-agent-keys-and-added-key-rc.md)
+> [S43. Recorded Agent Keys And Added Key RC](../common/setup/S43-recorded-agent-keys-and-added-key-rc.md)
 
 ### 1. Run remove with a key and `--all`
 
@@ -63,13 +63,13 @@ sshepherd keys remove "$HOME\.ssh\sshepherd-test-rc" --all 2>$null
 
 > [!EXPECTED]
 >
-> One line for each fingerprint step 4 of the setup printed, plus one ending `sshepherd test rc (ED25519)`.
+> One line for each fingerprint step 3 of the setup printed, plus one ending `sshepherd test rc (ED25519)`.
 >
 > If the setup printed `The agent has no identities.`, the test key's line is the only output.
 
 > [!TEARDOWN]
 >
-> [Recorded Agent Keys And Added Key RC](../common/teardown/recorded-agent-keys-and-added-key-rc.md)
+> [T38. Recorded Agent Keys And Added Key RC](../common/teardown/T38-recorded-agent-keys-and-added-key-rc.md)
 
 > [!NEXT]
 >

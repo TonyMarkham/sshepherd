@@ -14,7 +14,7 @@
 
 > [!SETUP]
 >
-> [Stopped Default Agent](../common/setup/stopped-default-agent.md)
+> [S02. Stopped Agent](../common/setup/S02-stopped-agent.md)
 
 ### 1. Point ssh in this console at another agent
 
@@ -59,7 +59,7 @@ started the SSH agent at \\.\pipe\openssh-ssh-agent
 
 > [!TEARDOWN]
 >
-> [Stopped Default Agent](../common/teardown/stopped-default-agent.md)
+> [T01. Stopped Agent](../common/teardown/T01-stopped-agent.md)
 
 > [!NEXT]
 >

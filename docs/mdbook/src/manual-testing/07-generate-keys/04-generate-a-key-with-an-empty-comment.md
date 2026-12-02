@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Free Name Empty](../common/setup/free-name-empty.md)
+> [S15. Free Name Empty](../common/setup/S15-free-name-empty.md)
 
 ### 1. Generate a key with an empty comment
 
@@ -62,7 +62,7 @@ sshepherd keys generate sshepherd-test-empty --comment ""
 
 > [!TEARDOWN]
 >
-> [Free Name Empty](../common/teardown/free-name-empty.md)
+> [T12. Free Name Empty](../common/teardown/T12-free-name-empty.md)
 
 > [!NEXT]
 >

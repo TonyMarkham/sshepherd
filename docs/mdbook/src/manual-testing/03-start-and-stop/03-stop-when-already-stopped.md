@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Stopped Agent](../common/setup/stopped-agent.md)
+> [S02. Stopped Agent](../common/setup/S02-stopped-agent.md)
 
 ### 1. Stop the stopped agent, without `--elevate`
 
@@ -40,7 +40,7 @@ Stopped Automatic
 
 > [!TEARDOWN]
 >
-> [Stopped Agent](../common/teardown/stopped-agent.md)
+> [T01. Stopped Agent](../common/teardown/T01-stopped-agent.md)
 
 > [!NEXT]
 >

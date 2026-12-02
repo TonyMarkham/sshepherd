@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Recorded Agent Keys](../common/setup/recorded-agent-keys.md)
+> [S29. Recorded Agent Keys](../common/setup/S29-recorded-agent-keys.md)
 
 ### 1. Add a fingerprint no key file has
 
@@ -55,7 +55,7 @@ sshepherd keys add SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA 2>$null
 
 > [!EXPECTED]
 >
-> The same lines step 4 of the setup recorded.
+> The same lines step 2 of the setup recorded.
 
 > [!TEARDOWN]
 >

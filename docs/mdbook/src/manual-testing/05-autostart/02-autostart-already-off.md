@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Manual Agent](../common/setup/manual-agent.md)
+> [S06. Manual Agent](../common/setup/S06-manual-agent.md)
 
 ### 1. Turn autostart off again, without `--elevate`
 
@@ -40,7 +40,7 @@ Running    Manual
 
 > [!TEARDOWN]
 >
-> [Manual Agent](../common/teardown/manual-agent.md)
+> [T03. Startup Type](../common/teardown/T03-startup-type.md)
 
 > [!NEXT]
 >

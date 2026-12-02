@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> No setup is needed.
+> [S01. Alias](../common/setup/S01-alias.md)
 
 ### 1. Run autostart without on or off
 
@@ -56,7 +56,7 @@ Get-Service ssh-agent | Select-Object Status, StartType
 
 > [!NOTE]
 >
-> The output below is the state [00. Before You Start](../00-before-you-start/00-before-you-start.md) requires, so `autostart` changed nothing.
+> The output below is the state [01. Windows SSH Agent](../00-before-you-start/01-windows-ssh-agent.md) sets up, so `autostart` changed nothing.
 
 ```text expected-result
 

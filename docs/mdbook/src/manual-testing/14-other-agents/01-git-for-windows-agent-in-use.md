@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Git Agent In Git Bash](../common/setup/git-agent-in-git-bash.md)
+> [S55. Git Agent In Git Bash](../common/setup/S55-git-agent-in-git-bash.md)
 
 ### 1. Run status in Git Bash
 
@@ -35,7 +35,7 @@ cd /d/git/sshepherd
 >
 > `running (automatic) at \\.\pipe\openssh-ssh-agent`.
 >
-> `also found: Git for Windows' ssh-agent at`, then the socket path as Windows names it: your temporary folder, then the `ssh-` folder and the `agent.` file step 8 of the setup printed, joined by backslashes.
+> `also found: Git for Windows' ssh-agent at`, then the socket path as Windows names it: your temporary folder, then the `ssh-` folder and the `agent.` file step 3 of the setup printed, joined by backslashes.
 >
 > `ssh uses: Git for Windows' ssh-agent at` and the same path.
 >
@@ -57,7 +57,7 @@ cmd //c echo %SSH_AUTH_SOCK%
 
 > [!EXPECTED]
 >
-> A Windows path, starting with a drive letter, that ends in the `ssh-` folder and `agent.` file step 8 of the setup printed; it may use `/` in place of `\`.
+> A Windows path, starting with a drive letter, that ends in the `ssh-` folder and `agent.` file step 3 of the setup printed; it may use `/` in place of `\`.
 >
 > If it prints anything else, such as the `/tmp/` path itself or `%SSH_AUTH_SOCK%` unchanged, note it in your report.
 
@@ -99,7 +99,7 @@ Get-Process ssh-agent | Select-Object Id, Path
 
 > [!EXPECTED]
 >
-> A table with an `Id` and a `Path` column, and two rows: one with a blank Path, the Windows service's agent, and one whose Id is the Windows process ID step 8 of the setup printed on its last line, with its Path in Git's folder, such as `C:\Program Files\Git\usr\bin\ssh-agent.exe`.
+> A table with an `Id` and a `Path` column, and two rows: one with a blank Path, the Windows service's agent, and one whose Id is the Windows process ID step 3 of the setup printed on its last line, with its Path in Git's folder, such as `C:\Program Files\Git\usr\bin\ssh-agent.exe`.
 >
 > The process IDs differ on every run.
 >
@@ -147,7 +147,7 @@ The agent has no identities.
 
 > [!TEARDOWN]
 >
-> [Git Agent In Git Bash](../common/teardown/git-agent-in-git-bash.md)
+> [T50. Git Agent In Git Bash](../common/teardown/T50-git-agent-in-git-bash.md)
 
 > [!NEXT]
 >

@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Administrator Console And Sole Agent](../common/setup/administrator-console-and-sole-agent.md)
+> [S54. Administrator Console](../common/setup/S54-administrator-console.md)
 
 ### 1. Run status with elevate
 
@@ -35,7 +35,7 @@
 
 > [!TEARDOWN]
 >
-> [Administrator Console And Sole Agent](../common/teardown/administrator-console-and-sole-agent.md)
+> [T49. Administrator Console](../common/teardown/T49-administrator-console.md)
 
 > [!NEXT]
 >

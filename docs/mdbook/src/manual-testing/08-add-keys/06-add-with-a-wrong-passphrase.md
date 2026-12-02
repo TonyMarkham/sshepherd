@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Recorded Agent Keys And Key W With A Passphrase](../common/setup/recorded-agent-keys-and-key-w-with-a-passphrase.md)
+> [S27. Recorded Agent Keys And Key W With A Passphrase](../common/setup/S27-recorded-agent-keys-and-key-w-with-a-passphrase.md)
 
 ### 1. Add the key, and type a wrong passphrase
 
@@ -58,7 +58,7 @@ sshepherd keys add "$HOME\.ssh\sshepherd-test-w"
 
 > [!EXPECTED]
 >
-> The same lines step 4 of the setup recorded, with no line for `sshepherd test w`.
+> The same lines step 2 of the setup recorded, with no line for `sshepherd test w`.
 
 ### 4. Run the command the error gave, with the right passphrase
 
@@ -82,11 +82,11 @@ sshepherd keys add "$HOME\.ssh\sshepherd-test-w"
 >
 > `Identity added:`, the same path, and `(sshepherd test w)`.
 >
-> ``added``, the fingerprint step 5 of the setup printed, then ``sshepherd test w (ssh-ed25519); the agent keeps it until `sshepherd keys remove` removes it``.
+> ``added``, the fingerprint step 3 of the setup printed, then ``sshepherd test w (ssh-ed25519); the agent keeps it until `sshepherd keys remove` removes it``.
 
 > [!TEARDOWN]
 >
-> [Recorded Agent Keys And Key W With A Passphrase](../common/teardown/recorded-agent-keys-and-key-w-with-a-passphrase.md)
+> [T24. Recorded Agent Keys And Key W With A Passphrase](../common/teardown/T24-recorded-agent-keys-and-key-w-with-a-passphrase.md)
 
 > [!NEXT]
 >

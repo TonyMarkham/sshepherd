@@ -14,7 +14,7 @@
 
 > [!SETUP]
 >
-> [Running Agent](../common/setup/running-agent.md)
+> [S01. Alias](../common/setup/S01-alias.md)
 
 ### 1. Unlock the agent
 

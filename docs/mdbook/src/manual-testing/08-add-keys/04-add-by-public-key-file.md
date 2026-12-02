@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Recorded Agent Keys And Key U](../common/setup/recorded-agent-keys-and-key-u.md)
+> [S25. Recorded Agent Keys And Key U](../common/setup/S25-recorded-agent-keys-and-key-u.md)
 
 ### 1. Add the key by its public key file
 
@@ -30,7 +30,7 @@ sshepherd keys add "$HOME\.ssh\sshepherd-test-u.pub"
 >
 > `Identity added:`, the path of `sshepherd-test-u` in your `.ssh` folder, and `(sshepherd test u)`.
 >
-> ``added``, the fingerprint step 5 of the setup printed, then ``sshepherd test u (ssh-ed25519); the agent keeps it until `sshepherd keys remove` removes it``.
+> ``added``, the fingerprint step 3 of the setup printed, then ``sshepherd test u (ssh-ed25519); the agent keeps it until `sshepherd keys remove` removes it``.
 
 ### 2. Confirm with Windows that the agent holds the key
 
@@ -44,13 +44,13 @@ sshepherd keys add "$HOME\.ssh\sshepherd-test-u.pub"
 
 > [!EXPECTED]
 >
-> Every key line step 4 of the setup recorded, plus one more line, the same line the setup printed for the test key: `256`, its fingerprint, then `sshepherd test u (ED25519)`.
+> Every key line step 2 of the setup recorded, plus one more line, the same line the setup printed for the test key: `256`, its fingerprint, then `sshepherd test u (ED25519)`.
 >
 > If the setup recorded `The agent has no identities.`, that new line is the only output.
 
 > [!TEARDOWN]
 >
-> [Recorded Agent Keys And Key U](../common/teardown/recorded-agent-keys-and-key-u.md)
+> [T22. Recorded Agent Keys And Key U](../common/teardown/T22-recorded-agent-keys-and-key-u.md)
 
 > [!NEXT]
 >

@@ -14,7 +14,7 @@
 
 > [!SETUP]
 >
-> [Recorded Agent Keys And Added Key LE](../common/setup/recorded-agent-keys-and-added-key-le.md)
+> [S48. Recorded Agent Keys And Added Key LE](../common/setup/S48-recorded-agent-keys-and-added-key-le.md)
 
 ### 1. Lock with an empty passphrase
 
@@ -89,13 +89,13 @@ Type it again:
 
 > [!EXPECTED]
 >
-> The lines step 3 of the setup recorded, plus one ending `sshepherd test le (ED25519)`.
+> The lines step 2 of the setup recorded, plus one ending `sshepherd test le (ED25519)`.
 >
 > If the setup recorded `The agent has no identities.`, the test key's line is the only output.
 
 > [!TEARDOWN]
 >
-> [Recorded Agent Keys And Added Key LE](../common/teardown/recorded-agent-keys-and-added-key-le.md)
+> [T43. Recorded Agent Keys And Added Key LE](../common/teardown/T43-recorded-agent-keys-and-added-key-le.md)
 
 > [!NEXT]
 >

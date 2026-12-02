@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Free Name P](../common/setup/free-name-p.md)
+> [S13. Free Name P](../common/setup/S13-free-name-p.md)
 
 ### 1. Generate the key with a passphrase
 
@@ -100,7 +100,7 @@ Get-Content "$HOME\.ssh\sshepherd-test-p.pub"
 
 > [!TEARDOWN]
 >
-> [Free Name P](../common/teardown/free-name-p.md)
+> [T10. Free Name P](../common/teardown/T10-free-name-p.md)
 
 > [!NEXT]
 >

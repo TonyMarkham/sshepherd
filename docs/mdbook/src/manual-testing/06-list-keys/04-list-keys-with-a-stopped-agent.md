@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Stopped Agent And Key LS](../common/setup/stopped-agent-and-key-ls.md)
+> [S10. Stopped Agent And Key LS](../common/setup/S10-stopped-agent-and-key-ls.md)
 
 ### 1. List the keys
 
@@ -26,7 +26,7 @@ sshepherd keys list
 
 > [!EXPECTED]
 >
-> The test key's row: `not in agent`, two spaces, the fingerprint step 4 of the setup printed, `sshepherd test ls (ssh-ed25519)`, two spaces, and the path of `sshepherd-test-ls` in your `.ssh` folder.
+> The test key's row: `not in agent`, two spaces, the fingerprint step 2 of the setup printed, `sshepherd test ls (ssh-ed25519)`, two spaces, and the path of `sshepherd-test-ls` in your `.ssh` folder.
 >
 > Last, one line: ``the SSH agent is stopped; run `sshepherd start` first``, followed by one code location in square brackets.
 
@@ -46,7 +46,7 @@ sshepherd keys list 2>$null
 
 > [!TEARDOWN]
 >
-> [Stopped Agent And Key LS](../common/teardown/stopped-agent-and-key-ls.md)
+> [T07. Stopped Agent And Key LS](../common/teardown/T07-stopped-agent-and-key-ls.md)
 
 > [!NEXT]
 >

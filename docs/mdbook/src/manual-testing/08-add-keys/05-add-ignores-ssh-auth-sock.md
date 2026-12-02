@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Recorded Agent Keys And Key S](../common/setup/recorded-agent-keys-and-key-s.md)
+> [S26. Recorded Agent Keys And Key S](../common/setup/S26-recorded-agent-keys-and-key-s.md)
 
 ### 1. Point SSH_AUTH_SOCK at a pipe where no agent is
 
@@ -59,7 +59,7 @@ sshepherd keys add "$HOME\.ssh\sshepherd-test-s"
 >
 > `Identity added:`, the path of `sshepherd-test-s` in your `.ssh` folder, and `(sshepherd test s)`.
 >
-> ``added``, the fingerprint step 5 of the setup printed, then ``sshepherd test s (ssh-ed25519); the agent keeps it until `sshepherd keys remove` removes it``.
+> ``added``, the fingerprint step 3 of the setup printed, then ``sshepherd test s (ssh-ed25519); the agent keeps it until `sshepherd keys remove` removes it``.
 
 ### 4. Remove the variable
 
@@ -86,13 +86,13 @@ Remove-Item Env:SSH_AUTH_SOCK
 
 > [!EXPECTED]
 >
-> Every key line step 4 of the setup recorded, plus one more line, the same line the setup printed for the test key: `256`, its fingerprint, then `sshepherd test s (ED25519)`.
+> Every key line step 2 of the setup recorded, plus one more line, the same line the setup printed for the test key: `256`, its fingerprint, then `sshepherd test s (ED25519)`.
 >
 > If the setup recorded `The agent has no identities.`, that new line is the only output.
 
 > [!TEARDOWN]
 >
-> [Recorded Agent Keys And Key S](../common/teardown/recorded-agent-keys-and-key-s.md)
+> [T23. Recorded Agent Keys And Key S](../common/teardown/T23-recorded-agent-keys-and-key-s.md)
 
 > [!NEXT]
 >

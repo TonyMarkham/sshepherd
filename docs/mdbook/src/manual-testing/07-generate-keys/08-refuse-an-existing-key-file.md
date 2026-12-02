@@ -6,7 +6,7 @@
 
 > [!SETUP]
 >
-> [Key X And Its Hashes](../common/setup/key-x-and-its-hashes.md)
+> [S19. Key X And Its Hashes](../common/setup/S19-key-x-and-its-hashes.md)
 
 ### 1. Try to generate a key with the same name
 
@@ -77,11 +77,11 @@ Get-FileHash "$HOME\.ssh\sshepherd-test-x", "$HOME\.ssh\sshepherd-test-x.pub" | 
 
 > [!EXPECTED]
 >
-> The same two hashes and paths step 3 of the setup printed.
+> The same two hashes and paths step 2 of the setup printed.
 
 > [!TEARDOWN]
 >
-> [Key X And Its Hashes](../common/teardown/key-x-and-its-hashes.md)
+> [T16. Key X And Its Hashes](../common/teardown/T16-key-x-and-its-hashes.md)
 
 > [!NEXT]
 >
