@@ -59,13 +59,9 @@
 >
 > If a named key's private key file or its `.pub` file is no longer in your `.ssh` folder, note its fingerprint in your report: this teardown can't add it back, so once the line names only such keys, do step 2.
 
-> [!EXPECTED]
->
-> One `Identity added:` line for each of your keys added back, naming its file and comment, with a key that has a passphrase showing its `Enter passphrase for …:` prompt before its line.
->
-> Then `every recorded key is back in the agent`.
->
-> If the setup recorded `The agent has no identities.`, only `every recorded key is back in the agent` shows.
+```text expected-result
+every recorded key is back in the agent
+```
 
 ### 2. Only if step 1 still names a key whose files are gone: delete the record
 
@@ -117,9 +113,9 @@ Remove-Item "$env:TEMP\sshepherd-test-agent-keys.txt"
 >
 > If it stopped with `the agent is not running …`, go on: the last step checks the agent, and says what to do.
 
-> [!EXPECTED]
->
-> One line from `ssh-add`, saying it removed the test key or could not remove it, or nothing if the test key's files are already gone.
+```text expected-result
+Could not remove identity "C:\Users\tony\.ssh\sshepherd-test-n.pub": agent refused operation
+```
 
 ### 4. Confirm the test files are gone
 
@@ -131,7 +127,7 @@ Remove-Item "$env:TEMP\sshepherd-test-agent-keys.txt"
 Test-Path "$HOME\.ssh\sshepherd-test-n", "$HOME\.ssh\sshepherd-test-n.pub"
 ```
 
-```text expected-result __unverified__
+```text expected-result
 False
 False
 ```
@@ -146,11 +142,9 @@ False
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> The same lines step 2 of the setup recorded.
->
-> The keys added back may be in another order than the setup recorded them.
+```text expected-result
+The agent has no identities.
+```
 
 ### 6. Confirm the agent is running and starts at boot
 
@@ -168,7 +162,7 @@ Get-Service ssh-agent | Select-Object Status, StartType
 >
 > Run this teardown again, then [01. Windows SSH Agent](../../00-before-you-start/01-windows-ssh-agent.md) for whatever still differs.
 
-```text expected-result __unverified__
+```text expected-result
  Status StartType
  ------ ---------
 Running Automatic

@@ -30,15 +30,11 @@ sshepherd keys list 2>$null | Select-String 'sshepherd test'
 >
 > The rows for files come first, then the row for the key only the agent holds.
 
-> [!EXPECTED]
->
-> Three rows, in this order, each with the fingerprint step 3 of the setup printed for that key:
->
-> `not in agent`, two spaces, the fingerprint, `sshepherd test l (ssh-ed25519)`, two spaces, and the path of `sshepherd-test-l` in your `.ssh` folder.
->
-> `in agent`, six spaces, the fingerprint, `sshepherd test m (ssh-ed25519)`, two spaces, and the path of `sshepherd-test-m` in your `.ssh` folder.
->
-> `in agent`, six spaces, the fingerprint, `sshepherd test o (ssh-ed25519)`, two spaces, and `(no matching key file)`.
+```text expected-result
+not in agent  SHA256:FfDa7klZ5wf8MqkXBA5AA0PMOltFtq0LMh8MD3xJXP8 sshepherd test l (ssh-ed25519)  C:\Users\tony\.ssh\sshepherd-test-l
+in agent      SHA256:yHqpXnvcM4CGATuX48FOdaa7NSBY9wTTxtqO4UE3Fn4 sshepherd test m (ssh-ed25519)  C:\Users\tony\.ssh\sshepherd-test-m
+in agent      SHA256:xE6bap19SL76CCkcrXaKAwVLcYnJjf2lrjzHORzHyBg sshepherd test o (ssh-ed25519)  (no matching key file)
+```
 
 ### 2. List every key
 
@@ -50,13 +46,11 @@ sshepherd keys list 2>$null | Select-String 'sshepherd test'
 sshepherd keys list
 ```
 
-> [!EXPECTED]
->
-> One row for each `.pub` file in your `.ssh` folder that can be read, showing its private key's path, or the `.pub` path when there is no private key beside it.
->
-> Then one row for each key the agent holds that no file there matches.
->
-> Keep this output: you compare it with the next step's.
+```text expected-result
+not in agent  SHA256:FfDa7klZ5wf8MqkXBA5AA0PMOltFtq0LMh8MD3xJXP8 sshepherd test l (ssh-ed25519)  C:\Users\tony\.ssh\sshepherd-test-l
+in agent      SHA256:yHqpXnvcM4CGATuX48FOdaa7NSBY9wTTxtqO4UE3Fn4 sshepherd test m (ssh-ed25519)  C:\Users\tony\.ssh\sshepherd-test-m
+in agent      SHA256:xE6bap19SL76CCkcrXaKAwVLcYnJjf2lrjzHORzHyBg sshepherd test o (ssh-ed25519)  (no matching key file)
+```
 
 ### 3. Compare with the keys Windows lists
 
@@ -68,11 +62,10 @@ sshepherd keys list
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> One line for each key the agent holds, the two added test keys among them.
->
-> Every key it lists has an `in agent` row with the same fingerprint in step 2's table, and every other row there is `not in agent`.
+```text expected-result
+256 SHA256:xE6bap19SL76CCkcrXaKAwVLcYnJjf2lrjzHORzHyBg sshepherd test o (ED25519)
+256 SHA256:yHqpXnvcM4CGATuX48FOdaa7NSBY9wTTxtqO4UE3Fn4 sshepherd test m (ED25519)
+```
 
 ### 4. Check nothing goes to standard error
 
@@ -90,7 +83,7 @@ sshepherd keys list
 sshepherd keys list 1>$null
 ```
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 > [!TEARDOWN]

@@ -18,7 +18,7 @@
 sshepherd autostart off
 ```
 
-```text expected-result __unverified__
+```text expected-result
 the SSH agent already starts only when asked
 ```
 
@@ -32,7 +32,7 @@ the SSH agent already starts only when asked
 Get-Service ssh-agent | Select-Object Status, StartType
 ```
 
-```text expected-result __unverified__
+```text expected-result
  Status StartType
  ------ ---------
 Running    Manual

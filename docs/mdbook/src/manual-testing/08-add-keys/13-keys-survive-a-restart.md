@@ -40,19 +40,17 @@
 >
 > If you press **No** at the UAC prompt, sshepherd prints `the administrator prompt was declined`, followed by one code location in square brackets, and the agent keeps running: run this step again and approve the prompt, or, to stop the test here, go straight to the teardown.
 
-> [!ELEVATED]
+> [!NOTE]
 >
-> > [!NOTE]
-> >
-> > Run this in your test console: `--elevate` shows a UAC prompt, so approve it.
->
-> ```powershell shell-windows
-> sshepherd stop --elevate
-> ```
->
-> ```text expected-result __unverified__
-> stopped the SSH agent; its keys are kept, and come back when it starts
-> ```
+> Run this in your test console: `--elevate` shows a UAC prompt, so approve it.
+
+```powershell shell-windows
+sshepherd stop --elevate
+```
+
+```text expected-result __unverified__
+stopped the SSH agent; its keys are kept, and come back when it starts
+```
 
 ### 3. Start the agent
 

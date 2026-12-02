@@ -65,19 +65,17 @@ no sshepherd-test-d files
 >
 > If you press **No** at the UAC prompt, sshepherd prints `the administrator prompt was declined` and changes nothing: run this step again, and approve the prompt.
 
-> [!ELEVATED]
+> [!NOTE]
 >
-> > [!NOTE]
-> >
-> > Run this in your test console: `--elevate` shows a UAC prompt, so approve it.
->
-> ```powershell shell-windows
-> sshepherd disable --elevate
-> ```
->
-> ```text expected-result __unverified__
-> disabled the SSH agent; it keeps running until `sshepherd stop` stops it
-> ```
+> Run this in your test console: `--elevate` shows a UAC prompt, so approve it.
+
+```powershell shell-windows
+sshepherd disable --elevate
+```
+
+```text expected-result __unverified__
+disabled the SSH agent; it keeps running until `sshepherd stop` stops it
+```
 
 ### 4. Stop the agent
 
@@ -89,16 +87,14 @@ no sshepherd-test-d files
 >
 > If you press **No** at the UAC prompt, sshepherd prints `the administrator prompt was declined` and stops nothing: run this step again, and approve the prompt.
 
-> [!ELEVATED]
+> [!NOTE]
 >
-> > [!NOTE]
-> >
-> > Run this in your test console: `--elevate` shows a UAC prompt, so approve it.
->
-> ```powershell shell-windows
-> sshepherd stop --elevate
-> ```
->
-> ```text expected-result __unverified__
-> stopped the SSH agent; its keys are kept, and come back when it starts
-> ```
+> Run this in your test console: `--elevate` shows a UAC prompt, so approve it.
+
+```powershell shell-windows
+sshepherd stop --elevate
+```
+
+```text expected-result __unverified__
+stopped the SSH agent; its keys are kept, and come back when it starts
+```

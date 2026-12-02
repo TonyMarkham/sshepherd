@@ -22,7 +22,7 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it prints an error, this console is not at the root of the repository: change to it, then run this step again.
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 2. Check that no test key is left from an earlier run
@@ -49,7 +49,7 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it stopped because `sshepherd-test-g` is there, run whichever of these teardowns belongs to the test that left it, then start this setup again: [T09. Recorded Agent Keys And Free Name G Teardown](../teardown/T09-recorded-agent-keys-and-free-name-g.md) or [T02. Recorded Agent Keys And Added Key G Teardown](../teardown/T02-recorded-agent-keys-and-added-key-g.md).
 
-```text expected-result __unverified__
+```text expected-result
 no sshepherd-test-g key files are there
 ```
 
@@ -95,12 +95,7 @@ no sshepherd-test-g key files are there
 >
 > If it stopped, run the [T02. Recorded Agent Keys And Added Key G Teardown](../teardown/T02-recorded-agent-keys-and-added-key-g.md), which deletes `sshepherd-test-g`, then start this setup again.
 
-> [!EXPECTED]
->
-> Two lines.
->
-> The first is `Identity added:`, the path of `sshepherd-test-g` in your `.ssh` folder, and `(sshepherd test g)`.
->
-> The second is `256`, the new key's fingerprint starting `SHA256:`, `sshepherd test g` and `(ED25519)`.
->
-> The fingerprint is different for every new key: note it, because step 4 of the test looks for it.
+```text expected-result
+Identity added: C:\Users\tony\.ssh\sshepherd-test-g (sshepherd test g)
+256 SHA256:b6g262pUg9aVudJ5+69SUftBoTO+/eibNEB8P6ydqJE sshepherd test g (ED25519)
+```

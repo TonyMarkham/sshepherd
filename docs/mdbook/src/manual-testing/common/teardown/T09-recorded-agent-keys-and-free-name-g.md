@@ -43,9 +43,9 @@
 >
 > If it stopped with `the agent is not running …`, go on: the last step checks the agent, and says what to do.
 
-> [!EXPECTED]
->
-> One line from `ssh-add`, saying it removed the test key or could not remove it, or nothing if the test key's files are already gone.
+```text expected-result
+Could not remove identity "C:\Users\tony\.ssh\sshepherd-test-g.pub": agent refused operation
+```
 
 ### 2. Confirm the test files are gone
 
@@ -57,7 +57,7 @@
 Test-Path "$HOME\.ssh\sshepherd-test-g", "$HOME\.ssh\sshepherd-test-g.pub"
 ```
 
-```text expected-result __unverified__
+```text expected-result
 False
 False
 ```
@@ -72,9 +72,9 @@ False
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> The same lines step 2 of the setup recorded.
+```text expected-result
+The agent has no identities.
+```
 
 ### 4. Confirm the agent is running and starts at boot
 
@@ -92,7 +92,7 @@ Get-Service ssh-agent | Select-Object Status, StartType
 >
 > Run this teardown again, then [01. Windows SSH Agent](../../00-before-you-start/01-windows-ssh-agent.md) for whatever still differs.
 
-```text expected-result __unverified__
+```text expected-result
  Status StartType
  ------ ---------
 Running Automatic

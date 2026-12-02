@@ -24,11 +24,10 @@ sshepherd keys list
 >
 > If one of your own `.pub` files cannot be read, a `skipped …` line for it comes after the rows.
 
-> [!EXPECTED]
->
-> The test key's row: `not in agent`, two spaces, the fingerprint step 2 of the setup printed, `sshepherd test ld (ssh-ed25519)`, two spaces, and the path of `sshepherd-test-ld` in your `.ssh` folder.
->
-> Last, one line: ``the SSH agent is disabled; run `sshepherd enable --elevate` first``, followed by one code location in square brackets.
+```text expected-result
+not in agent  SHA256:K2a7F/W1yJ+Vfa5YKk4Z3llK4hXrQXZTFvCJSBdkgpM sshepherd test ld (ssh-ed25519)  C:\Users\tony\.ssh\sshepherd-test-ld
+the SSH agent is disabled; run `sshepherd enable --elevate` first [crates\cli\src\commands\keys_command.rs:537:18]
+```
 
 ### 2. Check the disabled error is on standard error
 
@@ -40,9 +39,9 @@ sshepherd keys list
 sshepherd keys list 2>$null
 ```
 
-> [!EXPECTED]
->
-> The same rows as step 1, the test key's row among them, and no error line.
+```text expected-result
+not in agent  SHA256:K2a7F/W1yJ+Vfa5YKk4Z3llK4hXrQXZTFvCJSBdkgpM sshepherd test ld (ssh-ed25519)  C:\Users\tony\.ssh\sshepherd-test-ld
+```
 
 > [!TEARDOWN]
 >

@@ -24,11 +24,10 @@ sshepherd keys list
 >
 > If one of your own `.pub` files cannot be read, a `skipped …` line for it comes after the rows.
 
-> [!EXPECTED]
->
-> The test key's row: `not in agent`, two spaces, the fingerprint step 2 of the setup printed, `sshepherd test ls (ssh-ed25519)`, two spaces, and the path of `sshepherd-test-ls` in your `.ssh` folder.
->
-> Last, one line: ``the SSH agent is stopped; run `sshepherd start` first``, followed by one code location in square brackets.
+```powershell shell-windows
+not in agent  SHA256:O+Q5IPlbDcnFjj9K0ZqhQSL4V+YEosKU57869V6+lyg sshepherd test ls (ssh-ed25519)  C:\Users\tony\.ssh\sshepherd-test-ls
+the SSH agent is stopped; run `sshepherd start` first [crates\cli\src\commands\keys_command.rs:538:53]
+```
 
 ### 2. Check the stopped error is on standard error
 
@@ -40,9 +39,9 @@ sshepherd keys list
 sshepherd keys list 2>$null
 ```
 
-> [!EXPECTED]
->
-> The same rows as step 1, the test key's row among them, and no error line.
+```powershell shell-windows
+not in agent  SHA256:O+Q5IPlbDcnFjj9K0ZqhQSL4V+YEosKU57869V6+lyg sshepherd test ls (ssh-ed25519)  C:\Users\tony\.ssh\sshepherd-test-ls
+```
 
 > [!TEARDOWN]
 >

@@ -18,26 +18,24 @@
 >
 > If you decline the UAC prompt, sshepherd prints `the administrator prompt was declined` instead of the status lines: run this step again, and approve the prompt.
 
-> [!ELEVATED]
+> [!NOTE]
 >
-> > [!NOTE]
-> >
-> > Run this in your test console: `--elevate` shows a UAC prompt, so approve it.
+> Run this in your test console: `--elevate` shows a UAC prompt, so approve it.
+
+```powershell shell-windows
+sshepherd status --elevate
+```
+
+> [!NOTE]
 >
-> ```powershell shell-windows
-> sshepherd status --elevate
-> ```
+> The UAC prompt names sshepherd, and the two lines below appear in this console once you approve it.
 >
-> > [!NOTE]
-> >
-> > The UAC prompt names sshepherd, and the two lines below appear in this console once you approve it.
-> >
-> > No other console window opens, not even briefly.
->
-> ```text expected-result __unverified__
-> running (automatic) at \\.\pipe\openssh-ssh-agent
-> ssh uses: the Windows ssh-agent service at \\.\pipe\openssh-ssh-agent
-> ```
+> No other console window opens, not even briefly.
+
+```text expected-result __unverified__
+running (automatic) at \\.\pipe\openssh-ssh-agent
+ssh uses: the Windows ssh-agent service at \\.\pipe\openssh-ssh-agent
+```
 
 > [!TEARDOWN]
 >

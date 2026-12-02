@@ -22,7 +22,7 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it prints an error, this console is not at the root of the repository: change to it, then run this step again.
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 2. Turn autostart off
@@ -41,16 +41,14 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If you press **No** at the UAC prompt, sshepherd prints `the administrator prompt was declined`, followed by one code location in square brackets, and changes nothing: do not go on, and go straight to the teardown.
 
-> [!ELEVATED]
+> [!NOTE]
 >
-> > [!NOTE]
-> >
-> > Run this in your test console: `--elevate` shows a UAC prompt, so approve it.
->
-> ```powershell shell-windows
-> sshepherd autostart off --elevate
-> ```
->
-> ```text expected-result __unverified__
-> turned autostart off: the SSH agent now starts only when asked
-> ```
+> Run this in your test console: `--elevate` shows a UAC prompt, so approve it.
+
+```powershell shell-windows
+sshepherd autostart off --elevate
+```
+
+```text expected-result
+turned autostart off: the SSH agent now starts only when asked
+```

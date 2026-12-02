@@ -28,7 +28,7 @@ Start-Service ssh-agent
 >
 > If the agent takes a moment to start, PowerShell prints a `WARNING: Waiting for service …` line.
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 2. Take SSH_AUTH_SOCK out of this console
@@ -48,7 +48,7 @@ Remove-Item Env:SSH_AUTH_SOCK -ErrorAction SilentlyContinue
 "SSH_AUTH_SOCK=$env:SSH_AUTH_SOCK"
 ```
 
-```text expected-result __unverified__
+```text expected-result
 SSH_AUTH_SOCK=
 ```
 

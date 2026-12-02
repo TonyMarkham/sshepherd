@@ -22,8 +22,8 @@ sshepherd autostart on
 >
 > The error line ends with one code location in square brackets, which the box leaves out because its file, line and column change with the code.
 
-```text expected-result __unverified__
-the SSH agent is disabled; run `sshepherd enable --elevate` first
+```text expected-result
+the SSH agent is disabled; run `sshepherd enable --elevate` first [crates\cli\src\commands\command.rs:357:20]
 ```
 
 ### 2. Turn autostart off
@@ -40,8 +40,8 @@ sshepherd autostart off
 >
 > The error line ends with one code location in square brackets, which the box leaves out because its file, line and column change with the code.
 
-```text expected-result __unverified__
-the SSH agent is disabled; run `sshepherd enable --elevate` first
+```text expected-result
+the SSH agent is disabled; run `sshepherd enable --elevate` first [crates\cli\src\commands\command.rs:357:20]
 ```
 
 ### 3. Check the error is on standard error
@@ -54,7 +54,7 @@ the SSH agent is disabled; run `sshepherd enable --elevate` first
 sshepherd autostart on 2>$null
 ```
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 4. Confirm with Windows that the agent is still disabled
@@ -67,7 +67,7 @@ sshepherd autostart on 2>$null
 Get-Service ssh-agent | Select-Object Status, StartType
 ```
 
-```text expected-result __unverified__
+```text expected-result
  Status StartType
  ------ ---------
 Running  Disabled

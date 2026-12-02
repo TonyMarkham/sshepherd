@@ -18,19 +18,17 @@
 >
 > If you press **No** at the UAC prompt, sshepherd prints `the administrator prompt was declined`, followed by one code location in square brackets, and changes nothing: stop the test there and go straight to the teardown.
 
-> [!ELEVATED]
+> [!NOTE]
 >
-> > [!NOTE]
-> >
-> > Run this in your test console: `--elevate` shows a UAC prompt, so approve it.
->
-> ```powershell shell-windows
-> sshepherd enable --elevate
-> ```
->
-> ```text expected-result __unverified__
-> enabled the SSH agent; `sshepherd start` starts it
-> ```
+> Run this in your test console: `--elevate` shows a UAC prompt, so approve it.
+
+```powershell shell-windows
+sshepherd enable --elevate
+```
+
+```text expected-result
+enabled the SSH agent; `sshepherd start` starts it
+```
 
 ### 2. Check what status reports
 
@@ -50,7 +48,7 @@ sshepherd status
 >
 > The definition of `status` gives no wording for "`ssh` has no agent", which `MANUAL_TEST_win.md` lists as an open question, so this test follows the code and `PLAN_win.md`: no `ssh uses:` line at all.
 
-```text expected-result __unverified__
+```text expected-result
 stopped (manual)
 next: run `sshepherd start`
 ```
@@ -65,7 +63,7 @@ next: run `sshepherd start`
 Get-Service ssh-agent | Select-Object Status, StartType
 ```
 
-```text expected-result __unverified__
+```text expected-result
  Status StartType
  ------ ---------
 Stopped    Manual

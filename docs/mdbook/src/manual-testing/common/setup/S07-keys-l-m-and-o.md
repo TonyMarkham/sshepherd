@@ -22,7 +22,7 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it prints an error, this console is not at the root of the repository: change to it, then run this step again.
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 2. Record the keys the agent holds
@@ -74,12 +74,10 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it stopped because `sshepherd-test-l` or `sshepherd-test-m` or `sshepherd-test-o` is there, run the [T04. Keys L, M And O Teardown](../teardown/T04-keys-l-m-and-o.md), then run this step again.
 
-> [!EXPECTED]
->
-> Five lines.
->
-> The first two are `Identity added:`, the path of the key and its comment in brackets: `sshepherd-test-m` in your `.ssh` folder with `(sshepherd test m)`, then `sshepherd-test-o` in your temporary folder with `(sshepherd test o)`.
->
-> The last three are `256`, a fingerprint starting `SHA256:`, the comment and `(ED25519)`, for `sshepherd test l`, `sshepherd test m` and `sshepherd test o` in that order.
->
-> The fingerprints are different for every new key: note them, because the test looks for them.
+```text expected-result
+Identity added: C:\Users\tony\.ssh\sshepherd-test-m (sshepherd test m)
+Identity added: C:\Users\tony\AppData\Local\Temp\sshepherd-test-o (sshepherd test o)
+256 SHA256:FfDa7klZ5wf8MqkXBA5AA0PMOltFtq0LMh8MD3xJXP8 sshepherd test l (ED25519)
+256 SHA256:yHqpXnvcM4CGATuX48FOdaa7NSBY9wTTxtqO4UE3Fn4 sshepherd test m (ED25519)
+256 SHA256:xE6bap19SL76CCkcrXaKAwVLcYnJjf2lrjzHORzHyBg sshepherd test o (ED25519)
+```

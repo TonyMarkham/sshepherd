@@ -18,7 +18,7 @@
 sshepherd disable
 ```
 
-```text expected-result __unverified__
+```text expected-result
 the SSH agent is already disabled; it keeps running until `sshepherd stop` stops it
 ```
 
@@ -32,7 +32,7 @@ the SSH agent is already disabled; it keeps running until `sshepherd stop` stops
 Get-Service ssh-agent | Select-Object Status, StartType
 ```
 
-```text expected-result __unverified__
+```text expected-result
  Status StartType
  ------ ---------
 Running  Disabled

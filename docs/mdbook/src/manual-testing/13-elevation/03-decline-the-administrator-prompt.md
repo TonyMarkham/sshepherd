@@ -20,25 +20,23 @@
 >
 > If you approve it by mistake, go straight to the teardown, which starts the agent again, then run this test again from its setup.
 
-> [!ELEVATED]
+> [!NOTE]
 >
-> > [!NOTE]
-> >
-> > Run this in your test console: `--elevate` shows a UAC prompt.
-> >
-> > Choose **No**: declining it is what this test checks.
+> Run this in your test console: `--elevate` shows a UAC prompt.
 >
-> ```powershell shell-windows
-> sshepherd stop --elevate
-> ```
+> Choose **No**: declining it is what this test checks.
+
+```powershell shell-windows
+sshepherd stop --elevate
+```
+
+> [!NOTE]
 >
-> > [!NOTE]
-> >
-> > The line ends with one code location in square brackets, which the box leaves out because its file, line and column change with the code.
->
-> ```text expected-result __unverified__
-> the administrator prompt was declined
-> ```
+> The line ends with one code location in square brackets, which the box leaves out because its file, line and column change with the code.
+
+```text expected-result __unverified__
+the administrator prompt was declined
+```
 
 ### 2. Confirm with Windows that stop did not run
 

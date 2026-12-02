@@ -24,13 +24,11 @@ sshepherd keys list
 >
 > If the agent holds no keys, a `note:` line follows the `skipped` line, which [03. Note An Agent With No Keys](03-note-an-agent-with-no-keys.md) covers.
 
-> [!EXPECTED]
->
-> A row for the test key: `not in agent`, two spaces, the fingerprint step 2 of the setup printed, `sshepherd test k (ssh-ed25519)`, two spaces, and the path of `sshepherd-test-k` in your `.ssh` folder.
->
-> There is no row for `sshepherd-test-bad.pub`.
->
-> After all the rows, one line: `skipped`, the path of `sshepherd-test-bad.pub` in your `.ssh` folder, `: it is not an OpenSSH public key file`, and one code location in square brackets.
+```text expected-result
+not in agent  SHA256:mm8sjXj9L/rBcUWr6FmHTyRvDL77v6+2ZJYLbLqlpfc sshepherd test k (ssh-ed25519)  C:\Users\tony\.ssh\sshepherd-test-k
+skipped C:\Users\tony\.ssh\sshepherd-test-bad.pub: it is not an OpenSSH public key file [crates\core\src\keys\public_key_file.rs:97:28]
+note: the SSH agent lists no keys; if it's locked, `sshepherd keys unlock` unlocks it
+```
 
 ### 2. Check the skipped line is on standard error
 
@@ -42,9 +40,9 @@ sshepherd keys list
 sshepherd keys list 2>$null
 ```
 
-> [!EXPECTED]
->
-> The same rows as step 1, the test key's row among them, and no `skipped` line.
+```text expected-result
+not in agent  SHA256:mm8sjXj9L/rBcUWr6FmHTyRvDL77v6+2ZJYLbLqlpfc sshepherd test k (ssh-ed25519)  C:\Users\tony\.ssh\sshepherd-test-k
+```
 
 > [!TEARDOWN]
 >

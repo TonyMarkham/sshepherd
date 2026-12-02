@@ -60,7 +60,7 @@ Get-Service ssh-agent | Select-Object Status, StartType
 >
 > Starting the agent did not change how it starts.
 
-```text expected-result __unverified__
+```text expected-result
  Status StartType
  ------ ---------
 Running Automatic
@@ -76,7 +76,7 @@ Running Automatic
 Test-Path \\.\pipe\openssh-ssh-agent
 ```
 
-```text expected-result __unverified__
+```text expected-result
 True
 ```
 

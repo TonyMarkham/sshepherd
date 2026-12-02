@@ -65,16 +65,14 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If you press **No** at the UAC prompt, sshepherd prints `the administrator prompt was declined`, followed by one code location in square brackets, and changes nothing: do not run the rest of the setup, and go straight to the teardown.
 
-> [!ELEVATED]
+> [!NOTE]
 >
-> > [!NOTE]
-> >
-> > Run this in your test console: `--elevate` shows a UAC prompt, so approve it.
->
-> ```powershell shell-windows
-> sshepherd stop --elevate
-> ```
->
-> ```text expected-result __unverified__
-> stopped the SSH agent; its keys are kept, and come back when it starts
-> ```
+> Run this in your test console: `--elevate` shows a UAC prompt, so approve it.
+
+```powershell shell-windows
+sshepherd stop --elevate
+```
+
+```text expected-result __unverified__
+stopped the SSH agent; its keys are kept, and come back when it starts
+```

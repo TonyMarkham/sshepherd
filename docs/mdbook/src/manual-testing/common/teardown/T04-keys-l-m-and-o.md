@@ -43,11 +43,11 @@
 >
 > If it stopped with `the agent is not running …`, go on: the last step checks the agent, and says what to do.
 
-> [!EXPECTED]
->
-> One line from `ssh-add` for each test key whose files are still there: that it removed `sshepherd-test-m` and `sshepherd-test-o`, and that it could not remove `sshepherd-test-l`, which was never added.
->
-> Nothing is printed for a key whose files are already gone.
+```text expected-result
+Could not remove identity "C:\Users\tony\.ssh\sshepherd-test-l.pub": agent refused operation
+Identity removed: C:\Users\tony\.ssh\sshepherd-test-m.pub ED25519 (sshepherd test m)
+Identity removed: C:\Users\tony\AppData\Local\Temp\sshepherd-test-o.pub ED25519 (sshepherd test o)
+```
 
 ### 2. Confirm the test files are gone
 
@@ -59,7 +59,7 @@
 Test-Path "$HOME\.ssh\sshepherd-test-l", "$HOME\.ssh\sshepherd-test-l.pub", "$HOME\.ssh\sshepherd-test-m", "$HOME\.ssh\sshepherd-test-m.pub", "$env:TEMP\sshepherd-test-o", "$env:TEMP\sshepherd-test-o.pub"
 ```
 
-```text expected-result __unverified__
+```text expected-result
 False
 False
 False
@@ -98,7 +98,7 @@ Get-Service ssh-agent | Select-Object Status, StartType
 >
 > Run this teardown again, then [01. Windows SSH Agent](../../00-before-you-start/01-windows-ssh-agent.md) for whatever still differs.
 
-```text expected-result __unverified__
+```text expected-result
  Status StartType
  ------ ---------
 Running Automatic

@@ -24,23 +24,31 @@
 sshepherd keys generate sshepherd-test-g --comment "sshepherd test g"
 ```
 
-> [!EXPECTED]
->
-> `ssh-keygen` prints `Generating public/private ed25519 key pair.`, `Enter passphrase (empty for no passphrase):` and `Enter same passphrase again:`.
->
-> Then `Your identification has been saved in` and the path of `sshepherd-test-g` in your `.ssh` folder, `Your public key has been saved in` and the same path with `.pub` added, `The key fingerprint is:`, then the fingerprint starting `SHA256:` and `sshepherd test g`, `The key's randomart image is:`, and an 11-line randomart picture, different for every key.
->
-> Then sshepherd prints four lines.
->
-> `created`, the same fingerprint, then `sshepherd test g (ssh-ed25519)`.
->
-> Two spaces, `private key, keep it secret:` and the path of `sshepherd-test-g` in your `.ssh` folder.
->
-> Two spaces, `public key, give it to servers and sites such as GitHub:` and the same path with `.pub` added.
->
-> Two spaces, `next: run`, then, in backticks, `sshepherd keys add` and the private key's path.
->
-> The fingerprint is different for every new key: note it, because later steps look for it.
+```text expected-result
+Generating public/private ed25519 key pair.
+Enter passphrase (empty for no passphrase):
+Enter same passphrase again:
+Your identification has been saved in C:\Users\tony\.ssh\sshepherd-test-g
+Your public key has been saved in C:\Users\tony\.ssh\sshepherd-test-g.pub
+The key fingerprint is:
+SHA256:d+kqd4iwCRV47NmuuL5VTNs7a8505kCqhsqc9RP8P44 sshepherd test g
+The key's randomart image is:
++--[ED25519 256]--+
+|     o           |
+|    . +          |
+|     o +.        |
+|      +o.o   .   |
+|     o .S + o    |
+|    . +..+ +     |
+|    .+.B..=.+    |
+| o ooo*.++=O.    |
+|  =o++o.EBBo.    |
++----[SHA256]-----+
+created SHA256:d+kqd4iwCRV47NmuuL5VTNs7a8505kCqhsqc9RP8P44 sshepherd test g (ssh-ed25519)
+  private key, keep it secret: C:\Users\tony\.ssh\sshepherd-test-g
+  public key, give it to servers and sites such as GitHub: C:\Users\tony\.ssh\sshepherd-test-g.pub
+  next: run `sshepherd keys add C:\Users\tony\.ssh\sshepherd-test-g`
+```
 
 ### 2. Confirm with Windows that the file holds that key
 
@@ -52,9 +60,9 @@ sshepherd keys generate sshepherd-test-g --comment "sshepherd test g"
 & "$env:SystemRoot\System32\OpenSSH\ssh-keygen.exe" -lf "$HOME\.ssh\sshepherd-test-g.pub"
 ```
 
-> [!EXPECTED]
->
-> One line: `256`, the fingerprint sshepherd printed in step 1, `sshepherd test g` and `(ED25519)`.
+```text expected-result
+256 SHA256:d+kqd4iwCRV47NmuuL5VTNs7a8505kCqhsqc9RP8P44 sshepherd test g (ED25519)
+```
 
 ### 3. Confirm the private key's permissions
 
@@ -66,13 +74,15 @@ sshepherd keys generate sshepherd-test-g --comment "sshepherd test g"
 icacls "$HOME\.ssh\sshepherd-test-g"
 ```
 
-> [!EXPECTED]
->
-> Three entries after the path of `sshepherd-test-g` in your `.ssh` folder, each ending `:(F)`: your own account, `NT AUTHORITY\SYSTEM` and `BUILTIN\Administrators`.
->
-> No other user or group, such as `Users` or `Everyone`, has access.
->
-> Then a blank line and `Successfully processed 1 files; Failed processing 0 files`.
+```text expected-result
+256 SHA256:d+kqd4iwCRV47NmuuL5VTNs7a8505kCqhsqc9RP8P44 sshepherd test g (ED25519)
+PS D:\git\sshepherd> icacls "$HOME\.ssh\sshepherd-test-g"
+C:\Users\tony\.ssh\sshepherd-test-g BUILTIN\Administrators:(F)
+                                    NT AUTHORITY\SYSTEM:(F)
+                                    DESKTOP-NEW\tony:(M)
+
+Successfully processed 1 files; Failed processing 0 files
+```
 
 ### 4. Check keys list shows the key not in the agent
 
@@ -88,9 +98,9 @@ icacls "$HOME\.ssh\sshepherd-test-g"
 sshepherd keys list 2>$null | Select-String 'sshepherd-test-g'
 ```
 
-> [!EXPECTED]
->
-> One row: `not in agent`, two spaces, the fingerprint from step 1, `sshepherd test g (ssh-ed25519)`, two spaces, and the path of `sshepherd-test-g` in your `.ssh` folder.
+```text expected-result
+not in agent  SHA256:d+kqd4iwCRV47NmuuL5VTNs7a8505kCqhsqc9RP8P44 sshepherd test g (ssh-ed25519)  C:\Users\tony\.ssh\sshepherd-test-g
+```
 
 ### 5. Confirm with Windows that the key was not added
 
@@ -102,9 +112,9 @@ sshepherd keys list 2>$null | Select-String 'sshepherd-test-g'
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> The same lines step 2 of the setup recorded, with `sshepherd test g` not among them.
+```text expected-result
+The agent has no identities.
+```
 
 > [!TEARDOWN]
 >

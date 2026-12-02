@@ -22,7 +22,7 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it prints an error, this console is not at the root of the repository: change to it, then run this step again.
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 2. Make the test key
@@ -50,11 +50,9 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it stopped, run the [T07. Stopped Agent And Key LS Teardown](../teardown/T07-stopped-agent-and-key-ls.md), which deletes `sshepherd-test-ls`, then start this setup again.
 
-> [!EXPECTED]
->
-> One line: `256`, the new key's fingerprint starting `SHA256:`, `sshepherd test ls` and `(ED25519)`.
->
-> The fingerprint is different for every new key: note it, because the test looks for it.
+```text expected-result
+256 SHA256:O+Q5IPlbDcnFjj9K0ZqhQSL4V+YEosKU57869V6+lyg sshepherd test ls (ED25519)
+```
 
 ### 3. Stop the agent
 
@@ -70,16 +68,14 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If you press **No** at the UAC prompt, sshepherd prints `the administrator prompt was declined`, followed by one code location in square brackets, and changes nothing: do not run the rest of the setup, and go straight to the teardown.
 
-> [!ELEVATED]
+> [!NOTE]
 >
-> > [!NOTE]
-> >
-> > Run this in your test console: `--elevate` shows a UAC prompt, so approve it.
->
-> ```powershell shell-windows
-> sshepherd stop --elevate
-> ```
->
-> ```text expected-result __unverified__
-> stopped the SSH agent; its keys are kept, and come back when it starts
-> ```
+> Run this in your test console: `--elevate` shows a UAC prompt, so approve it.
+
+```powershell shell-windows
+sshepherd stop --elevate
+```
+
+```text expected-result
+stopped the SSH agent; its keys are kept, and come back when it starts
+```

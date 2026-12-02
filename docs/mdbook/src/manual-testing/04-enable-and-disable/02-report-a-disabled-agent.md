@@ -24,7 +24,7 @@ sshepherd status
 >
 > The definition of `status` gives no wording for "`ssh` has no agent", which `MANUAL_TEST_win.md` lists as an open question, so this test follows the code and `PLAN_win.md`: no `ssh uses:` line at all.
 
-```text expected-result __unverified__
+```text expected-result
 stopped (disabled)
 next: run `sshepherd enable --elevate`
 ```
@@ -39,7 +39,7 @@ next: run `sshepherd enable --elevate`
 sshepherd status 2>$null
 ```
 
-```text expected-result __unverified__
+```text expected-result
 stopped (disabled)
 next: run `sshepherd enable --elevate`
 ```
@@ -54,7 +54,7 @@ next: run `sshepherd enable --elevate`
 Get-Service ssh-agent | Select-Object Status, StartType
 ```
 
-```text expected-result __unverified__
+```text expected-result
  Status StartType
  ------ ---------
 Stopped  Disabled

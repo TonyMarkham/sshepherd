@@ -39,7 +39,7 @@
 > >
 > > If the agent takes a moment to start, PowerShell prints a `WARNING: Waiting for service …` line.
 >
-> ```text expected-result __unverified__
+> ```text expected-result
 > ```
 
 ### 2. Close the administrator console
@@ -85,9 +85,9 @@
 >
 > If it stopped with `the agent is not running …`, step 1 did not start the agent: go on, and the last step says what to do.
 
-> [!EXPECTED]
->
-> One line from `ssh-add`, saying it removed the test key or could not remove it, or nothing if the test key's files are already gone.
+```text expected-result
+Could not remove identity "C:\Users\tony\.ssh\sshepherd-test-ld.pub": agent refused operation
+```
 
 ### 4. Confirm the test files are gone
 
@@ -99,7 +99,7 @@
 Test-Path "$HOME\.ssh\sshepherd-test-ld", "$HOME\.ssh\sshepherd-test-ld.pub"
 ```
 
-```text expected-result __unverified__
+```text expected-result
 False
 False
 ```
@@ -120,7 +120,7 @@ Get-Service ssh-agent | Select-Object Status, StartType
 >
 > Run this teardown again, then [01. Windows SSH Agent](../../00-before-you-start/01-windows-ssh-agent.md) for whatever still differs.
 
-```text expected-result __unverified__
+```text expected-result
  Status StartType
  ------ ---------
 Running Automatic

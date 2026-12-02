@@ -22,7 +22,7 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it prints an error, this console is not at the root of the repository: change to it, then run this step again.
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 2. Make a good test key and a damaged key file
@@ -54,8 +54,6 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it stopped because `sshepherd-test-k` or `sshepherd-test-bad` is there, run the [T05. Key K And A Damaged Key File Teardown](../teardown/T05-key-k-and-a-damaged-key-file.md), then run this step again.
 
-> [!EXPECTED]
->
-> One line: `256`, the new key's fingerprint starting `SHA256:`, `sshepherd test k` and `(ED25519)`.
->
-> The fingerprint is different for every new key: note it, because the test looks for it.
+```text expected-result
+256 SHA256:DZe0p1bNzrfOcnx7rNNTedsN8iiYDsQ6XDAeIxwCd7o sshepherd test k (ED25519)
+```

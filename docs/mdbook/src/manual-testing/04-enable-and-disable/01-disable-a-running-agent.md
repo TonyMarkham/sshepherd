@@ -26,19 +26,17 @@
 >
 > If you press **No** at the UAC prompt, sshepherd prints `the administrator prompt was declined`, followed by one code location in square brackets, and changes nothing: stop the test there and go straight to the teardown.
 
-> [!ELEVATED]
+> [!NOTE]
 >
-> > [!NOTE]
-> >
-> > Run this in your test console: `--elevate` shows a UAC prompt, so approve it.
->
-> ```powershell shell-windows
-> sshepherd disable --elevate
-> ```
->
-> ```text expected-result __unverified__
-> disabled the SSH agent; it keeps running until `sshepherd stop` stops it
-> ```
+> Run this in your test console: `--elevate` shows a UAC prompt, so approve it.
+
+ ```powershell shell-windows
+sshepherd disable --elevate
+ ```
+
+```text expected-result
+disabled the SSH agent; it keeps running until `sshepherd stop` stops it
+```
 
 ### 2. Check what status reports
 
@@ -54,7 +52,7 @@ sshepherd status
 >
 > There is no `next:` line, because a running agent can still be used.
 
-```text expected-result __unverified__
+```text expected-result
 running (disabled) at \\.\pipe\openssh-ssh-agent
 ssh uses: the Windows ssh-agent service at \\.\pipe\openssh-ssh-agent
 ```
@@ -69,7 +67,7 @@ ssh uses: the Windows ssh-agent service at \\.\pipe\openssh-ssh-agent
 Get-Service ssh-agent | Select-Object Status, StartType
 ```
 
-```text expected-result __unverified__
+```text expected-result
  Status StartType
  ------ ---------
 Running  Disabled
@@ -86,12 +84,12 @@ Running  Disabled
 > This lists the keys the agent holds with Windows' own `ssh-add`, keeping only the test key's line.
 
 ```powershell shell-windows
-(& "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l) -match 'sshepherd test g'
+@(& "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l) -match 'sshepherd test g'
 ```
 
-> [!EXPECTED]
->
-> One line: `256`, the fingerprint you noted in step 4 of the setup, `sshepherd test g` and `(ED25519)`.
+```text expected-result
+256 SHA256:b6g262pUg9aVudJ5+69SUftBoTO+/eibNEB8P6ydqJE sshepherd test g (ED25519)
+```
 
 > [!TEARDOWN]
 >

@@ -34,21 +34,19 @@ sshepherd keys list
 >
 > If you decline the UAC prompt, sshepherd prints `the administrator prompt was declined` instead of the rows: run this step again, and approve the prompt.
 
-> [!ELEVATED]
+> [!NOTE]
 >
-> > [!NOTE]
-> >
-> > Run this in your test console: `--elevate` shows a UAC prompt, so approve it.
+> Run this in your test console: `--elevate` shows a UAC prompt, so approve it.
+
+```powershell shell-windows
+sshepherd keys list --elevate
+```
+
+> [!EXPECTED]
 >
-> ```powershell shell-windows
-> sshepherd keys list --elevate
-> ```
+> Exactly the rows step 1 printed, in the same order, with the same files under your own `.ssh` folder, and the test key still `in agent`.
 >
-> > [!EXPECTED]
-> >
-> > Exactly the rows step 1 printed, in the same order, with the same files under your own `.ssh` folder, and the test key still `in agent`.
-> >
-> > No `could not find your home folder` message appears.
+> No `could not find your home folder` message appears.
 
 > [!TEARDOWN]
 >

@@ -18,7 +18,7 @@
 sshepherd enable
 ```
 
-```text expected-result __unverified__
+```text expected-result
 the SSH agent is already enabled
 ```
 
@@ -32,7 +32,7 @@ the SSH agent is already enabled
 Get-Service ssh-agent | Select-Object Status, StartType
 ```
 
-```text expected-result __unverified__
+```text expected-result
  Status StartType
  ------ ---------
 Running Automatic

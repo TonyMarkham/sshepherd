@@ -59,19 +59,17 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If you press **No** at the UAC prompt, sshepherd prints `the administrator prompt was declined`, followed by one code location in square brackets, and changes nothing: run this step again, and approve the prompt.
 
-> [!ELEVATED]
+> [!NOTE]
 >
-> > [!NOTE]
-> >
-> > Run this in your test console: `--elevate` shows a UAC prompt, so approve it.
->
-> ```powershell shell-windows
-> sshepherd stop --elevate
-> ```
->
-> ```text expected-result __unverified__
-> stopped the SSH agent; its keys are kept, and come back when it starts
-> ```
+> Run this in your test console: `--elevate` shows a UAC prompt, so approve it.
+
+```powershell shell-windows
+sshepherd stop --elevate
+```
+
+```text expected-result __unverified__
+stopped the SSH agent; its keys are kept, and come back when it starts
+```
 
 ### 4. Disable the agent
 
@@ -83,23 +81,21 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If you press **No** at the UAC prompt, sshepherd prints `the administrator prompt was declined`, followed by one code location in square brackets, and changes nothing: run this step again, and approve the prompt.
 
-> [!ELEVATED]
+> [!NOTE]
 >
-> > [!NOTE]
-> >
-> > Run this in your test console: `--elevate` shows a UAC prompt, so approve it.
+> Run this in your test console: `--elevate` shows a UAC prompt, so approve it.
+
+```powershell shell-windows
+sshepherd disable --elevate
+```
+
+> [!NOTE]
 >
-> ```powershell shell-windows
-> sshepherd disable --elevate
-> ```
->
-> > [!NOTE]
-> >
-> > The agent is already stopped, so nothing follows `disabled the SSH agent`.
->
-> ```text expected-result __unverified__
-> disabled the SSH agent
-> ```
+> The agent is already stopped, so nothing follows `disabled the SSH agent`.
+
+```text expected-result __unverified__
+disabled the SSH agent
+```
 
 ### 5. Check the Windows agent is stopped and disabled
 

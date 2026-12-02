@@ -18,7 +18,7 @@
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-```text expected-result __unverified__
+```text expected-result
 The agent has no identities.
 ```
 
@@ -40,13 +40,10 @@ sshepherd keys list
 >
 > `PLAN.md` and `PLAN_win.md` give this wording as it is; whether Windows should word it differently is question 5 in [MANUAL_TEST_win.md](https://github.com/TonyMarkham/sshepherd/blob/main/MANUAL_TEST_win.md#problems-this-test-already-knows-about), and this test checks the wording the code prints today.
 
-> [!EXPECTED]
->
-> A row starting `not in agent` for each of your own `.pub` files in `.ssh`, sorted by path with the test key's row.
->
-> The test key's row: `not in agent`, two spaces, the fingerprint step 3 of the setup printed, `sshepherd test n (ssh-ed25519)`, two spaces, and the path of `sshepherd-test-n` in your `.ssh` folder.
->
-> After all the rows, with no code location after it, because it is a note, not an error: ``note: the SSH agent lists no keys; if it's locked, `sshepherd keys unlock` unlocks it``
+```text expected-result
+not in agent  SHA256:wh33Bd9Gfok6nseW/Gr9DasgcYoTlg0a6CfVCE6XNDQ sshepherd test n (ssh-ed25519)  C:\Users\tony\.ssh\sshepherd-test-n
+note: the SSH agent lists no keys; if it's locked, `sshepherd keys unlock` unlocks it
+```
 
 ### 3. Check the note is on standard error
 
@@ -58,9 +55,9 @@ sshepherd keys list
 sshepherd keys list 2>$null
 ```
 
-> [!EXPECTED]
->
-> The same rows as step 2, the test key's row among them, and no `note:` line.
+```text expected-result
+not in agent  SHA256:wh33Bd9Gfok6nseW/Gr9DasgcYoTlg0a6CfVCE6XNDQ sshepherd test n (ssh-ed25519)  C:\Users\tony\.ssh\sshepherd-test-n
+```
 
 > [!TEARDOWN]
 >

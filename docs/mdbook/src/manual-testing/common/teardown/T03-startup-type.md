@@ -39,7 +39,7 @@
 > >
 > > If the agent takes a moment to start, PowerShell prints a `WARNING: Waiting for service …` line.
 >
-> ```text expected-result __unverified__
+> ```text expected-result
 > ```
 
 ### 2. Close the administrator console
@@ -68,7 +68,7 @@ Get-Service ssh-agent | Select-Object Status, StartType
 >
 > Run this teardown again, then [01. Windows SSH Agent](../../00-before-you-start/01-windows-ssh-agent.md) for whatever still differs.
 
-```text expected-result __unverified__
+```text expected-result
  Status StartType
  ------ ---------
 Running Automatic
