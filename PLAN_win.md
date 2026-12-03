@@ -21,13 +21,13 @@ Facts checked on this machine say so. Facts that come from a source link to it.
 
 | Feature | Built | Verified | Next step |
 |---|---|---|---|
-| [`status`](#feature-status) | Yes | Run live, on a running agent | Run live on a stopped and a disabled agent |
-| [`start`](#feature-start) | Yes | Run live, on a running agent | Run live from a stopped agent |
-| [`stop`](#feature-stop) | Yes | Refusal without admin run live | Run live with `--elevate` |
+| [`status`](#feature-status) | Partly | Run live, on a running agent | Close its gap, then run live on a stopped and a disabled agent |
+| [`start`](#feature-start) | Yes | Run live on a running agent, before the pipe wait and the note were added. Unit tests for the poll interval | Run [03. Start And Stop](docs/mdbook/src/manual-testing/03-start-and-stop/README.md) |
+| [`stop`](#feature-stop) | Yes | Refusal without admin run live | Run live with `--elevate`, and without it after `setup` ([15. Setup](docs/mdbook/src/manual-testing/15-setup/README.md), test 04) |
 | [`enable`, `disable`](#feature-enable-disable) | Yes | No-change and refusal cases run live | Run live with `--elevate` |
 | [`autostart`](#feature-autostart) | Yes | No-change and refusal cases run live | Run live with `--elevate` |
 | [`--elevate`](#feature---elevate) | Yes | Unit tests for the command line only | Run live: the prompt, the output, the exit code, and declining |
-| [`setup`](#feature-setup) | No | No | Build: the three changes, listed before elevating, and `--dry-run` |
+| [`setup`](#feature-setup) | Yes | Unit tests for the DACL check and edit, the SID check, each change's words, the `setup_stopped` and needs-admin messages, the relaunch arguments, and the list of changes printed only by the copy that isn't elevated | Run [15. Setup](docs/mdbook/src/manual-testing/15-setup/README.md) |
 | [Other-agent detection](#feature-other-agent-detection) | Yes | Run live with the native agent and a stand-in Git for Windows socket | Run live with Pageant, Git Bash's `ssh-agent` and 1Password |
 | [`keys list`](#feature-keys-list) | Yes | Run live with no keys anywhere | Run live with keys |
 | [`keys add`](#feature-keys-add) | Yes | Refusals run live | Add a real key live, at a console |
@@ -35,16 +35,16 @@ Facts checked on this machine say so. Facts that come from a source link to it.
 | [`keys lock`, `keys unlock`](#feature-keys-lock-keys-unlock) | Yes | No-terminal refusals run live | Run live at a console, and confirm "doesn't support locking" |
 | [`keys generate`](#feature-keys-generate) | Yes | Refusals run live | Make a real key live, at a console |
 | [`keys add-new`](#feature-keys-add-new) | Yes | Refusals and help run live | Make and add a real key live, at a console |
-| [`config`](#feature-config) | No | No | Build: say there's nothing to add |
-| [`env`](#feature-env) | No | No | Build: say there's nothing to set |
-| [`sudo-env`](#feature-sudo-env) | Not needed |  | Print that it isn't needed |
+| [`config`](#feature-config) | Yes | Unit tests for the managed block, each of `config_action`'s results, and the read, write and no-end-marker messages | Run [16. Config](docs/mdbook/src/manual-testing/16-config/README.md) |
+| [`env`](#feature-env) | Yes | Unit tests for each shell's name, default and line, each output decision, telling the native pipe from other agents, and the unknown-shell message | Run [17. Env](docs/mdbook/src/manual-testing/17-env/README.md) |
+| [`sudo-env`](#feature-sudo-env) | Yes: says it isn't needed | Unit tests for its line, whatever its flags, and for exiting 0 without asking about the agent | Run [18. Sudo-Env](docs/mdbook/src/manual-testing/18-sudo-env/README.md) |
 | [Bridge mode](#feature-bridge-mode) | No | No | Build: the WSL relay first |
 | [Continuous integration](#feature-continuous-integration) | No | No | Add a `windows-latest` job |
-| [Platform README (`README_win.md`)](#feature-platform-readme-readme_winmd) | No | No | Write it |
+| [Platform README (`README_win.md`)](#feature-platform-readme-readme_winmd) | Yes | Its commands and messages checked against the code's own | Have someone new to SSH follow it on a fresh machine |
 
 "Partly" means built, but not yet meeting its definition in [PLAN.md](PLAN.md#feature-definitions). The feature's section lists every gap.
 
-`just confidence` passes on Windows with 121 unit tests (core 37, cli 56, platform 28), and `just check-cross` passes for Linux and macOS.
+`just confidence` passes on Windows with 220 unit tests (core 49, cli 118, platform 53), and `just check-cross` passes for Linux and macOS.
 
 > ## Features
 >
@@ -58,6 +58,8 @@ Facts checked on this machine say so. Facts that come from a source link to it.
 >
 > These OS-specific parts are compiled only on Windows. On Linux and macOS the same commands print the shared part of each line alone, until their own plans word theirs.
 >
+> `setup`, `config`, `env` and `sudo-env` exist on every platform, so `--help` is the same everywhere. Off Windows each one fails with ``{command} is not built for this operating system yet``, until the Linux and macOS plans build it.
+>
 > The two gaps every command had are closed:
 > - An argument error exits with code 1, as every other error does. `--help` and `--version` exit with 0.
 > - Errors print paths as Windows shows them, with no quotes and no doubled backslashes.
@@ -65,7 +67,10 @@ Facts checked on this machine say so. Facts that come from a source link to it.
 >> ### Feature: `status`
 >>
 >>> #### On Windows:
->>> the Service Control Manager reports the service's state (stopped, start pending, running, stop pending) and start type (disabled, on demand, auto).
+>>> the Service Control Manager reports the service's state (stopped, start pending, running, stop pending) and start type (disabled, on demand, auto). Under the default permissions only the Interactive and Service groups may read them (`LC` and `CC`); Authenticated Users may only start the service. So in a session outside those groups, such as a scheduled task's batch logon, `status` fails with ``status needs administrator rights; run it again with --elevate``, until `setup` has given the user an ACE of their own.
+>>
+>>> #### Gaps from the definition:
+>>> 1. **Admin:** the definition says `status` needs no admin. In a session outside the Interactive and Service groups, `status` fails with the needs-admin message until `setup` has run, because the default permissions let that session read nothing about the service. No code can read the status there without that right, so closing the gap needs the definition's wording for that session first.
 >>
 >>> #### Implementation (built):
 >>> - `WindowsBackend::status` (`crates/platform/src/backend/windows_backend.rs`) opens `ssh-agent` with query rights. A missing service gives `AgentStatus::NotInstalled`.
@@ -79,12 +84,13 @@ Facts checked on this machine say so. Facts that come from a source link to it.
 >>> unit tests for the state and start-type mapping, the next step, and the agents' names. Run live: "running (automatic) at `\\.\pipe\openssh-ssh-agent`", then "ssh uses: the Windows ssh-agent service at `\\.\pipe\openssh-ssh-agent`", with no next step.
 >>
 >>> #### Progress:
->>> 1. Run it live on a stopped agent and on a disabled one, and check the next step.
+>>> 1. Close the gap: once the definition words the case of a session outside the Interactive and Service groups, make `status` follow it.
+>>> 2. Run it live on a stopped agent and on a disabled one, and check the next step.
 >
 >> ### Feature: `start`
 >>
 >>> #### On Windows:
->>> the service starts on request. Authenticated Users have start rights, so no admin is needed. A disabled service can't be started.
+>>> the service starts on request. A disabled service can't be started. Under the default permissions, Authenticated Users may start the service, and interactive users may also read its status, which `start` reads first. So in an interactive session `start` needs no admin. A session outside the Interactive and Service groups, such as a scheduled task's batch logon, can't read the status, so `start` there fails with ``status needs administrator rights; run it again with --elevate``, until `setup` has given the user an ACE of their own.
 >>
 >>> #### Implementation (built):
 >>> 1. Read the status first (`start` in `crates/cli/src/commands/command.rs`):
@@ -99,13 +105,23 @@ Facts checked on this machine say so. Facts that come from a source link to it.
 >>> 4. Wait while the service is start-pending, following Microsoft's "Starting a Service" sample:
 >>>    - Poll every wait hint ÷ 10, kept between 1 and 10 seconds.
 >>>    - Give up with `ServiceStalled` once the checkpoint hasn't advanced for longer than the wait hint. The CLI shows it as ``the SSH agent stopped making progress while starting``.
->>> 5. On success, print ``started the SSH agent at {endpoint}``.
+>>> 5. Wait for the pipe (`wait_for_pipe` in `windows_backend.rs`). Running isn't enough: the service reports it a moment before its pipe accepts connections. So `start` opens `\\.\pipe\openssh-ssh-agent` as a client:
+>>>    - Any result other than "not found" means the pipe is served. A busy pipe counts as served.
+>>>    - "Not found" is retried every 100 milliseconds (`PIPE_POLL_INTERVAL`) for up to 5 seconds (`PIPE_WAIT_LIMIT`).
+>>>    - A pipe that never appears gives `ServiceStalled { operation: Start }`, shown as ``the SSH agent stopped making progress while starting``.
+>>> 6. On success, print ``started the SSH agent at {endpoint}``.
+>>> 7. After either result line, print ``note: ssh won't find this agent yet; run `sshepherd config` `` on standard error when `ssh` won't find the agent (`ssh_finds_agent`, below). `ssh` misses a running agent just as it misses one it started, so the note follows both lines. A failure to work out where `ssh` looks prints no note, and doesn't fail `start`.
+>>>
+>>> `start_agent` returns the result line instead of printing it, so `env --start` can send it to standard error.
+>>
+>>> #### Where `ssh` looks (`ssh_finds_agent`):
+>>> `IdentityAgent`, as `ssh -G` prints it, then `SSH_AUTH_SOCK`, then the fixed pipe, as [other-agent detection](#feature-other-agent-detection) works it out. `ssh` finds the agent when that's the native pipe, in either spelling: `\\.\pipe\openssh-ssh-agent` or `//./pipe/openssh-ssh-agent`. This doesn't depend on whether the agent is running, so `config` works on a stopped agent.
 >>
 >>> #### Verified:
->>> live, on a running agent: "the SSH agent is already running at `\\.\pipe\openssh-ssh-agent`". Unit tests for the poll interval, and for turning a missing service and a stalled start into the definition's messages.
+>>> live, on a running agent, before the pipe wait and the note were added: "the SSH agent is already running at `\\.\pipe\openssh-ssh-agent`". Unit tests for the poll interval, for turning a missing service and a stalled start into the definition's messages, for telling the native pipe from other agents, and for the note following the already-running line (`start_report`).
 >>
 >>> #### Progress:
->>> 1. Run it live from a stopped agent.
+>>> 1. Run [03. Start And Stop](docs/mdbook/src/manual-testing/03-start-and-stop/README.md), including test 05, which checks the note.
 >
 >> ### Feature: `stop`
 >>
@@ -126,7 +142,7 @@ Facts checked on this machine say so. Facts that come from a source link to it.
 >>
 >>> #### Progress:
 >>> 1. Run `sshepherd stop --elevate` live, then `sshepherd start`, and confirm the keys come back.
->>> 2. Once `setup` exists, run `stop` without `--elevate`.
+>>> 2. Run `stop` without `--elevate` after `setup`: [15. Setup](docs/mdbook/src/manual-testing/15-setup/README.md), test 04.
 >
 >> ### Feature: `enable`, `disable`
 >>
@@ -189,23 +205,47 @@ Facts checked on this machine say so. Facts that come from a source link to it.
 >>> #### On Windows:
 >>> the service's security descriptor decides who may stop and configure it. Changing it needs admin once.
 >>
->>> #### Implementation (not built):
->>> `setup` makes three changes, which its messages name with these words for `{change}`:
->>> - ``enable the SSH agent``: turn Disabled into Manual, as `enable` does
->>> - ``start the SSH agent at boot``: set Automatic, as `autostart on` does
->>> - ``let you stop the SSH agent without administrator rights``: add an ACE granting the current user's SID stop rights (WP), alongside the existing start rights
+>>> #### Implementation (built) (`crates/cli/src/commands/setup_command.rs`, `crates/platform/src/backend/windows_setup.rs`):
+>>> `setup` makes three changes, in this order, which its messages name with these words for `{change}` (`setup_change_words`):
+>>>
+>>> | `{change}` | In place when | Made by |
+>>> |---|---|---|
+>>> | ``enable the SSH agent`` | the start type isn't Disabled | `WindowsBackend::enable` |
+>>> | ``start the SSH agent at boot`` | the start type is Automatic | `WindowsBackend::set_autostart(true)`. "Already in place" follows the start type read before any change, so it can say `will change` while the first change is still to come |
+>>> | ``let you stop the SSH agent without administrator rights`` | the allow ACEs for the user's SID in the service's DACL together grant stop, query-status and query-config rights (`WP`, `LC`, `CC`), or generic all | adding the ACE `(A;;CCLCRPWP;;;<SID>)` to the DACL. `CC`, `LC` and `RP` are in it so that stop works for the user even outside the Interactive group: `stop` reads the status first, which needs `CC` and `LC`, then stops the service, which needs `WP` and `LC` |
+>>>
+>>> The core crate names the changes `SetupChange` and `SetupChangeKind`. The backend lists them with `setup_changes`, and makes one with `make_setup_change`.
 >>>
 >>> Steps:
->>> 1. Read the start type, and the descriptor with `QueryServiceObjectSecurity`, converted to SDDL.
->>> 2. Before asking for admin rights, list the three changes, saying which are already in place.
->>> 3. With `--dry-run`, stop there.
->>> 4. Without `--elevate`, stop there too, with the shared needs-admin message.
->>> 5. With `--elevate`, relaunch through UAC as `--elevate` does. The elevated copy makes each change not already in place: the start type through `ChangeServiceConfigW`, as `enable` and `autostart` do, and the descriptor with `SetServiceObjectSecurity`, the same thing `sc sdset` does.
->>> 6. A change already in place is left alone, so running `setup` again changes nothing.
+>>> 1. Read the start type and the service's DACL, for the user's SID (`setup_changes`).
+>>> 2. Print each change: ``will change: {change}`` or ``already in place: {change}``.
+>>> 3. When every change is in place, stop there, without elevating, and exit 0.
+>>> 4. With `--dry-run`, print ``nothing changed, because of --dry-run`` and exit 0, whatever `--elevate` says.
+>>> 5. A process that isn't elevated fails without `--elevate`, with ``setup needs administrator rights; run it again with --elevate``. With it, it relaunches through UAC, as `--elevate` does, adding the hidden `--account <SID>`, and exits with the elevated copy's code. `setup` does its own relaunch, so `main` doesn't relaunch it first.
+>>> 6. The elevated copy, or a process that was already elevated, makes each change not in place, in order, and prints ``changed: {change}`` after each. The first failure stops it with ``setup stopped at {change}: {reason}``, after the lines for the changes already made.
+>>>
+>>> **Why the elevated copy gets the SID:** UAC can elevate a standard user as a different administrator account, so the elevated copy's own SID may not be the user's. The copy that isn't elevated reads its own SID, lists the changes for it, and passes it with `--account`. The SID is checked with `ConvertStringSidToSidW`, and the ACE is built from the SID that call returns, written back as a string, so a malformed `--account` can't inject SDDL. A user who gives `--account` themselves keeps theirs.
+>>>
+>>> **Why the list is printed once:** the copy that isn't elevated prints it, then relaunches. The elevated copy has the hidden `--attach-console` flag, so it prints only its `changed:` lines and any error.
+>>>
+>>> **Reading the DACL:** open the service with `READ_CONTROL`, which interactive users have under the default SDDL, so listing needs no admin. `QueryServiceObjectSecurity` asks for `DACL_SECURITY_INFORMATION` only, so no SACL privilege is needed, and `ConvertSecurityDescriptorToStringSecurityDescriptorW` turns it into SDDL at `SDDL_REVISION_1`.
+>>>
+>>> **Whether stop is allowed** (`dacl_allows_stop`):
+>>> - Only the top-level `(…)` ACEs in the DACL part count. The rights of each one whose type is `A` and whose SID names the user are combined, as Windows combines them.
+>>> - A SID names the user when it equals the user's SID ignoring case, or when Windows turns it into that SID. Windows writes some SIDs back as aliases, such as `LA` for the built-in Administrator account and `SY` for System, so a SID is also read with `ConvertStringSidToSidW` and written back with `ConvertSidToStringSidW` (`full_sid`) before it's compared.
+>>> - Rights starting `0x` are a hex mask. Otherwise they're split into two-letter codes, of which `CC` (query config), `LC` (query status), `WP` (stop) and `GA` (generic all) count. They're never searched as a substring, so `WP` spelled across two codes, as in `SWPL`, doesn't count.
+>>> - Stop is allowed when the combined rights hold `SERVICE_STOP`, `SERVICE_QUERY_STATUS` and `SERVICE_QUERY_CONFIG` (`0x25` together), because `stop` reads the status before it stops the service, or when they hold `GENERIC_ALL` (`0x10000000`). So an ACE of the user's that grants stop without query config, such as `(A;;LCRPWP;;;<SID>)`, isn't enough, and `setup` adds its own.
+>>> - A descriptor with no DACL part, or a DACL marked `NO_ACCESS_CONTROL`, lets everyone stop the service, so the change counts as in place.
+>>>
+>>> **Adding the ACE** (`with_stop_ace`): insert it at the end of the DACL, before a top-level `S:` if there is one, otherwise at the end. A descriptor with no `D:` part gets `D:` and the ACE, in the same place. The result is converted back with `ConvertStringSecurityDescriptorToSecurityDescriptorW`, and written with `SetServiceObjectSecurity(DACL_SECURITY_INFORMATION)` on a handle opened with `WRITE_DAC`. Access denied, reading or writing, gives the needs-admin message.
+>>>
+>>> Every buffer Windows allocates is freed with `LocalFree` through an owned wrapper (`LocalMemory`), on every path.
 >>
->>> #### Verify:
->>> - Unit tests for the SDDL edit: adding, and already present. Unit tests for the list of changes, each in place or not.
->>> - Live: run `setup --elevate`, then `stop` and `start` without `--elevate`. Check each step with `sc sdshow ssh-agent`, then restore the original descriptor with `sc sdset`.
+>>> #### Verified:
+>>> unit tests for the DACL check (the default DACL, rights without stop, stop without query config, rights split across two ACEs, hex rights, `GA`, deny ACEs, a SID in another case, a SID written as an alias, and `WP` spelled across two codes), for turning an alias into its SID, for adding the ACE (last in the DACL, and before a SACL), for checking a SID, for reading the running account's SID, for which changes are in place for a disabled, a manual and an automatic service (`setup_changes_for`), for each change's words, for the `setup stopped` and needs-admin messages, for the relaunch arguments with `--account`, and for the list of changes, printed only by the copy that isn't elevated, which `--attach-console` marks.
+>>
+>>> #### Progress:
+>>> 1. Run [15. Setup](docs/mdbook/src/manual-testing/15-setup/README.md). Its setup and teardown docs record the start type and DACL with `sc.exe`, and put them back.
 >
 >> ### Feature: Other-agent detection
 >>
@@ -353,31 +393,77 @@ Facts checked on this machine say so. Facts that come from a source link to it.
 >> ### Feature: `config`
 >>
 >>> #### On Windows:
->>> the Windows `ssh` finds the agent through the fixed pipe, so it needs no `IdentityAgent`.
+>>> the Windows `ssh` finds the agent through the fixed pipe, so it usually needs no `IdentityAgent`. It doesn't when `SSH_AUTH_SOCK` or an `IdentityAgent` line points it somewhere else, which is exactly when `start`'s note sends the user to `sshepherd config`. So `config` follows PLAN.md's general definition, rather than always saying there's nothing to add.
 >>
->>> #### Implementation (not built):
->>> 1. Print the definition's ``nothing to add: ssh already finds the SSH agent``, and write nothing.
+>>> #### Implementation (built) (`crates/cli/src/commands/config_command.rs`, `crates/core/src/ssh_config/managed_block.rs`):
+>>> 1. **The file:** `config` in `%USERPROFILE%\.ssh`. A missing file reads as empty. Any other read failure gives ``failed to read {file}: {reason}``.
+>>> 2. **The action** (`config_action`):
+>>>    - the file's block is the current one: ``the sshepherd block in {file} is already up to date``
+>>>    - the file has a different block: update it
+>>>    - no block, and `ssh` finds the agent (`ssh_finds_agent`, as for `start`): ``nothing to add: ssh already finds the SSH agent``, and nothing written
+>>>    - no block, and `ssh` won't find the agent: add one
+>>>    - a start marker with no end marker after it: ``the sshepherd block in {file} has no end marker; remove its start marker, then run `sshepherd config` again``, and nothing written
+>>> 3. **Adding or updating:** print ``{file} gets this block:``, then each line of the block, indented two spaces. With `--dry-run`, then ``nothing written, because of --dry-run``. Otherwise make `.ssh` if it's missing, write the file, and print ``added the sshepherd block to {file}`` or ``updated the sshepherd block in {file}``. A write failure gives ``failed to write {file}: {reason}``.
+>>>
+>>> **The block** (`ManagedBlock`) is exactly these three lines:
+>>>
+>>> ```text
+>>> # sshepherd: start of managed block
+>>> IdentityAgent //./pipe/openssh-ssh-agent
+>>> # sshepherd: end of managed block
+>>> ```
+>>>
+>>> - **Forward slashes:** `ssh_config` treats a backslash as an escape, so a backslash pipe path loses its first backslash. Forward slashes survive, and the agent answers on them. Checked on this machine with OpenSSH_for_Windows_9.5p2: `IdentityAgent \\.\pipe\openssh-ssh-agent` comes back from `ssh -G` as `\.\pipe\openssh-ssh-agent`, and `//./pipe/openssh-ssh-agent` comes back unchanged.
+>>> - **At the top, with no `Host` line:** `ssh` uses the first value it finds for each setting, so a block lower down would lose to an earlier `IdentityAgent`. Lines before the first `Host` or `Match` apply to every host, so the block needs no `Host` line, and doesn't change how the user's own lines are grouped. `IdentityAgent` takes precedence over `SSH_AUTH_SOCK`, so the block fixes both causes.
+>>> - **No block yet:** the block and one empty line go before the existing contents, after a byte order mark if the file starts with one.
+>>> - **A block already there:** everything from the start marker to the end marker, markers included, is replaced. Its position doesn't change. A marker line counts with spaces around it.
+>>> - **Line endings:** the file's own, `\r\n` when the file has any, otherwise `\n`. A new file uses `\n`.
+>>> - **A new file** inherits the `.ssh` folder's permissions, which give only the user, SYSTEM and Administrators access. sshepherd doesn't change them.
+>>> - **An existing file keeps its permissions.** The new contents are written to `config.sshepherd-new` beside it, which is given the file's DACL (`copy_file_access`, protected when the file's is), then renamed over it. So a write that fails part way leaves the file as it was, and a DACL the user narrowed for OpenSSH stays narrowed. The owner isn't copied, since setting another account as owner needs a privilege the user usually doesn't hold, so the file is owned by the user who ran `config`.
 >>
->>> #### Verify:
->>> - A unit test that `config` on Windows writes nothing.
->>> - Live: `%USERPROFILE%\.ssh\config` is unchanged after `config`.
+>>> #### Verified:
+>>> unit tests for the managed block (an empty file, a file without the block, replacing a different block in place, a current block unchanged, `\r\n` files, a missing end marker, finding and matching blocks), each of `config_action`'s five results, and the read, write and no-end-marker messages, with paths printed plainly. `config_in`, run on a temporary folder: a missing block is added, while `--dry-run`, nothing to add, and an up-to-date block write nothing. Writing keeps an existing file's DACL.
+>>
+>>> #### Progress:
+>>> 1. Run [16. Config](docs/mdbook/src/manual-testing/16-config/README.md). Its setup docs put a test file in place of `~/.ssh/config`, and its teardown doc puts the user's file back.
 >
 >> ### Feature: `env`
 >>
 >>> #### On Windows:
->>> the Windows `ssh` needs no environment variable. MSYS programs in Git Bash can't use the named pipe at all.
+>>> the Windows `ssh` needs no environment variable, unless `SSH_AUTH_SOCK` already names another agent. Always saying there's nothing to set would leave such a shell unfixable, which is what `env` is for. MSYS programs in Git Bash can't use the named pipe at all.
 >>
->>> #### Implementation (not built):
->>> - **Every shell:** print the definition's ``nothing to set: ssh finds the SSH agent without SSH_AUTH_SOCK`` on standard error, and nothing to evaluate.
->>> - **Git Bash:** also print ``note: Git Bash's own ssh can't use the Windows SSH agent`` on standard error, until bridge mode exists.
+>>> #### Implementation (built) (`crates/cli/src/commands/env_command.rs`, `env_shell.rs`):
+>>> - **Git Bash:** when `MSYSTEM` is set and not empty. Git Bash's own `ssh` can't use the pipe, and anything exported there changes what its `ssh` uses, so `env` prints no code there. On standard error it prints ``nothing to set: ssh finds the SSH agent without SSH_AUTH_SOCK`` only when `SSH_AUTH_SOCK` is unset, empty or the native pipe, since that line would be untrue when it names another agent, then always ``note: Git Bash's own ssh can't use the Windows SSH agent``.
+>>> - **Anywhere else, with `SSH_AUTH_SOCK` unset, empty or the native pipe** (`is_native_pipe`, in either spelling): ``nothing to set: ssh finds the SSH agent without SSH_AUTH_SOCK`` on standard error, and nothing on standard output.
+>>> - **Otherwise:** one line on standard output that sets `SSH_AUTH_SOCK` to `\\.\pipe\openssh-ssh-agent`:
+>>>
+>>>   | Shell | Line |
+>>>   |---|---|
+>>>   | `powershell` | `$env:SSH_AUTH_SOCK = '\\.\pipe\openssh-ssh-agent'` |
+>>>   | `bash`, `zsh` | `export SSH_AUTH_SOCK='\\.\pipe\openssh-ssh-agent'` |
+>>>   | `fish` | `set -gx SSH_AUTH_SOCK '\\\\.\\pipe\\openssh-ssh-agent'` (fish reads `\\` inside single quotes as one backslash) |
+>>>
+>>>   A `'` in the value is written as `''` for PowerShell, `'\''` for bash and zsh, and `\'` for fish.
+>>> - **The shell:** `--shell` names it, matched exactly: `bash`, `zsh`, `fish` or `powershell`. Without it, `bash` in Git Bash and `powershell` elsewhere. Any other name gives ``unknown shell {name}; give --shell bash, zsh, fish or powershell``. `--shell` is a plain string rather than a clap value list, so the message is sshepherd's own.
+>>> - **`--start`:** starts the agent first, as `start` does, with every line `start` prints, its note included, sent to standard error.
+>>> - **The order:** the shell is checked first, then `--start` runs, then the output is printed, so nothing reaches standard output unless every step passed.
 >>
->>> #### Verify:
->>> unit tests for the output of each shell.
+>>> #### Verified:
+>>> unit tests for each shell's name, its default with and without `MSYSTEM` (an empty one counts as unset), names that are refused, each shell's line and its quoting, each of `env_output`'s decisions, telling the native pipe from other agents, and the unknown-shell message. `env_report`: an unknown shell is refused before `--start` asks about the agent, a start that fails gives an error and nothing to print, and what `--start` says goes with the messages, not the code.
+>>
+>>> #### Progress:
+>>> 1. Run [17. Env](docs/mdbook/src/manual-testing/17-env/README.md). Its last test needs Git for Windows.
 >
 >> ### Feature: `sudo-env`
 >>
 >>> #### On Windows:
->>> not needed. An elevated process runs as the same user SID and reaches the same agent through the fixed pipe. `runas /user:Other` runs as a different SID with its own key store, and that's correct. The command prints that it isn't needed on Windows.
+>>> not needed. An elevated process runs as the same user SID and reaches the same agent through the fixed pipe. `runas /user:Other` runs as a different SID with its own key store, and that's correct.
+>>
+>>> #### Implementation (built):
+>>> whatever its flags, `--install` and `--dry-run` included, it prints ``sudo-env isn't needed here: an elevated process uses the same SSH agent`` on standard output, changes nothing, and exits 0.
+>>
+>>> #### Progress:
+>>> 1. Run [18. Sudo-Env](docs/mdbook/src/manual-testing/18-sudo-env/README.md).
 >
 >> ### Feature: Bridge mode
 >>
@@ -405,16 +491,19 @@ Facts checked on this machine say so. Facts that come from a source link to it.
 >
 >> ### Feature: Platform README (`README_win.md`)
 >>
->>> #### Not written:
+>>> #### Written ([README_win.md](README_win.md)):
 >>> It covers what the [Platform READMEs definition](PLAN.md#feature-platform-readmes) lists, for Windows:
 >>> - installing the OpenSSH Client feature
 >>> - `enable --elevate`, `start` and `setup --elevate`
->>> - making and adding a key
->>> - that the Windows `ssh` finds the agent with no setup
+>>> - making and adding a key, with `keys add-new`
+>>> - that the Windows `ssh` finds the agent with no setup, and `config` and `env` for when `SSH_AUTH_SOCK` or `IdentityAgent` points elsewhere
 >>> - why Git Bash's `ssh-add` can't see the agent, and to use `C:\Windows\System32\OpenSSH\ssh-add.exe`
->>> - WSL
+>>> - that WSL can't reach the agent until bridge mode exists
 >>>
->>> It's the first README to be written.
+>>> It's the first README to be written. Its commands and messages were checked against the code's own.
+>>
+>>> #### Progress:
+>>> 1. Have someone new to SSH follow it on a machine where the agent is still disabled.
 
 ## Order of work on Windows
 
@@ -424,12 +513,12 @@ Milestone 2, the Windows agent:
 
 1. Close every gap from the definitions that the feature sections list, including the two every command shares. Done.
 2. Run every built command live at a console, with a throwaway key: the admin commands with `--elevate`, then add, list, remove, lock, unlock, generate and add-new. Record the results in the progress overview.
-3. Build `setup`.
-4. Build other-agent detection, and list other agents in `status`. Built, which closed `status`'s last gap. It still needs running live with each other agent installed.
-5. Write `README_win.md`.
+3. Build `setup`. Built; it still needs running live, through [15. Setup](docs/mdbook/src/manual-testing/15-setup/README.md).
+4. Build other-agent detection, and list other agents in `status`. Built, which closed `status`'s gap in listing other agents. It still needs running live with each other agent installed.
+5. Write `README_win.md`. Done.
 
 Then, after milestone 3 (macOS and Linux):
 
-6. Build `config` and `env` (milestone 4).
+6. Build `config` and `env` (milestone 4). Built on Windows ahead of milestone 3, with `sudo-env`, and with the manual tests [16. Config](docs/mdbook/src/manual-testing/16-config/README.md), [17. Env](docs/mdbook/src/manual-testing/17-env/README.md) and [18. Sudo-Env](docs/mdbook/src/manual-testing/18-sudo-env/README.md) to run.
 7. CI on `windows-latest` (milestone 6).
 8. Bridge mode (milestone 7).

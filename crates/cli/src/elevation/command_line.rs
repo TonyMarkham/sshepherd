@@ -1,8 +1,13 @@
+use crate::cli::ATTACH_CONSOLE_FLAG;
+
 use std::{
     ffi::{OsStr, OsString},
     iter,
     os::windows::ffi::OsStrExt,
 };
+
+/// What a long flag starts with on the command line, before its name.
+const LONG_FLAG_PREFIX: &str = "--";
 
 /// U+0000, which ends a wide string passed to Windows.
 pub(crate) const NUL: u16 = 0x0000;
@@ -24,6 +29,23 @@ const QUOTE: u16 = 0x0022;
 
 /// U+005C REVERSE SOLIDUS, which escapes a quotation mark.
 const BACKSLASH: u16 = 0x005C;
+
+/// The arguments an elevated copy of sshepherd gets: `own`, this process's
+/// own arguments, then `extra`, then the hidden `--attach-console` flag with
+/// `parent`, this process's ID, so the copy writes to this terminal.
+pub(crate) fn elevated_arguments(
+    own: impl IntoIterator<Item = OsString>,
+    extra: &[OsString],
+    parent: u32,
+) -> Vec<OsString> {
+    let mut args: Vec<OsString> = own.into_iter().collect();
+    args.extend_from_slice(extra);
+    args.push(OsString::from(format!(
+        "{LONG_FLAG_PREFIX}{ATTACH_CONSOLE_FLAG}"
+    )));
+    args.push(OsString::from(parent.to_string()));
+    args
+}
 
 /// Joins `args` into one NUL-terminated wide command line, quoted so that
 /// Windows splits it back into exactly the same arguments.

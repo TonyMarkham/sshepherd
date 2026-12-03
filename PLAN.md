@@ -724,6 +724,8 @@ The [feature definitions](#feature-definitions), including every message's wordi
 >>> - **Shell:** the current one, unless `--shell` names another.
 >>> - **`--start`:** starts the agent first if it isn't running. (Proposed in [PLAN_linux.md](PLAN_linux.md#awaiting-your-approval).)
 >>> - **Where no variable is needed,** say so on standard error, and print nothing to evaluate.
+>>>
+>>> On Windows, `SSH_AUTH_SOCK` is needed only when it already names another agent.
 >>
 >>> #### Messages:
 >>> - Standard output: the shell code only, nothing else.
@@ -828,11 +830,11 @@ A summary. Each OS plan is the source for its column, and this table changes whe
 |---|---|---|---|
 | **The agent sshepherd manages** | The `ssh-agent` service | sshepherd's own `ssh-agent`: a systemd user unit, or a spawned process (proposed in [PLAN_linux.md](PLAN_linux.md#awaiting-your-approval)) | Apple's launchd agent `com.openssh.ssh-agent` |
 | **Endpoint** | `\\.\pipe\openssh-ssh-agent` | `$XDG_RUNTIME_DIR/sshepherd/agent.sock` | The socket in `launchctl getenv SSH_AUTH_SOCK` |
-| **Admin needed for** | `stop` (until `setup`), `enable`, `disable`, `autostart` | Only system files: sudoers, `/etc/ssh` | Only system files: sudoers, `/etc/ssh` |
+| **Admin needed for** | `stop` (until `setup`), `enable`, `disable`, `autostart`; and `status`, `start` and `stop` in a session outside the Interactive and Service groups, such as a scheduled task's, until `setup` | Only system files: sudoers, `/etc/ssh` | Only system files: sudoers, `/etc/ssh` |
 | **Elevation** | UAC, through `--elevate` | sudo or pkexec, through `--elevate` | sudo, through `--elevate` |
 | **Keys after `stop`** | Kept, in the registry | Discarded | Discarded; Keychain can restore them |
 | **`ssh-keygen`, `ssh-add`** | `%SystemRoot%\System32\OpenSSH`, by full path | On the `PATH` | `/usr/bin`, by full path (proposed in [PLAN_macos.md](PLAN_macos.md#awaiting-your-approval)) |
-| **How `ssh` finds the agent** | The fixed pipe | `SSH_AUTH_SOCK`, or `IdentityAgent` (`config`) | `SSH_AUTH_SOCK` set by launchd, or `IdentityAgent` |
+| **How `ssh` finds the agent** | The fixed pipe, or `IdentityAgent` (`config`) when `SSH_AUTH_SOCK` or another `IdentityAgent` points elsewhere | `SSH_AUTH_SOCK`, or `IdentityAgent` (`config`) | `SSH_AUTH_SOCK` set by launchd, or `IdentityAgent` |
 | **Main competing agents** | 1Password, Bitwarden, Pageant, Git for Windows' MSYS agent | gnome-keyring/gcr, gpg-agent, 1Password, Bitwarden | 1Password, Secretive, gpg-agent |
 
 ## Every feature on every OS
@@ -841,13 +843,13 @@ A summary of each OS plan's progress overview, which is the source for its colum
 
 | Feature | Windows | Linux | macOS |
 |---|---|---|---|
-| [`status`](#feature-status) | Built, run live | Planned | Planned |
-| [`start`](#feature-start) | Built, run live | Planned | Planned |
+| [`status`](#feature-status) | Partly built, run live | Planned | Planned |
+| [`start`](#feature-start) | Built, run live before the pipe wait and the `config` note were added | Planned | Planned |
 | [`stop`](#feature-stop) | Built, refusal run live | Planned | Planned |
 | [`enable`](#feature-enable), [`disable`](#feature-disable) | Built, no-change and refusal cases run live | Planned (systemd mode) | Planned |
 | [`autostart`](#feature-autostart) | Built, no-change and refusal cases run live | Planned (systemd mode) | Planned; always on demand |
 | [`--elevate`](#feature---elevate) | Built, not run live | Planned (sudo) | Planned (sudo) |
-| [`setup`](#feature-setup) | Planned (enable, autostart, service permissions) | Planned (sudoers, system config) | Planned (sudoers, system config) |
+| [`setup`](#feature-setup) | Built (enable, autostart, service permissions), not run live | Planned (sudoers, system config) | Planned (sudoers, system config) |
 | [Other-agent detection](#feature-other-agent-detection) | Built, run live with the native agent and a stand-in Git for Windows socket | Planned | Planned |
 | [`keys list`](#feature-keys-list) | Built, run live with no keys | Shared code, never compiled | Shared code, never compiled |
 | [`keys add`](#feature-keys-add) | Built, refusals run live | Shared code, never compiled | Shared code, never compiled |
@@ -856,14 +858,14 @@ A summary of each OS plan's progress overview, which is the source for its colum
 | [`keys generate`](#feature-keys-generate) | Built, refusals run live | Shared code, never compiled | Shared code, never compiled |
 | [`keys add-new`](#feature-keys-add-new) | Built, refusals run live | Shared code, never compiled | Shared code, never compiled |
 | [Keychain support](#feature-keychain-support) | Not applicable | Not applicable | Planned |
-| [`config`](#feature-config) | Planned | Planned (`IdentityAgent`) | Planned (`IdentityAgent`, `UseKeychain`) |
-| [`env`](#feature-env) | Planned | Planned | Planned |
-| [`sudo-env`](#feature-sudo-env) | Not needed | Planned | Planned |
+| [`config`](#feature-config) | Built (`IdentityAgent`, only when `ssh` won't find the agent), not run live | Planned (`IdentityAgent`) | Planned (`IdentityAgent`, `UseKeychain`) |
+| [`env`](#feature-env) | Built (only when `SSH_AUTH_SOCK` names another agent; no code in Git Bash), not run live | Planned | Planned |
+| [`sudo-env`](#feature-sudo-env) | Not needed; built to say so, not run live | Planned | Planned |
 | [Bridge mode](#feature-bridge-mode) | Planned (WSL, MSYS, Pageant) | Not needed | Not needed |
 | [Continuous integration](#feature-continuous-integration) | Planned (`windows-latest`) | Planned (`ubuntu-latest`) | Planned (`macos-latest`) |
-| [Platform READMEs](#feature-platform-readmes) | Planned (`README_win.md`, first) | Planned (`README_linux.md`) | Planned (`README_macos.md`) |
+| [Platform READMEs](#feature-platform-readmes) | Written (`README_win.md`, first) | Planned (`README_linux.md`) | Planned (`README_macos.md`) |
 
-"Built" means it passes `just confidence` on Windows, with 121 unit tests (core 37, cli 56, platform 28), and meets its definition. "Partly built" means built, but not yet meeting its definition; [PLAN_win.md](PLAN_win.md) lists every gap. "Run live" means run against the real agent on the development machine. That machine's agent was running and empty, with no key files in `~/.ssh`. No real key has been added, removed, locked, unlocked or generated yet.
+"Built" means it passes `just confidence` on Windows, with 220 unit tests (core 49, cli 118, platform 53), and meets its definition. "Partly built" means built, but not yet meeting its definition; [PLAN_win.md](PLAN_win.md) lists every gap. "Run live" means run against the real agent on the development machine. That machine's agent was running and empty, with no key files in `~/.ssh`. No real key has been added, removed, locked, unlocked or generated yet. `setup`, `config`, `env` and `sudo-env` exist on Linux and macOS too, so `--help` is the same everywhere, but there they say they aren't built for that operating system yet.
 
 ## Shared architecture
 
@@ -871,8 +873,8 @@ A summary of each OS plan's progress overview, which is the source for its colum
 
 | Crate | Package | Holds |
 |---|---|---|
-| `crates/core` | `sshepherd-core` | The `AgentBackend` trait and the types it reports; the agent protocol client; key data: fingerprints, `.pub` files, the `~/.ssh` scan, key types |
-| `crates/platform` | `sshepherd-platform` | One backend per OS behind `cfg` gates, with `NativeBackend` naming the one for the target being built; the system's OpenSSH programs (`SshKeygen`, `SshAdd`, `SystemProgram`) |
+| `crates/core` | `sshepherd-core` | The `AgentBackend` trait and the types it reports, including `setup`'s changes (`SetupChange`, `SetupChangeKind`); the agent protocol client; key data: fingerprints, `.pub` files, the `~/.ssh` scan, key types; sshepherd's block in `~/.ssh/config` (`ManagedBlock`) |
+| `crates/platform` | `sshepherd-platform` | One backend per OS behind `cfg` gates, with `NativeBackend` naming the one for the target being built; the system's OpenSSH programs (`SshKeygen`, `SshAdd`, `SystemProgram`); on Windows, copying a file's DACL to the file that replaces it (`copy_file_access`) |
 | `crates/cli` | `sshepherd` | The binary: argument parsing, commands, elevation, and errors that name the next step. The package is named `sshepherd` so that `cargo install sshepherd` installs it |
 
 All three are MIT-licensed. Version, edition, licence and repository come from `[workspace.package]`.
@@ -892,6 +894,9 @@ pub trait AgentBackend {
     fn enable(&self) -> Result<(), Self::Error>;        // a disabled agent can't start at all
     fn disable(&self) -> Result<(), Self::Error>;
     fn set_autostart(&self, enabled: bool) -> Result<(), Self::Error>;
+    fn ssh_finds_agent(&self) -> Result<bool, Self::Error>;  // whether ssh looks where the agent is
+    fn setup_changes(&self, account: Option<&str>) -> Result<Vec<SetupChange>, Self::Error>;
+    fn make_setup_change(&self, change: &SetupChangeKind) -> Result<(), Self::Error>;
 }
 ```
 
@@ -901,6 +906,17 @@ pub trait AgentBackend {
 - `Endpoint` is `UnixSocket(path)` or `NamedPipe(path)`. `Endpoint::path` gives the value `SSH_AUTH_SOCK` takes.
 - `DetectedAgent` carries an `AgentKind`: `Native`, `GnomeKeyring`, `GpgAgent`, `OnePassword`, `Bitwarden`, `Pageant`, `GitForWindows` or `Other`. It also carries the agent's endpoint, whether it answered, whether `ssh` uses it, and, for `Other`, the program's file name when it's known. Each OS plan lists the kinds it finds.
 - `Operation` names each backend operation in errors.
+- `SetupChange` is one change `setup` makes: its `SetupChangeKind`, and whether it's already in place. `SetupChangeKind` is non-exhaustive, so each OS can add its own. On Windows the kinds are `EnableAgent`, `StartAtBoot` and `AllowStop { account }`, for the user's SID. `setup_changes` lists them for `account`, or for the current user, and `make_setup_change` makes one.
+- `ssh_finds_agent` says whether the place `ssh` looks for an agent is the one sshepherd manages, whether or not that agent is running.
+- A backend that hasn't built a method yet returns `NotImplemented`.
+
+### sshepherd's block in `~/.ssh/config`
+
+`ManagedBlock` (`crates/core/src/ssh_config/managed_block.rs`) holds the lines `config` keeps between the marker comments `# sshepherd: start of managed block` and `# sshepherd: end of managed block`.
+
+- `find` gives the lines of the block a file holds, if it holds one. A start marker with no end marker after it gives `ManagedBlockUnterminated`, and nothing is written.
+- `matches` says whether a found block is the current one.
+- `apply_to` replaces the block in place, or puts it, then one empty line, at the top of a file without one. It keeps the file's line endings, `\r\n` when the file has any, and a byte order mark at its start. The rest of the file is never changed.
 
 ### Agent protocol client
 
@@ -976,6 +992,11 @@ The CLI turns errors the user can fix into errors that name the fix:
 | A key the agent doesn't hold | "the SSH agent does not hold {fingerprint}; `sshepherd keys list` shows the keys it does" |
 | A missing private key | "there is no private key file at {path}; `sshepherd keys list` shows your key files" |
 | A new key that couldn't be added | "the new key at {path} was made but not added to the SSH agent: {reason}; `sshepherd keys add {path}` adds it" |
+| `ManagedBlockUnterminated` | "the sshepherd block in {file} has no end marker; remove its start marker, then run `sshepherd config` again" |
+| `~/.ssh/config` that couldn't be read or written | "failed to read {file}: {reason}", or "failed to write {file}: {reason}" |
+| A `--shell` `env` doesn't know | "unknown shell {name}; give --shell bash, zsh, fish or powershell" |
+| A `setup` change that failed | "setup stopped at {change}: {reason}", after the lines for the changes already made |
+| A command not built for this OS yet | "{command} is not built for this operating system yet" |
 
 Any other error keeps its message. `main` prints it with Display and exits with code 1. An argument error exits with 1 too, rather than clap's own 2, and `--help` and `--version` exit with 0. Paths in errors print as the OS shows them.
 
@@ -984,7 +1005,7 @@ Any other error keeps its message. `main` prints it with Display and exits with 
 | Crate | For | Licence |
 |---|---|---|
 | `windows-service` 0.8 | The Windows service manager | MIT or Apache-2.0 |
-| `windows-sys` 0.61 | Elevation, the console, the service's start type, and naming a pipe's server process | MIT or Apache-2.0 |
+| `windows-sys` 0.61 | Elevation, the console, the service's start type and security descriptor, checking a SID, and naming a pipe's server process | MIT or Apache-2.0 |
 | `sha2`, `base64ct` | Fingerprints and key data | MIT or Apache-2.0 |
 | `clap` 4 | The CLI | MIT or Apache-2.0 |
 | `rpassword` 7.5 | Reading the lock passphrase without showing it | Apache-2.0 |
@@ -1033,7 +1054,7 @@ The [rules for every feature](#rules-for-every-feature) hold them: admin only wh
 
 ## Tests that cover every OS
 
-The 121 unit tests cover:
+The 220 unit tests cover:
 - **The agent protocol, against a fake agent:**
   - the bytes sent for list, remove, remove-all, lock and unlock
   - success and refusal replies
@@ -1043,6 +1064,7 @@ The 121 unit tests cover:
   - `.pub` parsing
   - `.pub` and private key paths
   - the `~/.ssh` scan
+- **`~/.ssh/config`:** sshepherd's block added to an empty file and to one without it, replaced in place, left alone when current, written with `\r\n` where the file uses it, and refused when its end marker is missing
 - **The CLI:**
   - key arguments and finding the private key
   - where a new key goes
@@ -1053,9 +1075,15 @@ The 121 unit tests cover:
   - the standard key files `keys add` takes when no key is named, and their order
   - telling an agent that closed the connection from one that refused
   - the error conversions and messages, including plain paths
-  - the Windows elevation command line
+  - the Windows elevation command line, including `setup`'s relaunch with `--account`
+  - `start`: the `config` note after the already-running line
+  - `env`: each shell's name, its default with and without `MSYSTEM`, each shell's line and its quoting, and what `env` prints for each `SSH_AUTH_SOCK`, in Git Bash and elsewhere; an unknown shell refused before `--start` asks about the agent, and `--start`'s line kept out of the code
+  - `config`: the action it takes for each kind of file; on a temporary folder, that `--dry-run`, nothing to add and an up-to-date block write nothing; and that writing keeps an existing file's DACL
+  - `setup`: each change's words, and its list of changes, printed only by the copy that isn't elevated, which `--attach-console` marks
+  - `sudo-env`: its line, whatever its flags, and that it exits 0 without asking about the agent
 - **The platform:**
-  - Windows detection: where `ssh` looks, pipes and socket files, comparing endpoints, emulated sockets' ports, and each program's kind
+  - Windows detection: where `ssh` looks, pipes and socket files, comparing endpoints, telling the native pipe from other agents, emulated sockets' ports, and each program's kind
+  - Windows `setup`: whether a DACL lets the user stop the service, adding the ACE that does, checking a SID, reading the running account's SID, and which changes are in place for each start type and DACL
   - the Windows service state and start-type mapping
   - the poll interval
   - the `ssh-keygen` and `ssh-add` command lines, including `SSH_AUTH_SOCK`

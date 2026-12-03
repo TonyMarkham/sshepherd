@@ -1,6 +1,17 @@
-use crate::elevation::command_line::{NUL, command_line};
+use crate::{
+    commands::{setup_arguments::SetupArguments, setup_command::relaunch_arguments},
+    elevation::command_line::{NUL, command_line, elevated_arguments},
+};
+
+use sshepherd_core::{SetupChange, SetupChangeKind};
 
 use std::ffi::OsString;
+
+/// A user's SID, which `setup` hands its elevated copy.
+const USER_SID: &str = "S-1-5-21-1-2-3-1001";
+
+/// A process ID for the elevated copy to attach to.
+const PARENT_ID: u32 = 4242;
 
 /// Builds the command line for `args` and decodes it back to text, without
 /// its closing NUL.
@@ -93,4 +104,57 @@ fn given_backslashes_without_quoting_when_joined_then_left_alone() {
 
     // then
     assert_eq!(line, r"C:\keys\id_ed25519");
+}
+
+#[test]
+fn given_own_and_extra_arguments_when_elevated_arguments_built_then_extra_comes_before_attach_console()
+ {
+    // given
+    let own = ["keys", "list", "--elevate"].map(OsString::from);
+    let extra = ["--extra", "value"].map(OsString::from);
+
+    // when
+    let args = elevated_arguments(own, &extra, PARENT_ID);
+
+    // then
+    assert_eq!(
+        args,
+        [
+            "keys",
+            "list",
+            "--elevate",
+            "--extra",
+            "value",
+            "--attach-console",
+            "4242"
+        ]
+        .map(OsString::from)
+    );
+}
+
+#[test]
+fn given_setup_relaunch_when_built_and_joined_then_account_comes_before_attach_console_unquoted() {
+    // given
+    let arguments = SetupArguments {
+        dry_run: false,
+        account: None,
+    };
+    let changes = [SetupChange::new(
+        SetupChangeKind::AllowStop {
+            account: USER_SID.to_owned(),
+        },
+        false,
+    )];
+    let own = ["setup", "--elevate"].map(OsString::from);
+
+    // when
+    let args = elevated_arguments(own, &relaunch_arguments(&arguments, &changes), PARENT_ID);
+    let text: Vec<&str> = args.iter().filter_map(|arg| arg.to_str()).collect();
+    let line = joined(&text);
+
+    // then
+    assert_eq!(
+        line,
+        "setup --elevate --account S-1-5-21-1-2-3-1001 --attach-console 4242"
+    );
 }

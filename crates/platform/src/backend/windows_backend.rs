@@ -1,15 +1,27 @@
 use crate::{
-    backend::windows_detection,
+    backend::{
+        windows_detection::{detect, identity_agent, is_native_pipe, ssh_endpoint},
+        windows_setup::{
+            canonical_account, current_account, dacl_allows_stop, full_sid, service_dacl,
+            set_service_dacl, with_stop_ace,
+        },
+    },
     error::{Error as PlatformError, Result as PlatformResult},
+    openssh::ssh_add::AUTH_SOCK_VARIABLE,
     operation::Operation,
 };
 
-use sshepherd_core::{AgentBackend, AgentState, AgentStatus, DetectedAgent, Endpoint, StartupType};
+use sshepherd_core::{
+    AgentBackend, AgentState, AgentStatus, DetectedAgent, Endpoint, SetupChange, SetupChangeKind,
+    StartupType,
+};
 
 use std::{
+    env,
     ffi::OsStr,
-    io,
-    path::PathBuf,
+    fs::OpenOptions,
+    io::{self, ErrorKind},
+    path::{Path, PathBuf},
     ptr, thread,
     time::{Duration, Instant},
 };
@@ -29,12 +41,18 @@ use windows_sys::Win32::{
 /// The name Windows knows the Win32-OpenSSH agent service by, as
 /// `sc.exe query ssh-agent` shows it. Its display name is "OpenSSH
 /// Authentication Agent".
-const SERVICE_NAME: &str = "ssh-agent";
+pub(crate) const SERVICE_NAME: &str = "ssh-agent";
 
 /// The named pipe the Win32-OpenSSH agent serves. The name is fixed by
 /// Win32-OpenSSH, and its `ssh` and `ssh-add` connect to it when
 /// `SSH_AUTH_SOCK` is not set.
 pub(crate) const PIPE_PATH: &str = r"\\.\pipe\openssh-ssh-agent";
+
+/// The native agent's pipe as `sshepherd config` writes it in an
+/// `IdentityAgent` line. `ssh_config` reads a backslash as an escape, so a
+/// backslash path loses its first backslash there; forward slashes survive,
+/// and the agent answers on them.
+pub const IDENTITY_AGENT_PATH: &str = "//./pipe/openssh-ssh-agent";
 
 /// How to install the agent's service, in the words `PLAN_win.md` gives.
 /// The service comes with the OpenSSH Client optional feature, so a missing
@@ -56,6 +74,14 @@ const MIN_POLL_INTERVAL: Duration = Duration::from_secs(1);
 /// See [`POLL_DIVISOR`].
 const MAX_POLL_INTERVAL: Duration = Duration::from_secs(10);
 
+/// How often `start` tries the agent's pipe again while the service reports
+/// running but the pipe is not there yet.
+const PIPE_POLL_INTERVAL: Duration = Duration::from_millis(100);
+
+/// How long `start` waits for the agent's pipe after the service reports
+/// running, before it reports that the start stalled.
+const PIPE_WAIT_LIMIT: Duration = Duration::from_secs(5);
+
 /// Manages the Windows "OpenSSH Authentication Agent" service, which serves
 /// the named pipe `\\.\pipe\openssh-ssh-agent`.
 #[derive(Debug, Default, Clone, Copy)]
@@ -65,7 +91,7 @@ impl AgentBackend for WindowsBackend {
     type Error = PlatformError;
 
     fn detect(&self) -> Vec<DetectedAgent> {
-        windows_detection::detect()
+        detect()
     }
 
     fn status(&self) -> PlatformResult<AgentStatus> {
@@ -97,7 +123,9 @@ impl AgentBackend for WindowsBackend {
             }
         }
         let status = wait_while_pending(&service, ServiceState::StartPending)?;
-        if status.current_state == ServiceState::Running {
+        if status.current_state == ServiceState::Running
+            && wait_for_pipe(Path::new(PIPE_PATH), PIPE_WAIT_LIMIT)
+        {
             Ok(endpoint())
         } else {
             Err(PlatformError::service_stalled(
@@ -161,6 +189,88 @@ impl AgentBackend for WindowsBackend {
             ServiceStartType::OnDemand
         };
         change_start_type(&service, start_type, Operation::SetAutostart)
+    }
+
+    fn ssh_finds_agent(&self) -> PlatformResult<bool> {
+        let endpoint = ssh_endpoint(identity_agent().as_deref(), env::var_os(AUTH_SOCK_VARIABLE));
+        Ok(endpoint.is_some_and(|endpoint| is_native_pipe(endpoint.path())))
+    }
+
+    fn setup_changes(&self, account: Option<&str>) -> PlatformResult<Vec<SetupChange>> {
+        let account = match account {
+            Some(account) => canonical_account(account)?,
+            None => current_account()?,
+        };
+        let access = ServiceAccess::QUERY_CONFIG | ServiceAccess::READ_CONTROL;
+        let service = open_installed_service(access, Operation::Setup)?;
+        let start_type = query_start_type(&service)?;
+        let dacl = service_dacl(&service)?;
+        Ok(setup_changes_for(start_type, &dacl, account, full_sid))
+    }
+
+    fn make_setup_change(&self, change: &SetupChangeKind) -> PlatformResult<()> {
+        match change {
+            SetupChangeKind::EnableAgent => self.enable(),
+            SetupChangeKind::StartAtBoot => self.set_autostart(true),
+            SetupChangeKind::AllowStop { account } => allow_stop(account),
+            _ => Err(PlatformError::not_implemented(Operation::Setup)),
+        }
+    }
+}
+
+/// `setup`'s three changes for `account`, in the order they are made, each
+/// in place as the service's `start_type` and `dacl` say: enabling when it
+/// isn't disabled, starting at boot when it starts automatically, and
+/// letting `account` stop it when [`dacl_allows_stop`] says so. `full_sid`
+/// is passed on to [`dacl_allows_stop`].
+pub(crate) fn setup_changes_for(
+    start_type: ServiceStartType,
+    dacl: &str,
+    account: String,
+    full_sid: impl Fn(&str) -> Option<String>,
+) -> Vec<SetupChange> {
+    let allows_stop = dacl_allows_stop(dacl, &account, full_sid);
+    vec![
+        SetupChange::new(
+            SetupChangeKind::EnableAgent,
+            start_type != ServiceStartType::Disabled,
+        ),
+        SetupChange::new(
+            SetupChangeKind::StartAtBoot,
+            start_type == ServiceStartType::AutoStart,
+        ),
+        SetupChange::new(SetupChangeKind::AllowStop { account }, allows_stop),
+    ]
+}
+
+/// Adds an ACE to the agent service's DACL that lets `account` stop it,
+/// unless the DACL already does.
+fn allow_stop(account: &str) -> PlatformResult<()> {
+    let account = canonical_account(account)?;
+    let access = ServiceAccess::READ_CONTROL | ServiceAccess::WRITE_DAC;
+    let service = open_installed_service(access, Operation::Setup)?;
+    let dacl = service_dacl(&service)?;
+    if dacl_allows_stop(&dacl, &account, full_sid) {
+        return Ok(());
+    }
+    set_service_dacl(&service, &with_stop_ace(&dacl, &account))
+}
+
+/// Waits for the pipe at `path` to appear, as the agent's does a moment
+/// after the service reports running, and says whether it did within
+/// `limit`. Anything other than "not found" counts as there, so a pipe that
+/// is there but busy does.
+pub(crate) fn wait_for_pipe(path: &Path, limit: Duration) -> bool {
+    let started = Instant::now();
+    loop {
+        match OpenOptions::new().read(true).write(true).open(path) {
+            Err(source) if source.kind() == ErrorKind::NotFound => {}
+            _ => return true,
+        }
+        if started.elapsed() >= limit {
+            return false;
+        }
+        thread::sleep(PIPE_POLL_INTERVAL);
     }
 }
 

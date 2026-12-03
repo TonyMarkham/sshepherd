@@ -1,4 +1,4 @@
-use crate::{AgentStatus, DetectedAgent, Endpoint};
+use crate::{AgentStatus, DetectedAgent, Endpoint, SetupChange, SetupChangeKind};
 
 use std::error::Error as StdError;
 
@@ -65,4 +65,35 @@ pub trait AgentBackend {
     /// cannot apply until it is enabled, or if the startup type cannot be
     /// read or changed.
     fn set_autostart(&self, enabled: bool) -> Result<(), Self::Error>;
+
+    /// Whether `ssh`, given its configuration and environment, looks for its
+    /// agent where the native agent serves. True whether or not that agent is
+    /// running.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Self::Error`] if where `ssh` looks cannot be worked out on
+    /// this operating system.
+    fn ssh_finds_agent(&self) -> Result<bool, Self::Error>;
+
+    /// The changes `setup` makes for `account`, each saying whether it is
+    /// already in place, in the order they are made. `None` means the account
+    /// running sshepherd.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Self::Error`] if the account is not one this operating
+    /// system knows, if the agent is not installed, or if the settings the
+    /// changes touch cannot be read.
+    fn setup_changes(&self, account: Option<&str>) -> Result<Vec<SetupChange>, Self::Error>;
+
+    /// Makes one change from [`setup_changes`](Self::setup_changes). Making a
+    /// change that is already in place changes nothing.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Self::Error`] if the change cannot be made, such as when
+    /// sshepherd lacks administrator rights, or if this backend does not know
+    /// the change.
+    fn make_setup_change(&self, change: &SetupChangeKind) -> Result<(), Self::Error>;
 }

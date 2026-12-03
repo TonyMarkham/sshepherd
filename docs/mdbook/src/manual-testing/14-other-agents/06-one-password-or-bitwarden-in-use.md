@@ -102,4 +102,4 @@ The agent has no identities.
 
 > [!NEXT]
 >
-> [Manual Testing](../README.md)
+> [15. Setup](../15-setup/README.md)

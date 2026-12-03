@@ -11,6 +11,9 @@ error-location        = { workspace = true }
 sshepherd-core        = { workspace = true }
 thiserror             = { workspace = true }
 
+[dev-dependencies]
+tempfile              = { workspace = true }
+
 [target.'cfg(windows)'.dependencies]
 windows-service       = { workspace = true }
 windows-sys           = { workspace = true }

@@ -174,6 +174,16 @@ pub(crate) fn endpoint_for(path: PathBuf) -> Endpoint {
     }
 }
 
+/// Whether `path` is the native agent's pipe, `\\.\pipe\openssh-ssh-agent`,
+/// however it is written: in any case, and with either slash.
+#[must_use]
+pub fn is_native_pipe(path: &Path) -> bool {
+    same_endpoint(
+        &endpoint_for(path.to_path_buf()),
+        &Endpoint::NamedPipe(PathBuf::from(PIPE_PATH)),
+    )
+}
+
 /// Whether `first` and `second` are the same endpoint. Windows paths ignore
 /// case, and take either slash.
 pub(crate) fn same_endpoint(first: &Endpoint, second: &Endpoint) -> bool {
@@ -221,7 +231,7 @@ pub(crate) fn program_kind(image: &Path, system_agent: &Path) -> AgentKind {
 
 /// The value of `ssh`'s `IdentityAgent` setting, as `ssh -G` prints it, or
 /// `None` when it has none or `ssh` cannot be run.
-fn identity_agent() -> Option<String> {
+pub(crate) fn identity_agent() -> Option<String> {
     let program = SystemProgram::locate(SSH_PROGRAM).ok()?;
     let output = program
         .command()

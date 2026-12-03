@@ -3,7 +3,9 @@ use crate::{
     operation::Operation,
 };
 
-use sshepherd_core::{AgentBackend, AgentStatus, DetectedAgent, Endpoint};
+use sshepherd_core::{
+    AgentBackend, AgentStatus, DetectedAgent, Endpoint, SetupChange, SetupChangeKind,
+};
 
 /// Manages the `ssh-agent` that launchd starts for each user on demand on
 /// macOS.
@@ -40,5 +42,17 @@ impl AgentBackend for MacosBackend {
 
     fn set_autostart(&self, _enabled: bool) -> PlatformResult<()> {
         Err(PlatformError::not_implemented(Operation::SetAutostart))
+    }
+
+    fn ssh_finds_agent(&self) -> PlatformResult<bool> {
+        Err(PlatformError::not_implemented(Operation::FindSshAgent))
+    }
+
+    fn setup_changes(&self, _account: Option<&str>) -> PlatformResult<Vec<SetupChange>> {
+        Err(PlatformError::not_implemented(Operation::Setup))
+    }
+
+    fn make_setup_change(&self, _change: &SetupChangeKind) -> PlatformResult<()> {
+        Err(PlatformError::not_implemented(Operation::Setup))
     }
 }

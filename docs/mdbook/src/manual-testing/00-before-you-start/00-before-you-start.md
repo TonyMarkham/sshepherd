@@ -10,7 +10,9 @@
 >
 > The tests change the machine's state.
 >
-> They stop and start the agent, so `ssh` and `git` cannot use your keys while it is stopped, and they change its startup type and put it back.
+> They stop and start the agent, so `ssh` and `git` cannot use your keys while it is stopped, and they change its startup type and who may stop it, and put both back.
+>
+> The [16. Config](../16-config/README.md) tests put a test file in place of your `~/.ssh/config`, and put yours back.
 >
 > They add and remove keys in the agent, and [08. Remove Every Key](../10-remove-keys/08-remove-every-key.md) and [09. Remove Every Key From An Empty Agent](../10-remove-keys/09-remove-every-key-from-an-empty-agent.md) remove your own keys as well as the test keys, then ask you to add yours back.
 >

@@ -3,6 +3,8 @@ use crate::error::Error as CliError;
 use sshepherd_platform::{Error as PlatformError, Operation};
 
 use error_location::ErrorLocation;
+#[cfg(windows)]
+use std::io;
 use std::{
     panic::Location,
     path::{Path, PathBuf},
@@ -20,6 +22,27 @@ const SSH_ADD: &str = "no-such-folder/ssh-add";
 /// A Windows key path, whose backslashes Rust's debug form would double.
 #[cfg(windows)]
 const WINDOWS_KEY: &str = r"C:\Users\me\.ssh\id_missing";
+
+/// A Windows path to `~/.ssh/config`, whose backslashes Rust's debug form
+/// would double.
+#[cfg(windows)]
+const WINDOWS_CONFIG: &str = r"C:\Users\me\.ssh\config";
+
+/// Why a file could not be read or written, or a setup change made.
+#[cfg(windows)]
+const REASON: &str = "Access is denied.";
+
+/// A shell `env` doesn't know.
+#[cfg(windows)]
+const UNKNOWN_SHELL: &str = "ksh";
+
+/// One of `setup`'s changes, in its own words.
+#[cfg(windows)]
+const SETUP_CHANGE: &str = "enable the SSH agent";
+
+/// A command not built off Windows.
+#[cfg(not(windows))]
+const UNBUILT_COMMAND: &str = "setup";
 
 #[test]
 fn given_disabled_service_when_converted_then_agent_disabled() {
@@ -162,4 +185,94 @@ fn given_key_made_but_not_added_when_shown_then_gives_keys_add_command() {
     // then
     assert!(shown.contains(&format!("`sshepherd keys add {}`", path.display())));
     assert!(shown.contains(&source.to_string()));
+}
+
+#[cfg(windows)]
+#[test]
+fn given_refused_setup_when_shown_then_says_setup_needs_administrator_rights() {
+    // given
+    let source = PlatformError::AccessDenied {
+        operation: Operation::Setup,
+        service: SERVICE,
+        location: ErrorLocation::from(Location::caller()),
+    };
+
+    // when
+    let shown = CliError::from(source).to_string();
+
+    // then
+    assert!(shown.starts_with("setup needs administrator rights; run it again with --elevate "));
+}
+
+#[cfg(windows)]
+#[test]
+fn given_config_read_and_write_failures_when_shown_then_path_is_plain() {
+    // given
+    let read = CliError::config_read(PathBuf::from(WINDOWS_CONFIG), io::Error::other(REASON));
+    let write = CliError::config_write(PathBuf::from(WINDOWS_CONFIG), io::Error::other(REASON));
+
+    // when
+    let shown = [read.to_string(), write.to_string()];
+
+    // then
+    assert!(shown[0].starts_with(&format!("failed to read {WINDOWS_CONFIG}: {REASON} ")));
+    assert!(shown[1].starts_with(&format!("failed to write {WINDOWS_CONFIG}: {REASON} ")));
+}
+
+#[cfg(windows)]
+#[test]
+fn given_unterminated_block_when_shown_then_says_how_to_fix_it() {
+    // given
+    let error = CliError::config_block_unterminated(PathBuf::from(WINDOWS_CONFIG));
+
+    // when
+    let shown = error.to_string();
+
+    // then
+    assert!(shown.starts_with(&format!(
+        "the sshepherd block in {WINDOWS_CONFIG} has no end marker; remove its start marker, then run `sshepherd config` again "
+    )));
+}
+
+#[cfg(windows)]
+#[test]
+fn given_unknown_shell_when_shown_then_names_the_shells() {
+    // given
+    let error = CliError::unknown_shell(UNKNOWN_SHELL.to_owned());
+
+    // when
+    let shown = error.to_string();
+
+    // then
+    assert!(shown.starts_with(&format!(
+        "unknown shell {UNKNOWN_SHELL}; give --shell bash, zsh, fish or powershell "
+    )));
+}
+
+#[cfg(windows)]
+#[test]
+fn given_failed_setup_change_when_shown_then_names_change_and_reason() {
+    // given
+    let error = CliError::setup_stopped(SETUP_CHANGE, &REASON);
+
+    // when
+    let shown = error.to_string();
+
+    // then
+    assert!(shown.starts_with(&format!("setup stopped at {SETUP_CHANGE}: {REASON} ")));
+}
+
+#[cfg(not(windows))]
+#[test]
+fn given_command_not_built_here_when_shown_then_says_so() {
+    // given
+    let error = CliError::not_built_here(UNBUILT_COMMAND);
+
+    // when
+    let shown = error.to_string();
+
+    // then
+    assert!(shown.starts_with(&format!(
+        "{UNBUILT_COMMAND} is not built for this operating system yet "
+    )));
 }

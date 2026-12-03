@@ -4,14 +4,6 @@
 >
 > `sshepherd start`, after starting the agent, says how to fix it when `ssh` won't find that agent because `SSH_AUTH_SOCK` points somewhere else.
 
-> [!CAUTION]
->
-> **Not testable yet.**
->
-> PLAN.md's definition of `start` requires a `note:` line naming `sshepherd config` when `ssh` won't find the agent, but `start` prints no such line today, and on Windows the `config` command is not built yet.
->
-> Skip this test: go on to [04. Enable And Disable](../04-enable-and-disable/README.md).
-
 > [!SETUP]
 >
 > [S02. Stopped Agent](../common/setup/S02-stopped-agent.md)
@@ -35,26 +27,17 @@ $env:SSH_AUTH_SOCK = '\\.\pipe\sshepherd-test-nothing'
 >
 > This checks that `start` says how to make `ssh` find the agent it started.
 
-> [!CAUTION]
->
-> **Not testable yet.**
->
-> This is the step that can't pass: the definition of `start` in PLAN.md requires a second line, on standard error, ``note: ssh won't find this agent yet; run `sshepherd config` ``, whenever neither the OS's own lookup, `SSH_AUTH_SOCK` nor an `IdentityAgent` line points `ssh` at the agent.
->
-> sshepherd does not print it yet.
-
 ```powershell shell-windows
 sshepherd start
 ```
 
 > [!NOTE]
 >
-> The box below shows what sshepherd prints today.
->
-> It has no `note:` line.
+> The second line, the `note:`, goes to standard error.
 
-```text expected-result
+```text expected-result __unverified__
 started the SSH agent at \\.\pipe\openssh-ssh-agent
+note: ssh won't find this agent yet; run `sshepherd config`
 ```
 
 > [!TEARDOWN]

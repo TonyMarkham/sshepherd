@@ -1,4 +1,4 @@
-use crate::commands::Command;
+use crate::commands::{Command, Invocation};
 
 use clap::Parser;
 
@@ -24,4 +24,16 @@ pub(crate) struct Cli {
 
     #[command(subcommand)]
     pub(crate) command: Command,
+}
+
+impl Cli {
+    /// How sshepherd was started, for the subcommand: whether `--elevate` was
+    /// given, and whether this is the elevated copy a relaunch started, which
+    /// `--attach-console` marks.
+    pub(crate) const fn invocation(&self) -> Invocation {
+        Invocation {
+            elevate: self.elevate,
+            relaunched: self.attach_console.is_some(),
+        }
+    }
 }

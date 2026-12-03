@@ -1,6 +1,6 @@
 use crate::error::{Error as CliError, Result as CliResult};
 
-use std::process::ExitCode;
+use std::{ffi::OsString, process::ExitCode};
 
 /// Elevation is Windows-only for now, so this always fails.
 pub(crate) fn is_elevated() -> CliResult<bool> {
@@ -8,7 +8,7 @@ pub(crate) fn is_elevated() -> CliResult<bool> {
 }
 
 /// Elevation is Windows-only for now, so this always fails.
-pub(crate) fn relaunch_elevated() -> CliResult<ExitCode> {
+pub(crate) fn relaunch_elevated(_extra: &[OsString]) -> CliResult<ExitCode> {
     Err(CliError::elevation_unsupported())
 }
 

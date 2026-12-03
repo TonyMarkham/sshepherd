@@ -1,5 +1,10 @@
+#[cfg(windows)]
+use crate::commands::{config_command::config, env_command::env, setup_command::setup};
 use crate::{
-    commands::{autostart_state::AutostartState, keys_command::KeysCommand},
+    commands::{
+        autostart_state::AutostartState, env_arguments::EnvArguments, invocation::Invocation,
+        keys_command::KeysCommand, setup_arguments::SetupArguments,
+    },
     error::{Error as CliError, Result as CliResult},
 };
 
@@ -10,6 +15,7 @@ use sshepherd_core::{AgentKind, DetectedAgent};
 use sshepherd_platform::INSTALL_HINT;
 
 use clap::Subcommand;
+use std::process::ExitCode;
 
 /// What `status` prints before the step that makes an unusable agent usable.
 const NEXT_STEP_PREFIX: &str = "next:";
@@ -90,6 +96,31 @@ const ALREADY_RUNNING_PREFIX: &str = "the SSH agent is already running at";
 /// What `start` prints, before the endpoint, once it has started the agent.
 const STARTED_PREFIX: &str = "started the SSH agent at";
 
+/// What `start` notes, on standard error, when `ssh` looks for its agent
+/// somewhere else.
+const SSH_MISSES_AGENT_NOTE: &str = "note: ssh won't find this agent yet; run `sshepherd config`";
+
+/// What `sudo-env` prints on Windows, where it has nothing to do.
+#[cfg(windows)]
+const SUDO_ENV_NOT_NEEDED_MESSAGE: &str =
+    "sudo-env isn't needed here: an elevated process uses the same SSH agent";
+
+/// `setup`'s name, for the error that says it isn't built here.
+#[cfg(not(windows))]
+const SETUP_COMMAND: &str = "setup";
+
+/// `config`'s name, for the error that says it isn't built here.
+#[cfg(not(windows))]
+const CONFIG_COMMAND: &str = "config";
+
+/// `env`'s name, for the error that says it isn't built here.
+#[cfg(not(windows))]
+const ENV_COMMAND: &str = "env";
+
+/// `sudo-env`'s name, for the error that says it isn't built here.
+#[cfg(not(windows))]
+const SUDO_ENV_COMMAND: &str = "sudo-env";
+
 /// What `stop` prints when the agent was already stopped.
 const ALREADY_STOPPED_MESSAGE: &str = "the SSH agent is already stopped";
 
@@ -165,11 +196,49 @@ pub(crate) enum Command {
         #[command(subcommand)]
         action: KeysCommand,
     },
+    /// Set the machine up once so that day-to-day commands need no
+    /// administrator rights. On Windows it enables the SSH agent, makes it
+    /// start at boot, and lets you stop it without administrator rights. It
+    /// lists the changes first, and asks for administrator rights only with
+    /// --elevate; --dry-run lists them and needs no administrator rights.
+    Setup(SetupArguments),
+    /// Make ssh use the native SSH agent, by keeping a block of sshepherd's
+    /// own in ~/.ssh/config. Only that block is ever changed; the rest of the
+    /// file stays as you wrote it.
+    Config {
+        /// Show the block without writing it.
+        #[arg(long)]
+        dry_run: bool,
+    },
+    /// Print shell code that points SSH_AUTH_SOCK at the native SSH agent,
+    /// when it points somewhere else. Run it with
+    /// `eval "$(sshepherd env --shell bash)"` in bash, or
+    /// `sshepherd env | Invoke-Expression` in PowerShell.
+    Env(EnvArguments),
+    /// Let sudo reach your SSH agent. Not needed on Windows, where an
+    /// elevated process uses the same SSH agent.
+    SudoEnv {
+        /// Install the sudo setting rather than printing it.
+        #[arg(long)]
+        install: bool,
+        /// Show what would change without changing it.
+        #[arg(long)]
+        dry_run: bool,
+    },
 }
 
 impl Command {
-    /// Carries out this subcommand against `backend`.
-    pub(crate) fn run<B>(&self, backend: &B) -> CliResult<()>
+    /// Whether this subcommand asks for administrator rights itself, once it
+    /// has listed what it will change, rather than having `main` relaunch it
+    /// elevated before it runs.
+    pub(crate) const fn relaunches_itself(&self) -> bool {
+        matches!(self, Self::Setup(_))
+    }
+
+    /// Carries out this subcommand against `backend`, and gives the exit
+    /// code. `invocation` says how sshepherd was started, for `setup`, which
+    /// relaunches itself.
+    pub(crate) fn run<B>(&self, backend: &B, invocation: &Invocation) -> CliResult<ExitCode>
     where
         B: AgentBackend,
         CliError: From<B::Error>,
@@ -182,8 +251,45 @@ impl Command {
             Self::Disable => disable(backend),
             Self::Autostart { state } => autostart(backend, *state),
             Self::Keys { action } => action.run(backend),
+            #[cfg(windows)]
+            Self::Setup(arguments) => return setup(backend, arguments, invocation),
+            #[cfg(windows)]
+            Self::Config { dry_run } => config(backend, *dry_run),
+            #[cfg(windows)]
+            Self::Env(arguments) => env(backend, arguments),
+            Self::SudoEnv { install, dry_run } => sudo_env(*install, *dry_run),
+            #[cfg(not(windows))]
+            Self::Setup(_) => {
+                // Only `setup` reads the invocation, and it isn't built here.
+                let _ = invocation;
+                Err(CliError::not_built_here(SETUP_COMMAND))
+            }
+            #[cfg(not(windows))]
+            Self::Config { .. } => Err(CliError::not_built_here(CONFIG_COMMAND)),
+            #[cfg(not(windows))]
+            Self::Env(_) => Err(CliError::not_built_here(ENV_COMMAND)),
         }
+        .map(|()| ExitCode::SUCCESS)
     }
+}
+
+/// Prints what `sudo-env` says.
+fn sudo_env(install: bool, dry_run: bool) -> CliResult<()> {
+    println!("{}", sudo_env_line(install, dry_run)?);
+    Ok(())
+}
+
+/// What `sudo-env` says on Windows, whatever its flags ask for: that it
+/// isn't needed.
+#[cfg(windows)]
+pub(crate) fn sudo_env_line(_install: bool, _dry_run: bool) -> CliResult<&'static str> {
+    Ok(SUDO_ENV_NOT_NEEDED_MESSAGE)
+}
+
+/// `sudo-env` isn't built off Windows yet.
+#[cfg(not(windows))]
+pub(crate) fn sudo_env_line(_install: bool, _dry_run: bool) -> CliResult<&'static str> {
+    Err(CliError::not_built_here(SUDO_ENV_COMMAND))
 }
 
 /// Prints the agent's status and, when it isn't usable, the step that makes
@@ -271,23 +377,61 @@ pub(crate) fn next_step(status: &AgentStatus) -> Option<&'static str> {
     }
 }
 
-/// Starts the agent, unless it is already running, and prints where it is.
+/// Starts the agent, unless it is already running, and prints where it is,
+/// with a note when `ssh` looks for its agent somewhere else.
 fn start<B>(backend: &B) -> CliResult<()>
+where
+    B: AgentBackend,
+    CliError: From<B::Error>,
+{
+    let (line, note) = start_report(backend)?;
+    println!("{line}");
+    if let Some(note) = note {
+        eprintln!("{note}");
+    }
+    Ok(())
+}
+
+/// Starts the agent, unless it is already running, and returns what `start`
+/// says, for the caller to print where it belongs: the line that says where
+/// the agent is, and the note when `ssh` won't find it. The note follows
+/// either line, because `ssh` misses an agent that was already running just
+/// as it misses one that was just started.
+pub(crate) fn start_report<B>(backend: &B) -> CliResult<(String, Option<&'static str>)>
+where
+    B: AgentBackend,
+    CliError: From<B::Error>,
+{
+    let line = start_agent(backend)?;
+    Ok((line, ssh_note(backend)))
+}
+
+/// Starts the agent, unless it is already running, and returns the line that
+/// says where it is.
+fn start_agent<B>(backend: &B) -> CliResult<String>
 where
     B: AgentBackend,
     CliError: From<B::Error>,
 {
     let (state, startup) = installed(backend.status()?)?;
     if let AgentState::Running(endpoint) = state {
-        println!("{ALREADY_RUNNING_PREFIX} {endpoint}");
-        return Ok(());
+        return Ok(format!("{ALREADY_RUNNING_PREFIX} {endpoint}"));
     }
     if startup == StartupType::Disabled {
         return Err(CliError::agent_disabled());
     }
     let endpoint = backend.start()?;
-    println!("{STARTED_PREFIX} {endpoint}");
-    Ok(())
+    Ok(format!("{STARTED_PREFIX} {endpoint}"))
+}
+
+/// The note `start` adds when `ssh` won't find the agent, or `None` when it
+/// will. A failure to work out where `ssh` looks gives no note, because it
+/// doesn't make the start fail.
+pub(crate) fn ssh_note<B>(backend: &B) -> Option<&'static str>
+where
+    B: AgentBackend,
+{
+    matches!(backend.ssh_finds_agent(), Ok(false)).then_some(SSH_MISSES_AGENT_NOTE)
 }
 
 /// Stops the agent, unless it is already stopped, and says what happened to

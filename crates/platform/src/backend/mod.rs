@@ -3,12 +3,18 @@
 
 #[cfg(target_os = "linux")]
 mod linux_backend;
+#[cfg(windows)]
+mod local_memory;
 #[cfg(target_os = "macos")]
 mod macos_backend;
 #[cfg(windows)]
 pub(crate) mod windows_backend;
 #[cfg(windows)]
 pub(crate) mod windows_detection;
+#[cfg(windows)]
+pub(crate) mod windows_file_access;
+#[cfg(windows)]
+pub(crate) mod windows_setup;
 
 #[cfg(target_os = "linux")]
 pub use crate::backend::linux_backend::{LinuxBackend, LinuxBackend as NativeBackend};

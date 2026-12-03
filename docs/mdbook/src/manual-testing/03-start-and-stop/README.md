@@ -14,7 +14,7 @@
 | [02. Stop A Running Agent](02-stop-a-running-agent.md) | `stop` stops a running agent, says its keys are kept, and `status` shows it stopped. | All |
 | [03. Stop When Already Stopped](03-stop-when-already-stopped.md) | `stop` on a stopped agent says it is already stopped, without needing administrator rights. | All |
 | [04. Start A Stopped Agent](04-start-a-stopped-agent.md) | `start` starts a stopped agent without administrator rights, and the agent then accepts connections. | All |
-| [05. Start Warns When ssh Uses Another Agent](05-start-warns-when-ssh-uses-another-agent.md) | `start` says how to fix it when `ssh` is pointed at a different agent. Not testable yet. | All |
+| [05. Start Warns When ssh Uses Another Agent](05-start-warns-when-ssh-uses-another-agent.md) | `start` says how to fix it when `ssh` is pointed at a different agent. | All |
 
 > [!NEXT]
 >

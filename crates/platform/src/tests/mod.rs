@@ -4,3 +4,5 @@ mod ssh_keygen;
 mod windows_backend;
 #[cfg(windows)]
 mod windows_detection;
+#[cfg(windows)]
+mod windows_setup;

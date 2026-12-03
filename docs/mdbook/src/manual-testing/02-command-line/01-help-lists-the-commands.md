@@ -18,6 +18,12 @@
 sshepherd --help
 ```
 
+> [!WARNING]
+>
+> This output was captured before `setup`, `config`, `env` and `sudo-env` were added.
+>
+> Your output also has a line for each of those four commands, in that order, between the `keys` line and the `help` line, and every other line matches the block below.
+
 ```text expected-result
 Detect, start, stop and configure the SSH agent on Windows, Linux and macOS
 
@@ -48,6 +54,12 @@ Options:
 ```powershell shell-windows
 sshepherd --help 2>$null
 ```
+
+> [!WARNING]
+>
+> This output was captured before `setup`, `config`, `env` and `sudo-env` were added.
+>
+> Your output also has a line for each of those four commands, in that order, between the `keys` line and the `help` line, and every other line matches the block below.
 
 ```text expected-result
 Detect, start, stop and configure the SSH agent on Windows, Linux and macOS

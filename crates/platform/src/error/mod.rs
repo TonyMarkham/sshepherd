@@ -193,11 +193,53 @@ pub enum Error {
         /// Where the error was raised.
         location: ErrorLocation,
     },
+
+    /// The account running sshepherd could not be read from its process.
+    #[error("could not read which account is running sshepherd: {source} {location}")]
+    AccountUnknown {
+        /// Where the error was raised.
+        location: ErrorLocation,
+        /// The error from reading the process's token.
+        #[source]
+        source: io::Error,
+    },
+
+    /// Text that should name a Windows account by its SID does not.
+    #[error("{account} is not a Windows account SID {location}")]
+    AccountInvalid {
+        /// The text that was given.
+        account: String,
+        /// Where the error was raised.
+        location: ErrorLocation,
+    },
+
+    /// Who may control the agent's Windows service could not be read.
+    #[error("failed to read who may control the `{service}` service: {source} {location}")]
+    SecurityRead {
+        /// The service whose security descriptor failed to read.
+        service: &'static str,
+        /// Where the error was raised.
+        location: ErrorLocation,
+        /// The error from reading it.
+        #[source]
+        source: io::Error,
+    },
+
+    /// Who may control the agent's Windows service could not be changed.
+    #[error("failed to change who may control the `{service}` service: {source} {location}")]
+    SecurityWrite {
+        /// The service whose security descriptor failed to change.
+        service: &'static str,
+        /// Where the error was raised.
+        location: ErrorLocation,
+        /// The error from changing it.
+        #[source]
+        source: io::Error,
+    },
 }
 
 impl Error {
     /// Builds [`Error::NotImplemented`], recording the caller's location.
-    #[cfg(not(windows))]
     #[track_caller]
     pub(crate) fn not_implemented(operation: Operation) -> Self {
         Self::NotImplemented {
@@ -350,6 +392,48 @@ impl Error {
             program,
             status,
             location: ErrorLocation::from(Location::caller()),
+        }
+    }
+
+    /// Builds [`Error::AccountUnknown`], recording the caller's location.
+    #[cfg(windows)]
+    #[track_caller]
+    pub(crate) fn account_unknown(source: io::Error) -> Self {
+        Self::AccountUnknown {
+            location: ErrorLocation::from(Location::caller()),
+            source,
+        }
+    }
+
+    /// Builds [`Error::AccountInvalid`], recording the caller's location.
+    #[cfg(windows)]
+    #[track_caller]
+    pub(crate) fn account_invalid(account: String) -> Self {
+        Self::AccountInvalid {
+            account,
+            location: ErrorLocation::from(Location::caller()),
+        }
+    }
+
+    /// Builds [`Error::SecurityRead`], recording the caller's location.
+    #[cfg(windows)]
+    #[track_caller]
+    pub(crate) fn security_read(service: &'static str, source: io::Error) -> Self {
+        Self::SecurityRead {
+            service,
+            location: ErrorLocation::from(Location::caller()),
+            source,
+        }
+    }
+
+    /// Builds [`Error::SecurityWrite`], recording the caller's location.
+    #[cfg(windows)]
+    #[track_caller]
+    pub(crate) fn security_write(service: &'static str, source: io::Error) -> Self {
+        Self::SecurityWrite {
+            service,
+            location: ErrorLocation::from(Location::caller()),
+            source,
         }
     }
 }

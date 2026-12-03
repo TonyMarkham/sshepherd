@@ -1,10 +1,14 @@
 use crate::backend::windows_detection::{
-    endpoint_for, msys_socket_port, program_kind, same_endpoint, ssh_endpoint,
+    endpoint_for, is_native_pipe, msys_socket_port, program_kind, same_endpoint, ssh_endpoint,
 };
 
 use sshepherd_core::{AgentKind, Endpoint};
 
-use std::{ffi::OsString, fs, path::PathBuf};
+use std::{
+    ffi::OsString,
+    fs,
+    path::{Path, PathBuf},
+};
 
 /// The native agent's pipe. It must match `PIPE_PATH` in
 /// `crates/platform/src/backend/windows_backend.rs`.
@@ -39,6 +43,19 @@ const IDENTITY_AGENT_NONE: &str = "none";
 /// The `IdentityAgent` value that defers to `SSH_AUTH_SOCK`. It must match
 /// `AUTH_SOCK_VARIABLE` in `crates/platform/src/openssh/ssh_add.rs`.
 const IDENTITY_AGENT_AUTH_SOCK: &str = "SSH_AUTH_SOCK";
+
+/// The native agent's pipe as `IdentityAgent` names it. It must match
+/// `IDENTITY_AGENT_PATH` in `crates/platform/src/backend/windows_backend.rs`.
+const NATIVE_PIPE_FORWARD: &str = "//./pipe/openssh-ssh-agent";
+
+/// The native agent's pipe in other letters.
+const NATIVE_PIPE_UPPER: &str = r"\\.\PIPE\OpenSSH-SSH-Agent";
+
+/// A Pageant pipe.
+const PAGEANT_PIPE: &str = r"\\.\pipe\pageant.x";
+
+/// A Unix socket file some other agent serves.
+const OTHER_SOCKET: &str = r"C:\Users\x\agent.sock";
 
 /// The native agent's program.
 const SYSTEM_AGENT: &str = r"C:\Windows\System32\OpenSSH\ssh-agent.exe";
@@ -220,4 +237,28 @@ fn given_windows_when_pipe_folder_listed_then_it_can_be_read() {
 
     // then
     assert!(listing.is_ok());
+}
+
+#[test]
+fn given_native_pipe_in_any_spelling_when_checked_then_native() {
+    // given
+    let paths = [NATIVE_PIPE, NATIVE_PIPE_FORWARD, NATIVE_PIPE_UPPER];
+
+    // when
+    let native = paths.map(|path| is_native_pipe(Path::new(path)));
+
+    // then
+    assert_eq!(native, [true, true, true]);
+}
+
+#[test]
+fn given_other_agents_when_checked_then_not_native() {
+    // given
+    let paths = [PAGEANT_PIPE, OTHER_SOCKET];
+
+    // when
+    let native = paths.map(|path| is_native_pipe(Path::new(path)));
+
+    // then
+    assert_eq!(native, [false, false]);
 }

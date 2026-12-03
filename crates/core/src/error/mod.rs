@@ -136,6 +136,14 @@ pub enum Error {
         /// Where the error was raised.
         location: ErrorLocation,
     },
+
+    /// Text holds the start marker of sshepherd's managed block, but no end
+    /// marker after it, so where the block ends is unknown.
+    #[error("the sshepherd block has no end marker {location}")]
+    ManagedBlockUnterminated {
+        /// Where the error was raised.
+        location: ErrorLocation,
+    },
 }
 
 impl Error {
@@ -252,6 +260,15 @@ impl Error {
     pub(crate) fn key_file_malformed(path: PathBuf) -> Self {
         Self::KeyFileMalformed {
             path,
+            location: ErrorLocation::from(Location::caller()),
+        }
+    }
+
+    /// Builds [`Error::ManagedBlockUnterminated`], recording the caller's
+    /// location.
+    #[track_caller]
+    pub(crate) fn managed_block_unterminated() -> Self {
+        Self::ManagedBlockUnterminated {
             location: ErrorLocation::from(Location::caller()),
         }
     }

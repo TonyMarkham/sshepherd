@@ -291,6 +291,79 @@ pub(crate) enum Error {
         location: ErrorLocation,
     },
 
+    /// `~/.ssh/config` could not be read.
+    #[cfg(windows)]
+    #[error("failed to read {}: {source} {location}", .path.display())]
+    ConfigRead {
+        /// The file that could not be read.
+        path: PathBuf,
+        /// Where the error was raised.
+        location: ErrorLocation,
+        /// The error from reading it.
+        #[source]
+        source: io::Error,
+    },
+
+    /// `~/.ssh/config` could not be written.
+    #[cfg(windows)]
+    #[error("failed to write {}: {source} {location}", .path.display())]
+    ConfigWrite {
+        /// The file that could not be written.
+        path: PathBuf,
+        /// Where the error was raised.
+        location: ErrorLocation,
+        /// The error from writing it.
+        #[source]
+        source: io::Error,
+    },
+
+    /// `~/.ssh/config` holds sshepherd's start marker with no end marker
+    /// after it, so where its block ends is unknown and nothing is written.
+    #[cfg(windows)]
+    #[error(
+        "the sshepherd block in {} has no end marker; remove its start marker, then run `sshepherd config` again {location}",
+        .path.display()
+    )]
+    ConfigBlockUnterminated {
+        /// The file holding the block.
+        path: PathBuf,
+        /// Where the error was raised.
+        location: ErrorLocation,
+    },
+
+    /// `env --shell` named a shell sshepherd can't write code for.
+    #[cfg(windows)]
+    #[error("unknown shell {name}; give --shell bash, zsh, fish or powershell {location}")]
+    UnknownShell {
+        /// The name that was given.
+        name: String,
+        /// Where the error was raised.
+        location: ErrorLocation,
+    },
+
+    /// One of `setup`'s changes failed, so it and the changes after it were
+    /// not made.
+    #[cfg(windows)]
+    #[error("setup stopped at {change}: {reason} {location}")]
+    SetupStopped {
+        /// The change that failed, in `setup`'s own words.
+        change: &'static str,
+        /// Why it failed.
+        reason: String,
+        /// Where the error was raised.
+        location: ErrorLocation,
+    },
+
+    /// The command is not built for this operating system yet.
+    #[cfg(not(windows))]
+    #[error("{command} is not built for this operating system yet {location}")]
+    NotBuiltHere {
+        /// The command as typed, such as `setup`.
+        command: &'static str,
+        /// Where the error was raised.
+        location: ErrorLocation,
+    },
+
     /// The operation needs administrator rights that this process does not
     /// have.
     #[error("{operation} needs administrator rights; run it again with --elevate {location}")]
@@ -594,6 +667,83 @@ impl Error {
     #[track_caller]
     pub(crate) fn home_unknown() -> Self {
         Self::HomeUnknown {
+            location: ErrorLocation::from(Location::caller()),
+        }
+    }
+
+    /// Builds [`Error::ConfigRead`], recording the caller's location.
+    #[cfg(windows)]
+    #[track_caller]
+    pub(crate) fn config_read(path: PathBuf, source: io::Error) -> Self {
+        Self::ConfigRead {
+            path,
+            location: ErrorLocation::from(Location::caller()),
+            source,
+        }
+    }
+
+    /// Builds [`Error::ConfigWrite`], recording the caller's location.
+    #[cfg(windows)]
+    #[track_caller]
+    pub(crate) fn config_write(path: PathBuf, source: io::Error) -> Self {
+        Self::ConfigWrite {
+            path,
+            location: ErrorLocation::from(Location::caller()),
+            source,
+        }
+    }
+
+    /// Builds [`Error::ConfigBlockUnterminated`], recording the caller's
+    /// location.
+    #[cfg(windows)]
+    #[track_caller]
+    pub(crate) fn config_block_unterminated(path: PathBuf) -> Self {
+        Self::ConfigBlockUnterminated {
+            path,
+            location: ErrorLocation::from(Location::caller()),
+        }
+    }
+
+    /// Builds [`Error::UnknownShell`], recording the caller's location.
+    #[cfg(windows)]
+    #[track_caller]
+    pub(crate) fn unknown_shell(name: String) -> Self {
+        Self::UnknownShell {
+            name,
+            location: ErrorLocation::from(Location::caller()),
+        }
+    }
+
+    /// Builds [`Error::SetupStopped`] from the error that stopped `change`,
+    /// keeping that error as its reason and recording the caller's location.
+    #[cfg(windows)]
+    #[track_caller]
+    pub(crate) fn setup_stopped(change: &'static str, source: &dyn Display) -> Self {
+        Self::SetupStopped {
+            change,
+            reason: source.to_string(),
+            location: ErrorLocation::from(Location::caller()),
+        }
+    }
+
+    /// Builds [`Error::NotBuiltHere`] for `command`, recording the caller's
+    /// location.
+    #[cfg(not(windows))]
+    #[track_caller]
+    pub(crate) fn not_built_here(command: &'static str) -> Self {
+        Self::NotBuiltHere {
+            command,
+            location: ErrorLocation::from(Location::caller()),
+        }
+    }
+
+    /// Builds [`Error::NeedsElevation`] for `operation`, recording the
+    /// caller's location.
+    #[cfg(windows)]
+    #[track_caller]
+    pub(crate) fn needs_elevation(operation: Operation) -> Self {
+        Self::NeedsElevation {
+            operation,
             location: ErrorLocation::from(Location::caller()),
         }
     }

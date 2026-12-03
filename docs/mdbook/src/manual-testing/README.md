@@ -27,6 +27,10 @@ Windows.
 | [12. Refusals](12-refusals/README.md) | Every command that needs a usable agent refusing a stopped or disabled one before doing anything. | All |
 | [13. Elevation](13-elevation/README.md) | Running one command with administrator rights through `--elevate`. | All |
 | [14. Other Agents](14-other-agents/README.md) | Finding other SSH agents, and warning when `ssh` uses one of them. | All |
+| [15. Setup](15-setup/README.md) | Setting the machine up once so that day-to-day commands need no administrator rights. | All |
+| [16. Config](16-config/README.md) | Keeping sshepherd's block in `~/.ssh/config` so that `ssh` finds the agent. | All |
+| [17. Env](17-env/README.md) | Printing shell code that points `SSH_AUTH_SOCK` at the agent when it points elsewhere. | All |
+| [18. Sudo-Env](18-sudo-env/README.md) | Saying `sudo-env` isn't needed on Windows. | All |
 
 > [!NEXT]
 >

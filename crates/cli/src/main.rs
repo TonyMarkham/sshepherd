@@ -55,14 +55,14 @@ fn parse_failure(error: &clap::Error) -> ExitCode {
 /// agent.
 ///
 /// With `--elevate` and no administrator rights yet, it instead runs the same
-/// command again with them and returns that run's exit code.
+/// command again with them and returns that run's exit code. `setup` is the
+/// exception: it lists its changes first, then relaunches itself.
 fn run(cli: Cli) -> CliResult<ExitCode> {
     if let Some(parent) = cli.attach_console {
         attach_console(parent)?;
     }
-    if cli.elevate && !is_elevated()? {
-        return relaunch_elevated();
+    if cli.elevate && !cli.command.relaunches_itself() && !is_elevated()? {
+        return relaunch_elevated(&[]);
     }
-    cli.command.run(&NativeBackend)?;
-    Ok(ExitCode::SUCCESS)
+    cli.command.run(&NativeBackend, &cli.invocation())
 }

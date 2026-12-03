@@ -1,6 +1,5 @@
 use crate::{
-    cli::ATTACH_CONSOLE_FLAG,
-    elevation::command_line::{command_line, wide_nul},
+    elevation::command_line::{command_line, elevated_arguments, wide_nul},
     error::{Error as CliError, Result as CliResult},
 };
 
@@ -31,9 +30,6 @@ use windows_sys::Win32::{
 /// The `ShellExecuteExW` verb that starts a program with administrator
 /// rights, showing a UAC prompt first.
 const RUNAS_VERB: &str = "runas";
-
-/// What a long flag starts with on the command line, before its name.
-const LONG_FLAG_PREFIX: &str = "--";
 
 /// The name that opens the active screen buffer of the console a process is
 /// attached to, from the "Console Handles" page of Microsoft's console
@@ -83,16 +79,13 @@ pub(crate) fn is_elevated() -> CliResult<bool> {
 /// Starts this same command again with administrator rights, showing a UAC
 /// prompt, waits for it, and returns its exit code.
 ///
-/// The elevated copy gets the hidden `--attach-console` flag with this
-/// process's ID, so it writes to this terminal.
-pub(crate) fn relaunch_elevated() -> CliResult<ExitCode> {
+/// The elevated copy gets `extra` after this process's own arguments, then
+/// the hidden `--attach-console` flag with this process's ID, so it writes to
+/// this terminal.
+pub(crate) fn relaunch_elevated(extra: &[OsString]) -> CliResult<ExitCode> {
     let exe = env::current_exe().map_err(CliError::current_exe)?;
     let directory = env::current_dir().map_err(CliError::current_dir)?;
-    let mut args: Vec<OsString> = env::args_os().skip(1).collect();
-    args.push(OsString::from(format!(
-        "{LONG_FLAG_PREFIX}{ATTACH_CONSOLE_FLAG}"
-    )));
-    args.push(OsString::from(process::id().to_string()));
+    let args = elevated_arguments(env::args_os().skip(1), extra, process::id());
 
     let verb = wide_nul(OsStr::new(RUNAS_VERB));
     let file = wide_nul(exe.as_os_str());
