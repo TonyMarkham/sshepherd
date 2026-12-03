@@ -24,7 +24,7 @@
 sshepherd keys remove --all
 ```
 
-```text expected-result __unverified__
+```text expected-result
 removed every key from the SSH agent; it won't come back when the agent restarts
 ```
 
@@ -38,7 +38,7 @@ removed every key from the SSH agent; it won't come back when the agent restarts
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-```text expected-result __unverified__
+```text expected-result
 The agent has no identities.
 ```
 
@@ -52,7 +52,7 @@ The agent has no identities.
 Test-Path "$HOME\.ssh\sshepherd-test-ra", "$HOME\.ssh\sshepherd-test-ra.pub"
 ```
 
-```text expected-result __unverified__
+```text expected-result
 True
 True
 ```

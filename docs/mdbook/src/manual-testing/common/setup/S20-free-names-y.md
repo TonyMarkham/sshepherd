@@ -22,7 +22,7 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it prints an error, this console is not at the root of the repository: change to it, then run this step again.
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 2. Check the test key's names are free
@@ -50,6 +50,6 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it stopped because `sshepherd-test-y` is there, run the [T17. Free Names Y Teardown](../teardown/T17-free-names-y.md), then run this step again.
 
-```text expected-result __unverified__
+```text expected-result
 the sshepherd-test-y names are free
 ```

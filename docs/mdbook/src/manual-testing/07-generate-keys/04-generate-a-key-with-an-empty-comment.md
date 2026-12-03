@@ -24,23 +24,31 @@
 sshepherd keys generate sshepherd-test-empty --comment ""
 ```
 
-> [!EXPECTED]
->
-> `ssh-keygen` prints `Generating public/private ed25519 key pair.`, `Enter passphrase (empty for no passphrase):` and `Enter same passphrase again:`.
->
-> Then `Your identification has been saved in` and the path of `sshepherd-test-empty` in your `.ssh` folder, `Your public key has been saved in` and the same path with `.pub` added, `The key fingerprint is:`, then the fingerprint starting `SHA256:`, `The key's randomart image is:`, and an 11-line randomart picture, different for every key.
->
-> Then sshepherd prints four lines.
->
-> `created`, the same fingerprint, a single space, then `(ssh-ed25519)`, with no comment between them.
->
-> Two spaces, `private key, keep it secret:` and the path of `sshepherd-test-empty` in your `.ssh` folder.
->
-> Two spaces, `public key, give it to servers and sites such as GitHub:` and the same path with `.pub` added.
->
-> Two spaces, `next: run`, then, in backticks, `sshepherd keys add` and the private key's path.
->
-> The fingerprint is different for every new key: note it, because later steps look for it.
+```text expected-result
+Generating public/private ed25519 key pair.
+Enter passphrase (empty for no passphrase):
+Enter same passphrase again:
+Your identification has been saved in C:\Users\tony\.ssh\sshepherd-test-empty
+Your public key has been saved in C:\Users\tony\.ssh\sshepherd-test-empty.pub
+The key fingerprint is:
+SHA256:dWtysiE6r0t8NFlSIVaiPRFL56pRHn7+FvAmSVvxVZo 
+The key's randomart image is:
++--[ED25519 256]--+
+|        Bo=.    o|
+|       = O  .  o.|
+|      . B + .oE. |
+|       + Oo....  |
+|      . S.=*+    |
+|     . = =+B+    |
+|      * . oo .   |
+|     . +   ..    |
+|      oo.  ..    |
++----[SHA256]-----+
+created SHA256:dWtysiE6r0t8NFlSIVaiPRFL56pRHn7+FvAmSVvxVZo (ssh-ed25519)
+  private key, keep it secret: C:\Users\tony\.ssh\sshepherd-test-empty
+  public key, give it to servers and sites such as GitHub: C:\Users\tony\.ssh\sshepherd-test-empty.pub
+  next: run `sshepherd keys add C:\Users\tony\.ssh\sshepherd-test-empty`
+```
 
 ### 2. Confirm with Windows that the file holds a key with no comment
 
@@ -56,9 +64,9 @@ sshepherd keys generate sshepherd-test-empty --comment ""
 >
 > `ssh-keygen` may print `no comment` between the fingerprint and the type.
 
-> [!EXPECTED]
->
-> One line: `256`, the fingerprint sshepherd printed in step 1, then `(ED25519)` at the end, with no comment of yours, such as your user and computer name, between them.
+```text expected-result
+256 SHA256:dWtysiE6r0t8NFlSIVaiPRFL56pRHn7+FvAmSVvxVZo no comment (ED25519)
+```
 
 > [!TEARDOWN]
 >

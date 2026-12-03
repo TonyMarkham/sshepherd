@@ -20,7 +20,7 @@
 >
 > Do not go on until it prints `False`.
 
-```text expected-result __unverified__
+```text expected-result
 False
 ```
 
@@ -42,7 +42,7 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it prints an error, this console is not at the root of the repository: change to it, then run this step again.
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 3. Record the keys the agent holds
@@ -55,11 +55,9 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> One line for each key the agent holds, or `The agent has no identities.`
->
-> Keep the output: it is checked against later.
+```text expected-result
+The agent has no identities.
+```
 
 ### 4. Make the test key and add it to the agent
 
@@ -87,12 +85,7 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it stopped because `sshepherd-test-v` is there, run the [T48. Ordinary Console, Recorded Agent Keys And Added Key V Teardown](../teardown/T48-ordinary-console-recorded-agent-keys-and-added-key-v.md), then start this setup again.
 
-> [!EXPECTED]
->
-> Two lines.
->
-> `Identity added:`, the path of `sshepherd-test-v` in your `.ssh` folder, and `(sshepherd test v)`.
->
-> `256`, the new key's fingerprint starting `SHA256:`, `sshepherd test v` and `(ED25519)`.
->
-> The fingerprint is different for every new key: note it, because the test looks for it.
+```text expected-result
+Identity added: C:\Users\tony\.ssh\sshepherd-test-v (sshepherd test v)
+256 SHA256:rm1e75uSz5hVHyie2yxWjfh7PvWjgthVwU9pVwdzlmA sshepherd test v (ED25519)
+```

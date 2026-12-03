@@ -104,9 +104,9 @@ Identity removed: C:\Users\tony\.ssh\sshepherd-test-g.pub ED25519 (sshepherd tes
 >
 > If it lists a key the setup did not record, something other than this test added it while the test ran, since step 3 stops while the test key is still held: note which key it is in your report.
 
-> [!EXPECTED]
->
-> The same lines step 3 of the setup recorded.
+```text expected-result __unverified__
+The agent has no identities.
+```
 
 ### 5. Confirm the test key's files are gone
 

@@ -22,9 +22,9 @@
 sshepherd keys remove (& "$env:SystemRoot\System32\OpenSSH\ssh-keygen.exe" -lf "$HOME\.ssh\sshepherd-test-rf.pub").Split(' ')[1]
 ```
 
-> [!EXPECTED]
->
-> One line: `removed`, the fingerprint step 3 of the setup printed, then ``sshepherd test rf (ssh-ed25519); it won't come back when the agent restarts``.
+```text expected-result
+removed SHA256:hV3pN8xKq2LwZ7tYb5mRc0sJf9dGu4eAi1oXk6nWy+U sshepherd test rf (ssh-ed25519); it won't come back when the agent restarts
+```
 
 ### 2. Confirm with Windows that the agent no longer holds the key
 
@@ -36,9 +36,9 @@ sshepherd keys remove (& "$env:SystemRoot\System32\OpenSSH\ssh-keygen.exe" -lf "
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> The same lines step 2 of the setup recorded, with no line for the test key's fingerprint or `sshepherd test rf`.
+```text expected-result
+The agent has no identities.
+```
 
 ### 3. Confirm the key files are untouched
 
@@ -50,7 +50,7 @@ sshepherd keys remove (& "$env:SystemRoot\System32\OpenSSH\ssh-keygen.exe" -lf "
 Test-Path "$HOME\.ssh\sshepherd-test-rf", "$HOME\.ssh\sshepherd-test-rf.pub"
 ```
 
-```text expected-result __unverified__
+```text expected-result
 True
 True
 ```

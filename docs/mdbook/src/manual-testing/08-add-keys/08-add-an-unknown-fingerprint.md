@@ -26,9 +26,9 @@ sshepherd keys add SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 >
 > No passphrase is asked for, and there is no `ssh-add` output.
 
-> [!EXPECTED]
->
-> One line: `no key file in`, the path of your `.ssh` folder, ` has the fingerprint SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA; give the key file's path instead`, and one code location in square brackets.
+```text expected-result
+no key file in C:\Users\tony\.ssh has the fingerprint SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA; give the key file's path instead [crates\cli\src\commands\key_argument.rs:54:25]
+```
 
 ### 2. Check the error is on standard error
 
@@ -40,7 +40,7 @@ sshepherd keys add SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 sshepherd keys add SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA 2>$null
 ```
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 3. Confirm with Windows that the agent's keys are unchanged
@@ -53,9 +53,9 @@ sshepherd keys add SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA 2>$null
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> The same lines step 2 of the setup recorded.
+```text expected-result
+The agent has no identities.
+```
 
 > [!TEARDOWN]
 >

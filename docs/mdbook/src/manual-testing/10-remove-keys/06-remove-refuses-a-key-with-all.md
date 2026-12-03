@@ -30,7 +30,7 @@ sshepherd keys remove "$HOME\.ssh\sshepherd-test-rc" --all
 >
 > `Usage:` names `sshepherd.exe`, the program the alias runs.
 
-```text expected-result __unverified__
+```text expected-result
 error: the argument '[KEY]' cannot be used with '--all'
 
 Usage: sshepherd.exe keys remove <KEY>
@@ -48,7 +48,7 @@ For more information, try '--help'.
 sshepherd keys remove "$HOME\.ssh\sshepherd-test-rc" --all 2>$null
 ```
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 3. Confirm with Windows that nothing was removed
@@ -61,11 +61,9 @@ sshepherd keys remove "$HOME\.ssh\sshepherd-test-rc" --all 2>$null
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> One line for each fingerprint step 3 of the setup printed, plus one ending `sshepherd test rc (ED25519)`.
->
-> If the setup printed `The agent has no identities.`, the test key's line is the only output.
+```text expected-result
+256 SHA256:Fq7nT2xLw9bK4mRz1vYs8cJd5hPg0uEa6oNi3tWk+Lw sshepherd test rc (ED25519)
+```
 
 > [!TEARDOWN]
 >

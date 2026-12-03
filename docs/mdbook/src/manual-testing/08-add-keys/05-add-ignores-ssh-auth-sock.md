@@ -22,7 +22,7 @@
 $env:SSH_AUTH_SOCK = '\\.\pipe\sshepherd-test-nothing'
 ```
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 2. Check that Windows' ssh-add now finds no agent
@@ -35,7 +35,7 @@ $env:SSH_AUTH_SOCK = '\\.\pipe\sshepherd-test-nothing'
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-```text expected-result __unverified__
+```text expected-result
 Error connecting to agent: No such file or directory
 ```
 
@@ -53,13 +53,10 @@ sshepherd keys add "$HOME\.ssh\sshepherd-test-s"
 >
 > The key has no passphrase, so no passphrase is asked for.
 
-> [!EXPECTED]
->
-> Two lines.
->
-> `Identity added:`, the path of `sshepherd-test-s` in your `.ssh` folder, and `(sshepherd test s)`.
->
-> ``added``, the fingerprint step 3 of the setup printed, then ``sshepherd test s (ssh-ed25519); the agent keeps it until `sshepherd keys remove` removes it``.
+```text expected-result
+Identity added: C:\Users\tony\.ssh\sshepherd-test-s (sshepherd test s)
+added SHA256:P9HiOWglKFUL1jxfmEDmqS/fHxgQ9qSfz/J4sAYgRQg sshepherd test s (ssh-ed25519); the agent keeps it until `sshepherd keys remove` removes it
+```
 
 ### 4. Remove the variable
 
@@ -71,7 +68,7 @@ sshepherd keys add "$HOME\.ssh\sshepherd-test-s"
 Remove-Item Env:SSH_AUTH_SOCK
 ```
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 5. Confirm with Windows that the Windows agent holds the key
@@ -84,11 +81,9 @@ Remove-Item Env:SSH_AUTH_SOCK
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> Every key line step 2 of the setup recorded, plus one more line, the same line the setup printed for the test key: `256`, its fingerprint, then `sshepherd test s (ED25519)`.
->
-> If the setup recorded `The agent has no identities.`, that new line is the only output.
+```text expected-result
+256 SHA256:P9HiOWglKFUL1jxfmEDmqS/fHxgQ9qSfz/J4sAYgRQg sshepherd test s (ED25519)
+```
 
 > [!TEARDOWN]
 >

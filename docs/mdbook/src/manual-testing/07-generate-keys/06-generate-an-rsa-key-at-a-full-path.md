@@ -30,23 +30,31 @@ sshepherd keys generate "$env:TEMP\sshepherd-test-r" --type rsa --comment "sshep
 >
 > Both paths in sshepherd's lines are in your temporary folder, exactly where the command named, and neither is in `.ssh`.
 
-> [!EXPECTED]
->
-> `ssh-keygen` prints `Generating public/private rsa key pair.`, `Enter passphrase (empty for no passphrase):` and `Enter same passphrase again:`.
->
-> Then `Your identification has been saved in` and the path of `sshepherd-test-r` in your temporary folder, `Your public key has been saved in` and the same path with `.pub` added, `The key fingerprint is:`, then the fingerprint starting `SHA256:` and `sshepherd test r`, `The key's randomart image is:`, and an 11-line randomart picture, different for every key.
->
-> Then sshepherd prints four lines.
->
-> `created`, the same fingerprint, then `sshepherd test r (ssh-rsa)`.
->
-> Two spaces, `private key, keep it secret:` and the path of `sshepherd-test-r` in your temporary folder.
->
-> Two spaces, `public key, give it to servers and sites such as GitHub:` and the same path with `.pub` added.
->
-> Two spaces, `next: run`, then, in backticks, `sshepherd keys add` and the private key's path.
->
-> The fingerprint is different for every new key: note it, because later steps look for it.
+```text expected-result
+Generating public/private rsa key pair.
+Enter passphrase (empty for no passphrase):
+Enter same passphrase again:
+Your identification has been saved in C:\Users\tony\AppData\Local\Temp\sshepherd-test-r
+Your public key has been saved in C:\Users\tony\AppData\Local\Temp\sshepherd-test-r.pub
+The key fingerprint is:
+SHA256:IUQSRbJwRxI7+SvJ7d3p6lQJTXxxa7PSbAunQFUp1xA sshepherd test r
+The key's randomart image is:
++---[RSA 3072]----+
+|  . BBB  .. ooE= |
+|   o X   o..o.o..|
+|    = . o o. o+  |
+|     o . + . + o |
+|      . S + o *  |
+|   . o . . . * . |
+|    + o .   . .  |
+|     o o . .     |
+|      ..+o+      |
++----[SHA256]-----+
+created SHA256:IUQSRbJwRxI7+SvJ7d3p6lQJTXxxa7PSbAunQFUp1xA sshepherd test r (ssh-rsa)
+  private key, keep it secret: C:\Users\tony\AppData\Local\Temp\sshepherd-test-r
+  public key, give it to servers and sites such as GitHub: C:\Users\tony\AppData\Local\Temp\sshepherd-test-r.pub
+  next: run `sshepherd keys add C:\Users\tony\AppData\Local\Temp\sshepherd-test-r`
+```
 
 ### 2. Check the files are at the path given and not in .ssh
 
@@ -58,7 +66,7 @@ sshepherd keys generate "$env:TEMP\sshepherd-test-r" --type rsa --comment "sshep
 Test-Path "$env:TEMP\sshepherd-test-r", "$env:TEMP\sshepherd-test-r.pub", "$HOME\.ssh\sshepherd-test-r", "$HOME\.ssh\sshepherd-test-r.pub"
 ```
 
-```text expected-result __unverified__
+```text expected-result
 True
 True
 False
@@ -75,9 +83,9 @@ False
 & "$env:SystemRoot\System32\OpenSSH\ssh-keygen.exe" -lf "$env:TEMP\sshepherd-test-r.pub"
 ```
 
-> [!EXPECTED]
->
-> One line: `3072`, the fingerprint sshepherd printed in step 1, `sshepherd test r` and `(RSA)`.
+```text expected-result
+3072 SHA256:IUQSRbJwRxI7+SvJ7d3p6lQJTXxxa7PSbAunQFUp1xA sshepherd test r (RSA)
+```
 
 > [!TEARDOWN]
 >

@@ -28,8 +28,8 @@ sshepherd keys add
 >
 > `ssh-add` does not run, and nothing asks for a passphrase.
 
-```text expected-result __unverified__
-the SSH agent is stopped; run `sshepherd start` first
+```text expected-result
+the SSH agent is stopped; run `sshepherd start` first [crates\cli\src\commands\keys_command.rs:538:53]
 ```
 
 ### 2. Remove every key
@@ -46,8 +46,8 @@ sshepherd keys remove --all
 >
 > The error line ends with one code location in square brackets, which the box leaves out because its file, line and column change with the code.
 
-```text expected-result __unverified__
-the SSH agent is stopped; run `sshepherd start` first
+```text expected-result
+the SSH agent is stopped; run `sshepherd start` first [crates\cli\src\commands\keys_command.rs:538:53]
 ```
 
 ### 3. Lock the agent
@@ -66,8 +66,8 @@ sshepherd keys lock
 >
 > No passphrase prompt appears before the error.
 
-```text expected-result __unverified__
-the SSH agent is stopped; run `sshepherd start` first
+```text expected-result
+the SSH agent is stopped; run `sshepherd start` first [crates\cli\src\commands\keys_command.rs:538:53]
 ```
 
 ### 4. Unlock the agent
@@ -86,8 +86,8 @@ sshepherd keys unlock
 >
 > No passphrase prompt appears before the error.
 
-```text expected-result __unverified__
-the SSH agent is stopped; run `sshepherd start` first
+```text expected-result
+the SSH agent is stopped; run `sshepherd start` first [crates\cli\src\commands\keys_command.rs:538:53]
 ```
 
 ### 5. Make and add a new key
@@ -106,8 +106,8 @@ sshepherd keys add-new sshepherd-test-d
 >
 > `ssh-keygen` does not run, and nothing asks for a passphrase.
 
-```text expected-result __unverified__
-the SSH agent is stopped; run `sshepherd start` first
+```text expected-result
+the SSH agent is stopped; run `sshepherd start` first [crates\cli\src\commands\keys_command.rs:538:53]
 ```
 
 ### 6. Check that add-new made nothing
@@ -120,7 +120,7 @@ the SSH agent is stopped; run `sshepherd start` first
 Test-Path "$HOME\.ssh\sshepherd-test-d", "$HOME\.ssh\sshepherd-test-d.pub"
 ```
 
-```text expected-result __unverified__
+```text expected-result
 False
 False
 ```

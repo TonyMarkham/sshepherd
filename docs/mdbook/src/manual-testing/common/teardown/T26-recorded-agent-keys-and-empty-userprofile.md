@@ -39,7 +39,7 @@
 >
 > If there is no saved value, a warning says `SSHEPHERD_TEST_USERPROFILE` is missing, and `USERPROFILE` is left alone.
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 2. Confirm USERPROFILE is back
@@ -52,9 +52,9 @@
 $env:USERPROFILE
 ```
 
-> [!EXPECTED]
->
-> Your home folder, the folder the setup printed after `saved:`.
+```text expected-result
+C:\Users\tony
+```
 
 ### 3. Confirm the test folder is gone
 
@@ -70,7 +70,7 @@ Test-Path "$env:TEMP\sshepherd-test-home"
 >
 > If it prints `True`, something was written into the test folder, so step 1 kept it: look at what is there before deleting it by hand.
 
-```text expected-result __unverified__
+```text expected-result
 False
 ```
 
@@ -90,7 +90,7 @@ Get-Service ssh-agent | Select-Object Status, StartType
 >
 > Run this teardown again, then [01. Windows SSH Agent](../../00-before-you-start/01-windows-ssh-agent.md) for whatever still differs.
 
-```text expected-result __unverified__
+```text expected-result
  Status StartType
  ------ ---------
 Running Automatic

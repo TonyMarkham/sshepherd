@@ -22,9 +22,9 @@ sshepherd keys add "$HOME\.ssh\sshepherd-test-missing"
 >
 > No passphrase is asked for, and there is no `ssh-add` output.
 
-> [!EXPECTED]
->
-> One line: `there is no private key file at`, the path of `sshepherd-test-missing` in your `.ssh` folder, then ``; `sshepherd keys list` shows your key files``, and one code location in square brackets.
+```text expected-result
+there is no private key file at C:\Users\tony\.ssh\sshepherd-test-missing; `sshepherd keys list` shows your key files [crates\cli\src\commands\key_argument.rs:66:21]
+```
 
 ### 2. Check the error is on standard error
 
@@ -36,7 +36,7 @@ sshepherd keys add "$HOME\.ssh\sshepherd-test-missing"
 sshepherd keys add "$HOME\.ssh\sshepherd-test-missing" 2>$null
 ```
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 3. Confirm with Windows that the agent's keys are unchanged
@@ -49,9 +49,9 @@ sshepherd keys add "$HOME\.ssh\sshepherd-test-missing" 2>$null
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> The same lines step 3 of the setup recorded.
+```text expected-result
+The agent has no identities.
+```
 
 > [!TEARDOWN]
 >

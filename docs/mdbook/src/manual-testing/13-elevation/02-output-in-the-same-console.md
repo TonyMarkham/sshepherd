@@ -32,7 +32,7 @@ sshepherd status --elevate
 >
 > No other console window opens, not even briefly.
 
-```text expected-result __unverified__
+```text expected-result
 running (automatic) at \\.\pipe\openssh-ssh-agent
 ssh uses: the Windows ssh-agent service at \\.\pipe\openssh-ssh-agent
 ```

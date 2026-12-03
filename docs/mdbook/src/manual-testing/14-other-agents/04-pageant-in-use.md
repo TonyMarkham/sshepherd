@@ -38,9 +38,9 @@
 Get-Content "$HOME\.ssh\sshepherd-test-pageant.conf"
 ```
 
-> [!EXPECTED]
->
-> The file holds one line starting `IdentityAgent` and naming a pipe that starts `\\.\pipe\pageant.`.
+```text expected-result __unverified__
+IdentityAgent "//./pipe/pageant.tony.434cad1e953290aa16c2afd739e94ac8f9ec415f292bfefdbe58152b304deadb"
+```
 
 ### 3. Confirm Pageant's pipe with Windows
 
@@ -52,11 +52,9 @@ Get-Content "$HOME\.ssh\sshepherd-test-pageant.conf"
 (Get-ChildItem \\.\pipe\ | Where-Object Name -like 'pageant*').Name
 ```
 
-> [!EXPECTED]
->
-> One line: `pageant.`, your user name, `.`, and a long hash of letters and digits, which is your own.
->
-> It is the pipe named in the file from step 2, without the `\\.\pipe\` in front.
+```text expected-result __unverified__
+pageant.tony.434cad1e953290aa16c2afd739e94ac8f9ec415f292bfefdbe58152b304deadb
+```
 
 ### 4. Point ssh at Pageant
 
@@ -95,11 +93,9 @@ Include sshepherd-test-pageant.conf
 & "$env:SystemRoot\System32\OpenSSH\ssh.exe" -G sshepherd.invalid | Select-String '^identityagent'
 ```
 
-> [!EXPECTED]
->
-> One line, `identityagent` followed by the pipe from step 3, written `\\.\pipe\pageant.` and the rest of its name.
->
-> This result is unverified: how `ssh` reads the backslashes in Pageant's line is not settled by sshepherd's code or documentation.
+```text expected-result __unverified__
+identityagent //./pipe/pageant.tony.434cad1e953290aa16c2afd739e94ac8f9ec415f292bfefdbe58152b304deadb
+```
 
 ### 6. Run status
 
@@ -121,17 +117,12 @@ sshepherd status
 >
 > If step 5 printed the pipe's name differently, for example with single backslashes, neither line prints: note that in your report.
 
-> [!EXPECTED]
->
-> Four lines.
->
-> `running (automatic) at \\.\pipe\openssh-ssh-agent`.
->
-> `also found: Pageant at` and `\\.\pipe\` followed by the name step 3 listed.
->
-> `ssh uses: Pageant at` and `\\.\pipe\` followed by the name step 3 listed.
->
-> `warning: ssh uses Pageant, not the agent sshepherd manages`.
+```text expected-result __unverified__
+running (automatic) at \\.\pipe\openssh-ssh-agent
+also found: Pageant at \\.\pipe\pageant.tony.434cad1e953290aa16c2afd739e94ac8f9ec415f292bfefdbe58152b304deadb
+ssh uses: Pageant at \\.\pipe\pageant.tony.434cad1e953290aa16c2afd739e94ac8f9ec415f292bfefdbe58152b304deadb
+warning: ssh uses Pageant, not the agent sshepherd manages
+```
 
 ### 7. Check the warning is on standard error
 
@@ -149,11 +140,11 @@ sshepherd status
 sshepherd status 2>$null
 ```
 
-> [!EXPECTED]
->
-> The first three lines step 6 printed; if step 6 printed no `ssh uses:` line, this prints none either.
->
-> The `warning:` line is gone.
+```text expected-result __unverified__
+running (automatic) at \\.\pipe\openssh-ssh-agent
+also found: Pageant at \\.\pipe\pageant.tony.434cad1e953290aa16c2afd739e94ac8f9ec415f292bfefdbe58152b304deadb
+ssh uses: Pageant at \\.\pipe\pageant.tony.434cad1e953290aa16c2afd739e94ac8f9ec415f292bfefdbe58152b304deadb
+```
 
 > [!TEARDOWN]
 >

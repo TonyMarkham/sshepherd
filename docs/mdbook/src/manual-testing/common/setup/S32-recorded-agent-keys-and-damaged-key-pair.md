@@ -35,11 +35,9 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> One line for each key the agent holds, or `The agent has no identities.`
->
-> Keep the output: it is checked against later.
+```text expected-result __unverified__
+The agent has no identities.
+```
 
 ### 3. Make the damaged key pair
 

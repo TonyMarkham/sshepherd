@@ -22,7 +22,7 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it prints an error, this console is not at the root of the repository: change to it, then run this step again.
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 2. Check the test key's names are free
@@ -48,6 +48,6 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it stopped because `sshepherd-test-r` is there, run whichever of these teardowns belongs to the test that left it, then run this step again: [T14. Free Name R Teardown](../teardown/T14-free-name-r.md) or [T29. Recorded Agent Keys And Added Key R Teardown](../teardown/T29-recorded-agent-keys-and-added-key-r.md).
 
-> [!EXPECTED]
->
-> One line: the path of `sshepherd-test-r` in your temporary folder, then `is free`.
+```text expected-result
+C:\Users\tony\AppData\Local\Temp\sshepherd-test-r is free
+```

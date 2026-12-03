@@ -78,9 +78,9 @@ False
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> The same lines step 2 of the setup recorded.
+```text expected-result __unverified__
+The agent has no identities.
+```
 
 ### 4. Confirm the agent is running and starts at boot
 

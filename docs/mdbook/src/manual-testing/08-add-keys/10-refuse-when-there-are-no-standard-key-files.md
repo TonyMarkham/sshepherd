@@ -24,9 +24,9 @@ sshepherd keys add
 >
 > The folder named is `sshepherd-test-home\.ssh`, not your own `.ssh` folder.
 
-> [!EXPECTED]
->
-> One line on standard error: `no standard key files in`, the path of `sshepherd-test-home\.ssh` in your temporary folder, then ``; `sshepherd keys generate` makes one``, and one code location in square brackets.
+```text expected-result
+no standard key files in C:\Users\tony\AppData\Local\Temp\sshepherd-test-home\.ssh; `sshepherd keys generate` makes one [crates\cli\src\commands\keys_command.rs:211:20]
+```
 
 ### 2. Confirm with Windows that the agent's keys are unchanged
 
@@ -38,9 +38,9 @@ sshepherd keys add
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> The same lines step 2 of the setup recorded.
+```text expected-result
+The agent has no identities.
+```
 
 > [!TEARDOWN]
 >

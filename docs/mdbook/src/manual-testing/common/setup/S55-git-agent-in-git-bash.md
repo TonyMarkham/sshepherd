@@ -80,17 +80,11 @@ fi
 >
 > If it says `ssh-agent did not start`, close the Git Bash window and skip both Git for Windows tests: nothing was started or recorded, so there is nothing to tear down.
 
-> [!EXPECTED]
->
-> Three lines.
->
-> `Agent pid` and Git Bash's own process ID for the agent.
->
-> The socket path: `/tmp/ssh-` and a folder name, then `/agent.` and a number.
->
-> The ID Windows gives the same process.
->
-> Both IDs, the folder name after `ssh-` and the number after `agent.` differ on every run: keep this output, because the test uses them.
+```text expected-result __unverified__
+Agent pid 2417
+/tmp/ssh-Vb7mKp3xQe9w/agent.2416
+14872
+```
 
 ### 4. Check the record from PowerShell
 
@@ -110,10 +104,7 @@ Get-Content "$env:TEMP\sshepherd-test-git-agent.txt"
 >
 > If it says the path does not exist, Git Bash's `/tmp` is not your Windows temporary folder: run step 1 of the [T50. Git Agent In Git Bash Teardown](../teardown/T50-git-agent-in-git-bash.md) in the Git Bash window, close that window, and skip both Git for Windows tests.
 
-> [!EXPECTED]
->
-> Two lines.
->
-> The Windows process ID, the last line step 3 printed.
->
-> The socket folder as Windows names it: your temporary folder, then the `ssh-` folder name step 3 printed, joined by a backslash.
+```text expected-result __unverified__
+14872
+C:\Users\tony\AppData\Local\Temp\ssh-Vb7mKp3xQe9w
+```

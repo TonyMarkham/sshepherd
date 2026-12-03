@@ -22,7 +22,7 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it prints an error, this console is not at the root of the repository: change to it, then run this step again.
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 2. Check the test key's names are free
@@ -47,6 +47,6 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it stopped because `sshepherd-test-dc` is there, run the [T13. Free Name DC Teardown](../teardown/T13-free-name-dc.md), then run this step again.
 
-> [!EXPECTED]
->
-> One line: the path of `sshepherd-test-dc` in your `.ssh` folder, then `is free`.
+```text expected-result __unverified__
+C:\Users\tony\.ssh\sshepherd-test-dc is free
+```

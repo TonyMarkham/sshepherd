@@ -22,7 +22,7 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it prints an error, this console is not at the root of the repository: change to it, then run this step again.
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 2. Record the keys the agent holds
@@ -35,11 +35,9 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> One line for each key the agent holds, or `The agent has no identities.`
->
-> Keep the output: it is checked against later.
+```text expected-result
+The agent has no identities.
+```
 
 ### 3. Point USERPROFILE at an empty folder
 
@@ -72,8 +70,7 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it stopped because `sshepherd-test-home` is there, run the [T26. Recorded Agent Keys And Empty USERPROFILE Teardown](../teardown/T26-recorded-agent-keys-and-empty-userprofile.md), then start this setup again.
 
-> [!EXPECTED]
->
-> Two lines: `saved:`, a space, and your home folder; then `now:`, three spaces, and `sshepherd-test-home` in your temporary folder.
->
-> Keep what it prints: the teardown is checked against the folder after `saved:`.
+```text expected-result
+saved: C:\Users\tony
+now:   C:\Users\tony\AppData\Local\Temp\sshepherd-test-home
+```

@@ -29,17 +29,12 @@ cd /d/git/sshepherd
 >
 > There is no `next:` line, because the Windows agent is running.
 
-> [!EXPECTED]
->
-> Four lines.
->
-> `running (automatic) at \\.\pipe\openssh-ssh-agent`.
->
-> `also found: Git for Windows' ssh-agent at`, then the socket path as Windows names it: your temporary folder, then the `ssh-` folder and the `agent.` file step 3 of the setup printed, joined by backslashes.
->
-> `ssh uses: Git for Windows' ssh-agent at` and the same path.
->
-> `warning: ssh uses Git for Windows' ssh-agent, not the agent sshepherd manages`.
+```text expected-result __unverified__
+running (automatic) at \\.\pipe\openssh-ssh-agent
+also found: Git for Windows' ssh-agent at C:\Users\tony\AppData\Local\Temp\ssh-Vb7mKp3xQe9w\agent.2416
+ssh uses: Git for Windows' ssh-agent at C:\Users\tony\AppData\Local\Temp\ssh-Vb7mKp3xQe9w\agent.2416
+warning: ssh uses Git for Windows' ssh-agent, not the agent sshepherd manages
+```
 
 ### 2. Only if step 1 showed no Git for Windows line: check the SSH_AUTH_SOCK value sshepherd sees
 
@@ -55,11 +50,9 @@ cd /d/git/sshepherd
 cmd //c echo %SSH_AUTH_SOCK%
 ```
 
-> [!EXPECTED]
->
-> A Windows path, starting with a drive letter, that ends in the `ssh-` folder and `agent.` file step 3 of the setup printed; it may use `/` in place of `\`.
->
-> If it prints anything else, such as the `/tmp/` path itself or `%SSH_AUTH_SOCK%` unchanged, note it in your report.
+```text expected-result __unverified__
+C:/Users/tony/AppData/Local/Temp/ssh-Vb7mKp3xQe9w/agent.2416
+```
 
 ### 3. Check the warning is on standard error
 
@@ -77,11 +70,11 @@ cmd //c echo %SSH_AUTH_SOCK%
 ./target/release/sshepherd.exe status 2>/dev/null
 ```
 
-> [!EXPECTED]
->
-> The first three lines of step 1, with your own paths: `running (automatic) at \\.\pipe\openssh-ssh-agent`, the `also found:` line and the `ssh uses:` line.
->
-> The `warning:` line is gone.
+```text expected-result __unverified__
+running (automatic) at \\.\pipe\openssh-ssh-agent
+also found: Git for Windows' ssh-agent at C:\Users\tony\AppData\Local\Temp\ssh-Vb7mKp3xQe9w\agent.2416
+ssh uses: Git for Windows' ssh-agent at C:\Users\tony\AppData\Local\Temp\ssh-Vb7mKp3xQe9w\agent.2416
+```
 
 ### 4. Confirm with Windows that there are two agents
 
@@ -97,13 +90,12 @@ cmd //c echo %SSH_AUTH_SOCK%
 Get-Process ssh-agent | Select-Object Id, Path
 ```
 
-> [!EXPECTED]
->
-> A table with an `Id` and a `Path` column, and two rows: one with a blank Path, the Windows service's agent, and one whose Id is the Windows process ID step 3 of the setup printed on its last line, with its Path in Git's folder, such as `C:\Program Files\Git\usr\bin\ssh-agent.exe`.
->
-> The process IDs differ on every run.
->
-> The Windows service's agent's Path may show `C:\WINDOWS\System32\OpenSSH\ssh-agent.exe` instead of being blank, depending on your rights.
+```text expected-result __unverified__
+   Id Path
+   -- ----
+ 4012
+14872 C:\Program Files\Git\usr\bin\ssh-agent.exe
+```
 
 ### 5. Confirm which row is the Windows service's
 
@@ -119,9 +111,9 @@ Get-Process ssh-agent | Select-Object Id, Path
 (Get-CimInstance Win32_Service -Filter "Name='ssh-agent'").ProcessId
 ```
 
-> [!EXPECTED]
->
-> One number: the Id of the Windows service's row in step 4.
+```text expected-result __unverified__
+4012
+```
 
 ### 6. Confirm Git's agent is untouched
 

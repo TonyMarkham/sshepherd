@@ -22,7 +22,7 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it prints an error, this console is not at the root of the repository: change to it, then run this step again.
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 2. Check no sshepherd-test-d key is there
@@ -47,7 +47,7 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it stopped because `sshepherd-test-d` is there, run whichever of these teardowns belongs to the test that left it, then start this setup again: [T46. Disabled Stopped Agent And Free Name D Teardown](../teardown/T46-disabled-stopped-agent-and-free-name-d.md), [T32. Recorded Agent Keys And Free Name D Teardown](../teardown/T32-recorded-agent-keys-and-free-name-d.md) or [T45. Stopped Agent And Free Name D Teardown](../teardown/T45-stopped-agent-and-free-name-d.md).
 
-```text expected-result __unverified__
+```text expected-result
 no sshepherd-test-d files
 ```
 
@@ -73,7 +73,7 @@ no sshepherd-test-d files
 sshepherd disable --elevate
 ```
 
-```text expected-result __unverified__
+```text expected-result
 disabled the SSH agent; it keeps running until `sshepherd stop` stops it
 ```
 
@@ -95,6 +95,6 @@ disabled the SSH agent; it keeps running until `sshepherd stop` stops it
 sshepherd stop --elevate
 ```
 
-```text expected-result __unverified__
+```text expected-result
 stopped the SSH agent; its keys are kept, and come back when it starts
 ```

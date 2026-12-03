@@ -88,6 +88,7 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 no-config
 ```
 
-> [!EXPECTED]
->
-> If you have a `~/.ssh/config`, now copied to `config.sshepherd-test-backup` beside it: two lines, `backed-up`, then `hash` and the file's hash, which is your own.
+```text expected-result __unverified__
+backed-up
+hash 154C7A12B7D7C7F5BBEE9AD4D81A4C99910D4C6F0B5B4F4674E515A51C764A30
+```

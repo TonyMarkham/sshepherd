@@ -163,8 +163,10 @@ True
 Get-Process 1Password, Bitwarden -ErrorAction SilentlyContinue
 ```
 
-> [!EXPECTED]
->
-> One or more rows named `1Password` or `Bitwarden`: these apps usually run several processes.
->
-> Their numbers differ on every machine.
+```text expected-result __unverified__
+ NPM(K)    PM(M)      WS(M)     CPU(s)      Id  SI ProcessName
+ ------    -----      -----     ------      --  -- -----------
+     95   187.62     243.10      31.25   11208   1 1Password
+     34    25.71      61.44       1.03   12940   1 1Password
+     41    58.30      96.82       4.67   15376   1 1Password
+```

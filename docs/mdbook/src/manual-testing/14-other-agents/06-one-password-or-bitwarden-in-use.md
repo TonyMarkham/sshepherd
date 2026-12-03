@@ -92,11 +92,9 @@ next: run `sshepherd enable --elevate`
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> `ssh-add` answers from the app's agent: it lists the keys the app offers, or says the agent has no identities.
->
-> It does not fail to connect.
+```text expected-result __unverified__
+The agent has no identities.
+```
 
 > [!TEARDOWN]
 >

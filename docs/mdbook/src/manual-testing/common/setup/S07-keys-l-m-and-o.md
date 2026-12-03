@@ -35,11 +35,9 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> One line for each key the agent holds, or `The agent has no identities.`
->
-> Keep the output: the teardown checks the agent against it.
+```text expected-result __unverified__
+The agent has no identities.
+```
 
 ### 3. Make the three test keys
 

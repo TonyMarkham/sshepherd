@@ -24,9 +24,9 @@
 sshepherd keys generate sshepherd-test-x
 ```
 
-> [!EXPECTED]
->
-> One line: the path of `sshepherd-test-x` in your `.ssh` folder, then ``already exists, so no key was made; give the new key another name, such as `github` ``, and one code location in square brackets.
+```text expected-result
+C:\Users\tony\.ssh\sshepherd-test-x already exists, so no key was made; give the new key another name, such as `github` [crates\cli\src\commands\new_key_path.rs:85:28]
+```
 
 ### 2. Check the error is on standard error
 
@@ -44,7 +44,7 @@ sshepherd keys generate sshepherd-test-x
 sshepherd keys generate sshepherd-test-x 2>$null
 ```
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 3. Check the refusal comes before the terminal check
@@ -61,9 +61,9 @@ sshepherd keys generate sshepherd-test-x 2>$null
 >
 > If it prints `keys generate needs a terminal to ask for a passphrase` instead, this step failed: note it, and go on to the next step.
 
-> [!EXPECTED]
->
-> One line: the path of `sshepherd-test-x` in your `.ssh` folder, then ``already exists, so no key was made; give the new key another name, such as `github` ``, and one code location in square brackets.
+```text expected-result
+C:\Users\tony\.ssh\sshepherd-test-x already exists, so no key was made; give the new key another name, such as `github` [crates\cli\src\commands\new_key_path.rs:85:28]
+```
 
 ### 4. Check both files are unchanged
 
@@ -75,9 +75,12 @@ sshepherd keys generate sshepherd-test-x 2>$null
 Get-FileHash "$HOME\.ssh\sshepherd-test-x", "$HOME\.ssh\sshepherd-test-x.pub" | Select-Object Hash, Path
 ```
 
-> [!EXPECTED]
->
-> The same two hashes and paths step 2 of the setup printed.
+```text expected-result
+Hash                                                             Path
+----                                                             ----
+C9C10428795766102858A7D2CA316D4A3B4A9CB0421D097CEFC7DEE773D772B1 C:\Users\tony\.ssh\sshepherd-test-x
+637727289BE9554C294BC43F31C2E8D643C79B852783230EBAED5104CA3F0045 C:\Users\tony\.ssh\sshepherd-test-x.pub
+```
 
 > [!TEARDOWN]
 >

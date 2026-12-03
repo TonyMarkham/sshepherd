@@ -30,23 +30,31 @@ sshepherd keys generate sshepherd-test-dc
 >
 > The exact form of that default, such as its letter case, comes from Windows' `ssh-keygen`.
 
-> [!EXPECTED]
->
-> `ssh-keygen` prints `Generating public/private ed25519 key pair.`, `Enter passphrase (empty for no passphrase):` and `Enter same passphrase again:`.
->
-> Then `Your identification has been saved in` and the path of `sshepherd-test-dc` in your `.ssh` folder, `Your public key has been saved in` and the same path with `.pub` added, `The key fingerprint is:`, then the fingerprint starting `SHA256:` and the default comment, `The key's randomart image is:`, and an 11-line randomart picture, different for every key.
->
-> Then sshepherd prints four lines.
->
-> `created`, the same fingerprint, the default comment, then `(ssh-ed25519)`.
->
-> Two spaces, `private key, keep it secret:` and the path of `sshepherd-test-dc` in your `.ssh` folder.
->
-> Two spaces, `public key, give it to servers and sites such as GitHub:` and the same path with `.pub` added.
->
-> Two spaces, `next: run`, then, in backticks, `sshepherd keys add` and the private key's path.
->
-> Note the fingerprint and the comment: steps 2 and 3 compare them.
+```text expected-result
+Generating public/private ed25519 key pair.
+Enter passphrase (empty for no passphrase):
+Enter same passphrase again:
+Your identification has been saved in C:\Users\tony\.ssh\sshepherd-test-dc
+Your public key has been saved in C:\Users\tony\.ssh\sshepherd-test-dc.pub
+The key fingerprint is:
+SHA256:mFDwrmfiqkTj0NZumTo4i4IkN8GJbst3lSftuiR+zX0 tony@DESKTOP-NEW
+The key's randomart image is:
++--[ED25519 256]--+
+|    ...          |
+|     o           |
+| o .. .          |
+|..+. o o         |
+|ooo.. + S        |
+|==+. + + o       |
+|*=..B.+.* .      |
+|Bo.=.=o. + . E   |
+|=++oo..oo   .    |
++----[SHA256]-----+
+created SHA256:mFDwrmfiqkTj0NZumTo4i4IkN8GJbst3lSftuiR+zX0 tony@DESKTOP-NEW (ssh-ed25519)
+  private key, keep it secret: C:\Users\tony\.ssh\sshepherd-test-dc
+  public key, give it to servers and sites such as GitHub: C:\Users\tony\.ssh\sshepherd-test-dc.pub
+  next: run `sshepherd keys add C:\Users\tony\.ssh\sshepherd-test-dc`
+```
 
 ### 2. Confirm with Windows that the file holds the default comment
 
@@ -58,9 +66,9 @@ sshepherd keys generate sshepherd-test-dc
 & "$env:SystemRoot\System32\OpenSSH\ssh-keygen.exe" -lf "$HOME\.ssh\sshepherd-test-dc.pub"
 ```
 
-> [!EXPECTED]
->
-> One line: `256`, the fingerprint and the comment sshepherd printed in step 1, and `(ED25519)`.
+```text expected-result
+256 SHA256:mFDwrmfiqkTj0NZumTo4i4IkN8GJbst3lSftuiR+zX0 tony@DESKTOP-NEW (ED25519)
+```
 
 ### 3. Compare the comment with your user and computer name
 
@@ -72,9 +80,9 @@ sshepherd keys generate sshepherd-test-dc
 "$env:USERNAME@$env:COMPUTERNAME"
 ```
 
-> [!EXPECTED]
->
-> Your user name, `@` and your computer name: the same user and computer as the comment in steps 1 and 2.
+```text expected-result
+tony@DESKTOP-NEW
+```
 
 > [!TEARDOWN]
 >

@@ -24,7 +24,7 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it prints an error, this console is not at the root of the repository: change to it, then run this step again.
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 2. Check there is no file at the test's path
@@ -43,7 +43,7 @@ Test-Path "$HOME\.ssh\sshepherd-test-missing"
 >
 > No test makes one, so it is not left from a test: do not move or delete it, and skip this test instead: go on to [08. Add An Unknown Fingerprint](../../08-add-keys/08-add-an-unknown-fingerprint.md).
 
-```text expected-result __unverified__
+```text expected-result
 False
 ```
 
@@ -57,8 +57,6 @@ False
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> One line for each key the agent holds, or `The agent has no identities.`
->
-> Keep the output: it is checked against later.
+```text expected-result
+The agent has no identities.
+```

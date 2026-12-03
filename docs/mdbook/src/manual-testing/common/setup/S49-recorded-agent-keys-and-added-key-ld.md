@@ -35,11 +35,9 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> One line for each key the agent holds, or `The agent has no identities.`
->
-> Keep the output: it is checked against later.
+```text expected-result __unverified__
+The agent has no identities.
+```
 
 ### 3. Make the test key and add it to the agent
 
@@ -66,8 +64,6 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it stopped because `sshepherd-test-ld` is there, run whichever of these teardowns belongs to the test that left it, then start this setup again: [T08. Disabled Stopped Agent And Key LD Teardown](../teardown/T08-disabled-stopped-agent-and-key-ld.md) or [T44. Recorded Agent Keys And Added Key LD Teardown](../teardown/T44-recorded-agent-keys-and-added-key-ld.md).
 
-> [!EXPECTED]
->
-> One line.
->
-> `Identity added:`, the path of `sshepherd-test-ld` in your `.ssh` folder, and `(sshepherd test ld)`.
+```text expected-result __unverified__
+Identity added: C:\Users\tony\.ssh\sshepherd-test-ld (sshepherd test ld)
+```

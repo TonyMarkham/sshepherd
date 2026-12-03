@@ -28,29 +28,34 @@
 sshepherd keys add-new sshepherd-test-b --comment "sshepherd test b"
 ```
 
-> [!EXPECTED]
->
-> `ssh-keygen` prints `Generating public/private ed25519 key pair.`, `Enter passphrase (empty for no passphrase):` and `Enter same passphrase again:`.
->
-> Then `Your identification has been saved in` and the path of `sshepherd-test-b` in your `.ssh` folder, `Your public key has been saved in` and the same path with `.pub` added, `The key fingerprint is:`, then the fingerprint starting `SHA256:` and `sshepherd test b`, `The key's randomart image is:`, and an 11-line randomart picture, different for every key.
->
-> Then sshepherd prints what `keys generate` prints.
->
-> `created`, the same fingerprint, `sshepherd test b`, then `(ssh-ed25519)`.
->
-> Two spaces, `private key, keep it secret:` and the path of `sshepherd-test-b` in your `.ssh` folder.
->
-> Two spaces, `public key, give it to servers and sites such as GitHub:` and the same path with `.pub` added.
->
-> Two spaces, `next: run`, then, in backticks, `sshepherd keys add` and the private key's path.
->
-> Then `ssh-add` asks `Enter passphrase for`, the path of `sshepherd-test-b`, and `:`.
->
-> Then `Identity added:`, the path of `sshepherd-test-b`, and `(sshepherd test b)`.
->
-> ``added``, the fingerprint from the `created` line, then ``sshepherd test b (ssh-ed25519); the agent keeps it until `sshepherd keys remove` removes it``.
->
-> The fingerprint is different for every new key: note it, because steps 3 and 4 look for it.
+```text expected-result
+Generating public/private ed25519 key pair.
+Enter passphrase (empty for no passphrase):
+Enter same passphrase again:
+Your identification has been saved in C:\Users\tony\.ssh\sshepherd-test-b
+Your public key has been saved in C:\Users\tony\.ssh\sshepherd-test-b.pub
+The key fingerprint is:
+SHA256:Qm4vT7cXzR2hLp9sKw1yNd5eFj8uBa3oGi6tHq0rVxE sshepherd test b
+The key's randomart image is:
++--[ED25519 256]--+
+|        .o+*=.   |
+|       . +=Bo.   |
+|        o.*+=    |
+|       . +o*.o   |
+|        S o.B o  |
+|         . =.* . |
+|          o.E.o  |
+|         ..o+o.  |
+|          .oo.   |
++----[SHA256]-----+
+created SHA256:Qm4vT7cXzR2hLp9sKw1yNd5eFj8uBa3oGi6tHq0rVxE sshepherd test b (ssh-ed25519)
+  private key, keep it secret: C:\Users\tony\.ssh\sshepherd-test-b
+  public key, give it to servers and sites such as GitHub: C:\Users\tony\.ssh\sshepherd-test-b.pub
+  next: run `sshepherd keys add C:\Users\tony\.ssh\sshepherd-test-b`
+Enter passphrase for C:\Users\tony\.ssh\sshepherd-test-b:
+Identity added: C:\Users\tony\.ssh\sshepherd-test-b (sshepherd test b)
+added SHA256:Qm4vT7cXzR2hLp9sKw1yNd5eFj8uBa3oGi6tHq0rVxE sshepherd test b (ssh-ed25519); the agent keeps it until `sshepherd keys remove` removes it
+```
 
 ### 2. Check both key files exist
 
@@ -62,7 +67,7 @@ sshepherd keys add-new sshepherd-test-b --comment "sshepherd test b"
 Test-Path "$HOME\.ssh\sshepherd-test-b", "$HOME\.ssh\sshepherd-test-b.pub"
 ```
 
-```text expected-result __unverified__
+```text expected-result
 True
 True
 ```
@@ -77,9 +82,9 @@ True
 & "$env:SystemRoot\System32\OpenSSH\ssh-keygen.exe" -lf "$HOME\.ssh\sshepherd-test-b.pub"
 ```
 
-> [!EXPECTED]
->
-> One line: `256`, the fingerprint you noted in step 1, `sshepherd test b` and `(ED25519)`.
+```text expected-result
+256 SHA256:Qm4vT7cXzR2hLp9sKw1yNd5eFj8uBa3oGi6tHq0rVxE sshepherd test b (ED25519)
+```
 
 ### 4. Confirm with Windows that the agent holds the new key
 
@@ -91,11 +96,9 @@ True
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> Every key line step 2 of the setup recorded, plus one more line, the same line step 3 printed.
->
-> If the setup recorded `The agent has no identities.`, that new line is the only output.
+```text expected-result
+256 SHA256:Qm4vT7cXzR2hLp9sKw1yNd5eFj8uBa3oGi6tHq0rVxE sshepherd test b (ED25519)
+```
 
 > [!TEARDOWN]
 >

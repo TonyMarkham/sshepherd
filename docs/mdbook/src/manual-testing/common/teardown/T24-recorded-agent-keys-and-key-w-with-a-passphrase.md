@@ -43,9 +43,9 @@
 >
 > If it stopped with `the agent is not running …`, go on: the last step checks the agent, and says what to do.
 
-> [!EXPECTED]
->
-> One line from `ssh-add`, saying it removed the test key or could not remove it, or nothing if the test key's files are already gone.
+```text expected-result
+Identity removed: C:\Users\tony\.ssh\sshepherd-test-w.pub ED25519 (sshepherd test w)
+```
 
 ### 2. Confirm the agent holds what it did before
 
@@ -61,9 +61,9 @@
 >
 > If it lists a key the setup did not record, something other than this test added it while the test ran, since step 1 stops while the test key is still held: note which key it is in your report.
 
-> [!EXPECTED]
->
-> The same lines step 2 of the setup recorded.
+```text expected-result
+The agent has no identities.
+```
 
 ### 3. Confirm the test key's files are gone
 
@@ -75,7 +75,7 @@
 Test-Path "$HOME\.ssh\sshepherd-test-w", "$HOME\.ssh\sshepherd-test-w.pub"
 ```
 
-```text expected-result __unverified__
+```text expected-result
 False
 False
 ```
@@ -96,7 +96,7 @@ Get-Service ssh-agent | Select-Object Status, StartType
 >
 > Run this teardown again, then [01. Windows SSH Agent](../../00-before-you-start/01-windows-ssh-agent.md) for whatever still differs.
 
-```text expected-result __unverified__
+```text expected-result
  Status StartType
  ------ ---------
 Running Automatic

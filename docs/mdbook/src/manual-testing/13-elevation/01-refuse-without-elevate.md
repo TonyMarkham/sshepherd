@@ -22,8 +22,8 @@ sshepherd stop
 >
 > The line ends with one code location in square brackets, which the box leaves out because its file, line and column change with the code.
 
-```text expected-result __unverified__
-stop needs administrator rights; run it again with --elevate
+```text expected-result
+stop needs administrator rights; run it again with --elevate [crates\cli\src\commands\command.rs:305:5]
 ```
 
 ### 2. Check the error is on standard error
@@ -36,7 +36,7 @@ stop needs administrator rights; run it again with --elevate
 sshepherd stop 2>$null
 ```
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 3. Confirm with Windows that the agent is still running
@@ -49,7 +49,7 @@ sshepherd stop 2>$null
 Get-Service ssh-agent | Select-Object Status, StartType
 ```
 
-```text expected-result __unverified__
+```text expected-result
  Status StartType
  ------ ---------
 Running Automatic

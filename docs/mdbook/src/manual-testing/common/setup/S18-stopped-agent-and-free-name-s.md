@@ -22,7 +22,7 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it prints an error, this console is not at the root of the repository: change to it, then run this step again.
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 2. Check the test key's names are free
@@ -47,9 +47,9 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it stopped because `sshepherd-test-s` is there, run whichever of these teardowns belongs to the test that left it, then run this step again: [T23. Recorded Agent Keys And Key S Teardown](../teardown/T23-recorded-agent-keys-and-key-s.md) or [T15. Stopped Agent And Free Name S Teardown](../teardown/T15-stopped-agent-and-free-name-s.md).
 
-> [!EXPECTED]
->
-> One line: the path of `sshepherd-test-s` in your `.ssh` folder, then `is free`.
+```text expected-result
+C:\Users\tony\.ssh\sshepherd-test-s is free
+```
 
 ### 3. Stop the agent
 
@@ -73,6 +73,6 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 sshepherd stop --elevate
 ```
 
-```text expected-result __unverified__
+```text expected-result
 stopped the SSH agent; its keys are kept, and come back when it starts
 ```

@@ -30,7 +30,7 @@ sshepherd keys remove
 >
 > `Usage:` names `sshepherd.exe`, the program the alias runs.
 
-```text expected-result __unverified__
+```text expected-result
 error: the following required arguments were not provided:
   <KEY>
 
@@ -49,7 +49,7 @@ For more information, try '--help'.
 sshepherd keys remove 2>$null
 ```
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 3. Confirm with Windows that nothing was removed
@@ -62,11 +62,9 @@ sshepherd keys remove 2>$null
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> One line for each fingerprint step 3 of the setup printed, plus one ending `sshepherd test rr (ED25519)`.
->
-> If the setup printed `The agent has no identities.`, the test key's line is the only output.
+```text expected-result
+256 SHA256:pK4mW9tXc2zR7bNq5vLs1hJf8dYg3uEa0oTi6nKw/Ho sshepherd test rr (ED25519)
+```
 
 > [!TEARDOWN]
 >

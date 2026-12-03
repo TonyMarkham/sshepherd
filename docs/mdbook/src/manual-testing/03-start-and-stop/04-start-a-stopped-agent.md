@@ -40,11 +40,9 @@ started the SSH agent at \\.\pipe\openssh-ssh-agent
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> One line for each key the agent holds, or `The agent has no identities.`
->
-> There is no `Error connecting to agent` message.
+```text expected-result __unverified__
+The agent has no identities.
+```
 
 ### 3. Confirm with Windows that the agent is running
 

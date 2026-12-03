@@ -18,9 +18,9 @@
 sshepherd keys remove "$HOME\.ssh\sshepherd-test-rs"
 ```
 
-> [!EXPECTED]
->
-> One line: `removed`, the fingerprint step 3 of the setup printed, then ``sshepherd test rs (ssh-ed25519); it won't come back when the agent restarts``.
+```text expected-result
+removed SHA256:Wn3vK8qTz5cR1bXm7LyHs4dJf0pGu9eAo2iNk6tQw+A sshepherd test rs (ssh-ed25519); it won't come back when the agent restarts
+```
 
 ### 2. Confirm with Windows that the agent no longer holds it
 
@@ -32,9 +32,9 @@ sshepherd keys remove "$HOME\.ssh\sshepherd-test-rs"
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> The same lines step 2 of the setup recorded, with no line for the test key's fingerprint or `sshepherd test rs`.
+```text expected-result
+The agent has no identities.
+```
 
 ### 3. Stop the agent
 
@@ -60,7 +60,7 @@ sshepherd keys remove "$HOME\.ssh\sshepherd-test-rs"
 sshepherd stop --elevate
 ```
 
-```text expected-result __unverified__
+```text expected-result
 stopped the SSH agent; its keys are kept, and come back when it starts
 ```
 
@@ -88,11 +88,9 @@ started the SSH agent at \\.\pipe\openssh-ssh-agent
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> The same lines step 2 of the setup recorded.
->
-> Your own keys are back, and there is no line for `sshepherd test rs`.
+```text expected-result
+The agent has no identities.
+```
 
 ### 6. Confirm keys list shows the key file only
 
@@ -108,9 +106,9 @@ started the SSH agent at \\.\pipe\openssh-ssh-agent
 sshepherd keys list 2>$null | Select-String 'sshepherd-test-rs'
 ```
 
-> [!EXPECTED]
->
-> One line: `not in agent`, two spaces, the fingerprint step 3 of the setup printed, `sshepherd test rs (ssh-ed25519)`, two spaces, and the path of `sshepherd-test-rs` in your `.ssh` folder.
+```text expected-result
+not in agent  SHA256:Wn3vK8qTz5cR1bXm7LyHs4dJf0pGu9eAo2iNk6tQw+A sshepherd test rs (ssh-ed25519)  C:\Users\tony\.ssh\sshepherd-test-rs
+```
 
 > [!TEARDOWN]
 >

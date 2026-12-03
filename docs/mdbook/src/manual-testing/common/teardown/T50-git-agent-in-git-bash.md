@@ -24,9 +24,9 @@
 out="$(ssh-agent -k)" && eval "$out" && rm /tmp/sshepherd-test-git-agent.txt
 ```
 
-> [!EXPECTED]
->
-> One line: `Agent pid`, the first process ID step 3 of the setup printed, then `killed`.
+```text expected-result __unverified__
+Agent pid 2417 killed
+```
 
 ### 2. Only if the Git Bash window is gone: stop Git's agent from PowerShell
 
@@ -130,13 +130,11 @@ False
 Get-Process ssh-agent | Select-Object Id, Path
 ```
 
-> [!EXPECTED]
->
-> A table with an `Id` and a `Path` column, and one row: the Windows service's agent.
->
-> The process IDs differ on every run.
->
-> The Windows service's agent's Path may show `C:\WINDOWS\System32\OpenSSH\ssh-agent.exe` instead of being blank, depending on your rights.
+```text expected-result __unverified__
+  Id Path
+  -- ----
+4012
+```
 
 ### 7. Confirm that row is the Windows service's
 
@@ -148,9 +146,9 @@ Get-Process ssh-agent | Select-Object Id, Path
 (Get-CimInstance Win32_Service -Filter "Name='ssh-agent'").ProcessId
 ```
 
-> [!EXPECTED]
->
-> One number: the process ID step 6 listed.
+```text expected-result __unverified__
+4012
+```
 
 ### 8. Confirm the agent is running and starts at boot
 

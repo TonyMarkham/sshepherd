@@ -22,7 +22,7 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it prints an error, this console is not at the root of the repository: change to it, then run this step again.
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 2. Make the test key and record its hashes
@@ -50,8 +50,9 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it stopped because `sshepherd-test-x` is there, run the [T16. Key X And Its Hashes Teardown](../teardown/T16-key-x-and-its-hashes.md), then run this step again.
 
-> [!EXPECTED]
->
-> A table with the headings `Hash` and `Path`, and two rows: a 64-character hash, then the path of `sshepherd-test-x` in your `.ssh` folder, and a hash, then the path of `sshepherd-test-x.pub` there.
->
-> The hashes are different for every new key: keep them, because the test compares them.
+```text expected-result
+Hash                                                             Path
+----                                                             ----
+C9C10428795766102858A7D2CA316D4A3B4A9CB0421D097CEFC7DEE773D772B1 C:\Users\tony\.ssh\sshepherd-test-x
+637727289BE9554C294BC43F31C2E8D643C79B852783230EBAED5104CA3F0045 C:\Users\tony\.ssh\sshepherd-test-x.pub
+```

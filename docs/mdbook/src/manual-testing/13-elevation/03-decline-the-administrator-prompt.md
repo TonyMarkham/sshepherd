@@ -34,8 +34,8 @@ sshepherd stop --elevate
 >
 > The line ends with one code location in square brackets, which the box leaves out because its file, line and column change with the code.
 
-```text expected-result __unverified__
-the administrator prompt was declined
+```text expected-result
+the administrator prompt was declined [crates\cli\src\elevation\windows_elevation.rs:126:17]
 ```
 
 ### 2. Confirm with Windows that stop did not run
@@ -48,7 +48,7 @@ the administrator prompt was declined
 Get-Service ssh-agent | Select-Object Status, StartType
 ```
 
-```text expected-result __unverified__
+```text expected-result
  Status StartType
  ------ ---------
 Running Automatic

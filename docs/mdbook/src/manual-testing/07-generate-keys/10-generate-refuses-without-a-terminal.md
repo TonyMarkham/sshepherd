@@ -28,8 +28,8 @@
 >
 > The error line ends with one code location in square brackets, which the box leaves out because its file, line and column change with the code.
 
-```text expected-result __unverified__
-keys generate needs a terminal to ask for a passphrase
+```text expected-result
+keys generate needs a terminal to ask for a passphrase [crates\cli\src\commands\keys_command.rs:326:5]
 ```
 
 ### 2. Check nothing was made
@@ -42,7 +42,7 @@ keys generate needs a terminal to ask for a passphrase
 Test-Path "$HOME\.ssh\sshepherd-test-t", "$HOME\.ssh\sshepherd-test-t.pub"
 ```
 
-```text expected-result __unverified__
+```text expected-result
 False
 False
 ```

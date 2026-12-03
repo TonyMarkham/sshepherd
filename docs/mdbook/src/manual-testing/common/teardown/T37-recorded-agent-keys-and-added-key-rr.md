@@ -43,9 +43,9 @@
 >
 > If it stopped with `the agent is not running …`, go on: the last step checks the agent, and says what to do.
 
-> [!EXPECTED]
->
-> One line from `ssh-add`, saying it removed the test key or could not remove it, or nothing if the test key's files are already gone.
+```text expected-result
+Identity removed: C:\Users\tony\.ssh\sshepherd-test-rr.pub ED25519 (sshepherd test rr)
+```
 
 ### 2. Compare the agent's keys with the ones the setup recorded
 
@@ -86,7 +86,7 @@
 >
 > When the agent holds every key the setup recorded, and no other, nothing is printed.
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 3. Only if step 2 printed a <= line: add back any key the agent no longer holds
@@ -120,11 +120,8 @@
 >
 > If it warns that no private key file is recorded for a fingerprint, the teardown cannot add that key back: note the fingerprint in your report.
 
-> [!EXPECTED]
->
-> For each key the setup recorded that the agent no longer holds, a passphrase prompt naming its recorded file if the key has a passphrase, then a line starting `Identity added:` with the file and the key's comment.
->
-> A `WARNING:` line names any fingerprint with no recorded file, or says a record is missing.
+```text expected-result
+```
 
 ### 4. Delete both records
 
@@ -142,7 +139,7 @@
 Remove-Item "$env:TEMP\sshepherd-test-agent-keys.txt", "$env:TEMP\sshepherd-test-agent-key-files.txt" -ErrorAction SilentlyContinue
 ```
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 5. Confirm both records are gone
@@ -155,7 +152,7 @@ Remove-Item "$env:TEMP\sshepherd-test-agent-keys.txt", "$env:TEMP\sshepherd-test
 Test-Path "$env:TEMP\sshepherd-test-agent-keys.txt", "$env:TEMP\sshepherd-test-agent-key-files.txt"
 ```
 
-```text expected-result __unverified__
+```text expected-result
 False
 False
 ```
@@ -170,7 +167,7 @@ False
 Test-Path "$HOME\.ssh\sshepherd-test-rr", "$HOME\.ssh\sshepherd-test-rr.pub"
 ```
 
-```text expected-result __unverified__
+```text expected-result
 False
 False
 ```
@@ -191,7 +188,7 @@ Get-Service ssh-agent | Select-Object Status, StartType
 >
 > Run this teardown again, then [01. Windows SSH Agent](../../00-before-you-start/01-windows-ssh-agent.md) for whatever still differs.
 
-```text expected-result __unverified__
+```text expected-result
  Status StartType
  ------ ---------
 Running Automatic

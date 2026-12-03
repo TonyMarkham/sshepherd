@@ -30,7 +30,7 @@ sshepherd keys generate sshepherd-test-y.pub
 >
 > The name shows as you typed it.
 
-```text expected-result __unverified__
+```text expected-result
 sshepherd-test-y.pub names a public key; give the private key's name, without .pub, and the .pub is made beside it
 ```
 
@@ -50,7 +50,7 @@ sshepherd-test-y.pub names a public key; give the private key's name, without .p
 sshepherd keys generate sshepherd-test-y.pub 2>$null
 ```
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 3. Check nothing was made
@@ -63,7 +63,7 @@ sshepherd keys generate sshepherd-test-y.pub 2>$null
 Test-Path "$HOME\.ssh\sshepherd-test-y", "$HOME\.ssh\sshepherd-test-y.pub", "$HOME\.ssh\sshepherd-test-y.pub.pub"
 ```
 
-```text expected-result __unverified__
+```text expected-result
 False
 False
 False

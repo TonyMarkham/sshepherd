@@ -23,9 +23,9 @@ $fingerprint = (& "$env:SystemRoot\System32\OpenSSH\ssh-keygen.exe" -lf "$HOME\.
 $fingerprint
 ```
 
-> [!EXPECTED]
->
-> One line: the fingerprint step 3 of the setup printed, starting `SHA256:`.
+```text expected-result
+SHA256:lGTgskoJi+revo2zv6mYcvPrk+hm9ecJaofCVIl54Q4
+```
 
 ### 2. Add the key by its fingerprint
 
@@ -43,13 +43,10 @@ sshepherd keys add $fingerprint
 >
 > The key has no passphrase, so no passphrase is asked for.
 
-> [!EXPECTED]
->
-> Two lines.
->
-> `Identity added:`, the path of `sshepherd-test-f` in your `.ssh` folder, and `(sshepherd test f)`.
->
-> ``added``, the fingerprint step 3 of the setup printed, then ``sshepherd test f (ssh-ed25519); the agent keeps it until `sshepherd keys remove` removes it``.
+```text expected-result
+Identity added: C:\Users\tony\.ssh\sshepherd-test-f (sshepherd test f)
+added SHA256:lGTgskoJi+revo2zv6mYcvPrk+hm9ecJaofCVIl54Q4 sshepherd test f (ssh-ed25519); the agent keeps it until `sshepherd keys remove` removes it
+```
 
 ### 3. Confirm with Windows that the agent holds the key
 
@@ -61,11 +58,9 @@ sshepherd keys add $fingerprint
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> Every key line step 2 of the setup recorded, plus one more line, the same line the setup printed for the test key: `256`, its fingerprint, then `sshepherd test f (ED25519)`.
->
-> If the setup recorded `The agent has no identities.`, that new line is the only output.
+```text expected-result
+256 SHA256:lGTgskoJi+revo2zv6mYcvPrk+hm9ecJaofCVIl54Q4 sshepherd test f (ED25519)
+```
 
 > [!TEARDOWN]
 >

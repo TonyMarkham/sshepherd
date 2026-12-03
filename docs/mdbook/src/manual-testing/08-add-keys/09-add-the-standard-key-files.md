@@ -26,15 +26,10 @@
 sshepherd keys add
 ```
 
-> [!EXPECTED]
->
-> One result for each standard private key file step 2 of the setup listed, in the order `id_ed25519`, `id_ecdsa`, `id_rsa`.
->
-> For a key the agent did not hold: `Enter passphrase for` and its path, only if it has a passphrase; then `Identity added:`, its path and its comment in brackets; then `added`, its fingerprint, its comment and its type in brackets, then ``; the agent keeps it until `sshepherd keys remove` removes it``.
->
-> For a key the agent already holds: one line, `the SSH agent already holds`, its fingerprint, its comment and its type in brackets.
->
-> Note the fingerprint on each `added` line: step 3 and the teardown look for them.
+```text expected-result __unverified__
+Identity added: C:\Users\tony\.ssh\id_ed25519 (tony@DESKTOP-NEW)
+added SHA256:J6Ga0hVNq3XiqDkzRupkbMHslE8xNwCnaZDlcZHp2Fs tony@DESKTOP-NEW (ssh-ed25519); the agent keeps it until `sshepherd keys remove` removes it
+```
 
 ### 2. Add with no key named again
 
@@ -46,11 +41,9 @@ sshepherd keys add
 sshepherd keys add
 ```
 
-> [!EXPECTED]
->
-> One line for each standard private key file step 2 of the setup listed, in the order `id_ed25519`, `id_ecdsa`, `id_rsa`: `the SSH agent already holds`, its fingerprint, its comment and its type in brackets.
->
-> No passphrase is asked for, and there is no `Identity added:` line.
+```text expected-result __unverified__
+the SSH agent already holds SHA256:J6Ga0hVNq3XiqDkzRupkbMHslE8xNwCnaZDlcZHp2Fs tony@DESKTOP-NEW (ssh-ed25519)
+```
 
 ### 3. Confirm with Windows that the agent holds every standard key
 
@@ -62,13 +55,9 @@ sshepherd keys add
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> Every key line step 3 of the setup recorded, plus one line for each `added` line in step 1, with the same fingerprint.
->
-> If the setup recorded `The agent has no identities.`, the new lines are the only output.
->
-> Every fingerprint step 2 showed is in this list.
+```text expected-result __unverified__
+256 SHA256:J6Ga0hVNq3XiqDkzRupkbMHslE8xNwCnaZDlcZHp2Fs tony@DESKTOP-NEW (ED25519)
+```
 
 > [!TEARDOWN]
 >

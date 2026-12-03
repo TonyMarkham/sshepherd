@@ -48,9 +48,9 @@ sshepherd keys add "$HOME\.ssh\sshepherd-test-add-damaged"
 >
 > No passphrase is asked for, and there is no `ssh-add` output.
 
-> [!EXPECTED]
->
-> One line on standard error: `skipped`, the path of `sshepherd-test-add-damaged.pub` in your `.ssh` folder, `: it is not an OpenSSH public key file`, and two code locations in square brackets.
+```text expected-result __unverified__
+skipped C:\Users\tony\.ssh\sshepherd-test-add-damaged.pub: it is not an OpenSSH public key file [crates\core\src\keys\public_key_file.rs:97:28] [crates\cli\src\commands\keys_command.rs:279:45]
+```
 
 ### 2. Check the error is on standard error
 
@@ -75,9 +75,9 @@ sshepherd keys add "$HOME\.ssh\sshepherd-test-add-damaged" 2>$null
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> The same lines step 2 of the setup recorded.
+```text expected-result __unverified__
+The agent has no identities.
+```
 
 > [!TEARDOWN]
 >

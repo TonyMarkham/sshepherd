@@ -117,11 +117,9 @@ Failed to lock agent: communication with agent failed
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> The lines step 2 of the setup recorded, plus one ending `sshepherd test lu (ED25519)`.
->
-> If the setup recorded `The agent has no identities.`, the test key's line is the only output.
+```text expected-result __unverified__
+256 SHA256:A6YatLvHwCFvIg2crhC6L+At8Fhnxk/wrhNT3DQNZe0 sshepherd test lu (ED25519)
+```
 
 ### 5. Confirm the agent still reports as running
 

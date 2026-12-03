@@ -26,11 +26,10 @@
 sshepherd keys add "$HOME\.ssh\sshepherd-test-w"
 ```
 
-> [!EXPECTED]
->
-> `Enter passphrase for`, the path of `sshepherd-test-w` in your `.ssh` folder, and `:`.
->
-> Then, after you type `wrong`, `Bad passphrase, try again for`, the same path, and `:`.
+```text expected-result
+Enter passphrase for C:\Users\tony\.ssh\sshepherd-test-w:
+Bad passphrase, try again for C:\Users\tony\.ssh\sshepherd-test-w:
+```
 
 ### 2. Give up at the second prompt
 
@@ -42,9 +41,9 @@ sshepherd keys add "$HOME\.ssh\sshepherd-test-w"
 >
 > At `ssh-add`'s second prompt, press Enter without typing anything.
 
-> [!EXPECTED]
->
-> After `ssh-add`'s own prompts and messages, one line on standard error: `ssh-add stopped with exit code: 1; its message above says why, and`, then, in backticks, `sshepherd keys add` and the path of `sshepherd-test-w` in your `.ssh` folder, then `tries again`, and one code location in square brackets.
+```text expected-result
+ssh-add stopped with exit code: 1; its message above says why, and `sshepherd keys add C:\Users\tony\.ssh\sshepherd-test-w` tries again [crates\cli\src\commands\keys_command.rs:246:17]
+```
 
 ### 3. Confirm with Windows that the key was not added
 
@@ -56,9 +55,9 @@ sshepherd keys add "$HOME\.ssh\sshepherd-test-w"
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> The same lines step 2 of the setup recorded, with no line for `sshepherd test w`.
+```text expected-result
+The agent has no identities.
+```
 
 ### 4. Run the command the error gave, with the right passphrase
 
@@ -74,15 +73,11 @@ sshepherd keys add "$HOME\.ssh\sshepherd-test-w"
 sshepherd keys add "$HOME\.ssh\sshepherd-test-w"
 ```
 
-> [!EXPECTED]
->
-> Three lines.
->
-> `Enter passphrase for`, the path of `sshepherd-test-w` in your `.ssh` folder, and `:`.
->
-> `Identity added:`, the same path, and `(sshepherd test w)`.
->
-> ``added``, the fingerprint step 3 of the setup printed, then ``sshepherd test w (ssh-ed25519); the agent keeps it until `sshepherd keys remove` removes it``.
+```text expected-result
+Enter passphrase for C:\Users\tony\.ssh\sshepherd-test-w:
+Identity added: C:\Users\tony\.ssh\sshepherd-test-w (sshepherd test w)
+added SHA256:JurB6aG+CHZivMFuvhkusmHH7K6d/1t/XI1XmYKgZw8 sshepherd test w (ssh-ed25519); the agent keeps it until `sshepherd keys remove` removes it
+```
 
 > [!TEARDOWN]
 >

@@ -24,13 +24,10 @@ sshepherd keys add "$HOME\.ssh\sshepherd-test-u.pub"
 >
 > The key has no passphrase, so no passphrase is asked for.
 
-> [!EXPECTED]
->
-> Two lines.
->
-> `Identity added:`, the path of `sshepherd-test-u` in your `.ssh` folder, and `(sshepherd test u)`.
->
-> ``added``, the fingerprint step 3 of the setup printed, then ``sshepherd test u (ssh-ed25519); the agent keeps it until `sshepherd keys remove` removes it``.
+```text expected-result
+Identity added: C:\Users\tony\.ssh\sshepherd-test-u (sshepherd test u)
+added SHA256:Lhv+FG3/vx2CAsAmaYykKOQSbn5vidWCrEHdRbhvmiA sshepherd test u (ssh-ed25519); the agent keeps it until `sshepherd keys remove` removes it
+```
 
 ### 2. Confirm with Windows that the agent holds the key
 
@@ -42,11 +39,9 @@ sshepherd keys add "$HOME\.ssh\sshepherd-test-u.pub"
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> Every key line step 2 of the setup recorded, plus one more line, the same line the setup printed for the test key: `256`, its fingerprint, then `sshepherd test u (ED25519)`.
->
-> If the setup recorded `The agent has no identities.`, that new line is the only output.
+```text expected-result
+256 SHA256:Lhv+FG3/vx2CAsAmaYykKOQSbn5vidWCrEHdRbhvmiA sshepherd test u (ED25519)
+```
 
 > [!TEARDOWN]
 >

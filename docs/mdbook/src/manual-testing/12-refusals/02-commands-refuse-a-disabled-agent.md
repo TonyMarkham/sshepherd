@@ -26,8 +26,8 @@ sshepherd start
 >
 > The error line ends with one code location in square brackets, which the box leaves out because its file, line and column change with the code.
 
-```text expected-result __unverified__
-the SSH agent is disabled; run `sshepherd enable --elevate` first
+```text expected-result
+the SSH agent is disabled; run `sshepherd enable --elevate` first [crates\cli\src\commands\command.rs:286:20]
 ```
 
 ### 2. Turn autostart on
@@ -44,8 +44,8 @@ sshepherd autostart on
 >
 > The error line ends with one code location in square brackets, which the box leaves out because its file, line and column change with the code.
 
-```text expected-result __unverified__
-the SSH agent is disabled; run `sshepherd enable --elevate` first
+```text expected-result
+the SSH agent is disabled; run `sshepherd enable --elevate` first [crates\cli\src\commands\command.rs:357:20]
 ```
 
 ### 3. Add the standard keys
@@ -64,8 +64,8 @@ sshepherd keys add
 >
 > `ssh-add` does not run, and nothing asks for a passphrase.
 
-```text expected-result __unverified__
-the SSH agent is disabled; run `sshepherd enable --elevate` first
+```text expected-result
+the SSH agent is disabled; run `sshepherd enable --elevate` first [crates\cli\src\commands\keys_command.rs:537:18]
 ```
 
 ### 4. Remove every key
@@ -82,8 +82,8 @@ sshepherd keys remove --all
 >
 > The error line ends with one code location in square brackets, which the box leaves out because its file, line and column change with the code.
 
-```text expected-result __unverified__
-the SSH agent is disabled; run `sshepherd enable --elevate` first
+```text expected-result
+the SSH agent is disabled; run `sshepherd enable --elevate` first [crates\cli\src\commands\keys_command.rs:537:18]
 ```
 
 ### 5. Lock the agent
@@ -102,8 +102,8 @@ sshepherd keys lock
 >
 > No passphrase prompt appears before the error.
 
-```text expected-result __unverified__
-the SSH agent is disabled; run `sshepherd enable --elevate` first
+```text expected-result
+the SSH agent is disabled; run `sshepherd enable --elevate` first [crates\cli\src\commands\keys_command.rs:537:18]
 ```
 
 ### 6. Unlock the agent
@@ -122,8 +122,8 @@ sshepherd keys unlock
 >
 > No passphrase prompt appears before the error.
 
-```text expected-result __unverified__
-the SSH agent is disabled; run `sshepherd enable --elevate` first
+```text expected-result
+the SSH agent is disabled; run `sshepherd enable --elevate` first [crates\cli\src\commands\keys_command.rs:537:18]
 ```
 
 ### 7. Make and add a new key
@@ -142,8 +142,8 @@ sshepherd keys add-new sshepherd-test-d
 >
 > `ssh-keygen` does not run, and nothing asks for a passphrase.
 
-```text expected-result __unverified__
-the SSH agent is disabled; run `sshepherd enable --elevate` first
+```text expected-result
+the SSH agent is disabled; run `sshepherd enable --elevate` first [crates\cli\src\commands\keys_command.rs:537:18]
 ```
 
 ### 8. Check that add-new made nothing
@@ -156,7 +156,7 @@ the SSH agent is disabled; run `sshepherd enable --elevate` first
 Test-Path "$HOME\.ssh\sshepherd-test-d", "$HOME\.ssh\sshepherd-test-d.pub"
 ```
 
-```text expected-result __unverified__
+```text expected-result
 False
 False
 ```
@@ -171,7 +171,7 @@ False
 Get-Service ssh-agent | Select-Object Status, StartType
 ```
 
-```text expected-result __unverified__
+```text expected-result
  Status StartType
  ------ ---------
 Stopped  Disabled

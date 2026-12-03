@@ -18,7 +18,7 @@
 Get-Service ssh-agent | Select-Object Status
 ```
 
-```text expected-result __unverified__
+```text expected-result
  Status
  ------
 Stopped
@@ -44,21 +44,31 @@ sshepherd keys generate sshepherd-test-s --comment "sshepherd test s"
 >
 > No error about the agent appears.
 
-> [!EXPECTED]
->
-> `ssh-keygen` prints `Generating public/private ed25519 key pair.`, `Enter passphrase (empty for no passphrase):` and `Enter same passphrase again:`.
->
-> Then `Your identification has been saved in` and the path of `sshepherd-test-s` in your `.ssh` folder, `Your public key has been saved in` and the same path with `.pub` added, `The key fingerprint is:`, then the fingerprint starting `SHA256:` and `sshepherd test s`, `The key's randomart image is:`, and an 11-line randomart picture, different for every key.
->
-> Then sshepherd prints four lines.
->
-> `created`, the same fingerprint, then `sshepherd test s (ssh-ed25519)`.
->
-> Two spaces, `private key, keep it secret:` and the path of `sshepherd-test-s` in your `.ssh` folder.
->
-> Two spaces, `public key, give it to servers and sites such as GitHub:` and the same path with `.pub` added.
->
-> Two spaces, `next: run`, then, in backticks, `sshepherd keys add` and the private key's path.
+```text expected-result
+Generating public/private ed25519 key pair.
+Enter passphrase (empty for no passphrase):
+Enter same passphrase again:
+Your identification has been saved in C:\Users\tony\.ssh\sshepherd-test-s
+Your public key has been saved in C:\Users\tony\.ssh\sshepherd-test-s.pub
+The key fingerprint is:
+SHA256:uoB/vH23L8ZZXCZmRBMnnUvNLh49kbcZNh4OJfk3BX4 sshepherd test s
+The key's randomart image is:
++--[ED25519 256]--+
+|             oO*=|
+|             +o&*|
+|             .OoE|
+|              *@*|
+|        S    = *+|
+|   .   .      +  |
+|  . ...    . o   |
+|   . .oo  . *    |
+|    ..o... o.+.  |
++----[SHA256]-----+
+created SHA256:uoB/vH23L8ZZXCZmRBMnnUvNLh49kbcZNh4OJfk3BX4 sshepherd test s (ssh-ed25519)
+  private key, keep it secret: C:\Users\tony\.ssh\sshepherd-test-s
+  public key, give it to servers and sites such as GitHub: C:\Users\tony\.ssh\sshepherd-test-s.pub
+  next: run `sshepherd keys add C:\Users\tony\.ssh\sshepherd-test-s`
+```
 
 ### 3. Check both key files exist
 
@@ -70,7 +80,7 @@ sshepherd keys generate sshepherd-test-s --comment "sshepherd test s"
 Test-Path "$HOME\.ssh\sshepherd-test-s", "$HOME\.ssh\sshepherd-test-s.pub"
 ```
 
-```text expected-result __unverified__
+```text expected-result
 True
 True
 ```
@@ -85,7 +95,7 @@ True
 Get-Service ssh-agent | Select-Object Status
 ```
 
-```text expected-result __unverified__
+```text expected-result
  Status
  ------
 Stopped

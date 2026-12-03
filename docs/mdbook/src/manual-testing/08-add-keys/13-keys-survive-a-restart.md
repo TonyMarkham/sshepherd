@@ -18,11 +18,9 @@
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> One line for each key the agent holds, including one ending in `sshepherd test r (ED25519)`.
->
-> Keep this output, and note the fingerprint on the test key's line: steps 4 and 5 look for it.
+```text expected-result
+256 SHA256:JyIRM+KeQJTfLEc8kzkzuFdRA7a+qUmjJY8gs55mjbY sshepherd test r (ED25519)
+```
 
 ### 2. Stop the agent
 
@@ -48,7 +46,7 @@
 sshepherd stop --elevate
 ```
 
-```text expected-result __unverified__
+```text expected-result
 stopped the SSH agent; its keys are kept, and come back when it starts
 ```
 
@@ -84,9 +82,9 @@ sshepherd keys list | Select-String 'sshepherd-test-r$'
 >
 > `Select-String` filters only standard output, so if one of your own `.pub` files cannot be read, a `skipped …` line for it shows too.
 
-> [!EXPECTED]
->
-> One row: `in agent`, six spaces, the fingerprint from step 1, `sshepherd test r (ssh-ed25519)`, two spaces, and the path of `sshepherd-test-r` in your `.ssh` folder.
+```text expected-result
+in agent      SHA256:JyIRM+KeQJTfLEc8kzkzuFdRA7a+qUmjJY8gs55mjbY sshepherd test r (ssh-ed25519)  C:\Users\tony\.ssh\sshepherd-test-r
+```
 
 ### 5. Confirm with Windows that the agent holds the same keys
 
@@ -98,9 +96,9 @@ sshepherd keys list | Select-String 'sshepherd-test-r$'
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> Exactly the lines step 1 recorded.
+```text expected-result
+256 SHA256:JyIRM+KeQJTfLEc8kzkzuFdRA7a+qUmjJY8gs55mjbY sshepherd test r (ED25519)
+```
 
 > [!TEARDOWN]
 >

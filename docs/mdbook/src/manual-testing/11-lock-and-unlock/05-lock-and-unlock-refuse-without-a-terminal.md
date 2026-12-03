@@ -24,8 +24,8 @@
 >
 > The command returns at once, with no `Passphrase to lock the SSH agent:` prompt.
 
-```text expected-result __unverified__
-keys lock needs a terminal to ask for a passphrase
+```text expected-result
+keys lock needs a terminal to ask for a passphrase [crates\cli\src\commands\keys_command.rs:386:5]
 ```
 
 ### 2. Unlock with no terminal
@@ -44,8 +44,8 @@ keys lock needs a terminal to ask for a passphrase
 >
 > The command returns at once, with no `Passphrase to unlock the SSH agent:` prompt.
 
-```text expected-result __unverified__
-keys unlock needs a terminal to ask for a passphrase
+```text expected-result
+keys unlock needs a terminal to ask for a passphrase [crates\cli\src\commands\keys_command.rs:410:5]
 ```
 
 > [!TEARDOWN]

@@ -18,11 +18,9 @@
 sshepherd keys list
 ```
 
-> [!EXPECTED]
->
-> One row for each key file in your `.ssh` folder and each key the agent holds.
->
-> Among them is the test key's row: `in agent`, six spaces, the fingerprint step 4 of the setup printed, `sshepherd test v (ssh-ed25519)`, two spaces, and the path of `sshepherd-test-v` in your `.ssh` folder.
+```text expected-result
+in agent      SHA256:rm1e75uSz5hVHyie2yxWjfh7PvWjgthVwU9pVwdzlmA sshepherd test v (ssh-ed25519)  C:\Users\tony\.ssh\sshepherd-test-v
+```
 
 ### 2. List the keys with elevate
 
@@ -42,11 +40,9 @@ sshepherd keys list
 sshepherd keys list --elevate
 ```
 
-> [!EXPECTED]
->
-> Exactly the rows step 1 printed, in the same order, with the same files under your own `.ssh` folder, and the test key still `in agent`.
->
-> No `could not find your home folder` message appears.
+```text expected-result
+in agent      SHA256:rm1e75uSz5hVHyie2yxWjfh7PvWjgthVwU9pVwdzlmA sshepherd test v (ssh-ed25519)  C:\Users\tony\.ssh\sshepherd-test-v
+```
 
 > [!TEARDOWN]
 >

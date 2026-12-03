@@ -18,9 +18,9 @@
 sshepherd keys remove "$HOME\.ssh\sshepherd-test-rk"
 ```
 
-> [!EXPECTED]
->
-> One line: `removed`, the fingerprint step 3 of the setup printed, then ``sshepherd test rk (ssh-ed25519); it won't come back when the agent restarts``.
+```text expected-result
+removed SHA256:Zx5bN7qWm2cR9tLk4vHf8sJd1pYg6uEa3oKi0nTw+Rk sshepherd test rk (ssh-ed25519); it won't come back when the agent restarts
+```
 
 ### 2. Confirm with Windows that the agent no longer holds the key
 
@@ -32,9 +32,9 @@ sshepherd keys remove "$HOME\.ssh\sshepherd-test-rk"
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> The same lines step 2 of the setup recorded, with no line for the test key's fingerprint or `sshepherd test rk`.
+```text expected-result
+The agent has no identities.
+```
 
 ### 3. Add the key back with Windows' ssh-add
 
@@ -46,9 +46,9 @@ sshepherd keys remove "$HOME\.ssh\sshepherd-test-rk"
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" "$HOME\.ssh\sshepherd-test-rk"
 ```
 
-> [!EXPECTED]
->
-> One line: `Identity added:`, the path of `sshepherd-test-rk` in your `.ssh` folder, and `(sshepherd test rk)`.
+```text expected-result
+Identity added: C:\Users\tony\.ssh\sshepherd-test-rk (sshepherd test rk)
+```
 
 ### 4. Remove the key by its public key file
 
@@ -60,9 +60,9 @@ sshepherd keys remove "$HOME\.ssh\sshepherd-test-rk"
 sshepherd keys remove "$HOME\.ssh\sshepherd-test-rk.pub"
 ```
 
-> [!EXPECTED]
->
-> One line: `removed`, the fingerprint step 3 of the setup printed, then ``sshepherd test rk (ssh-ed25519); it won't come back when the agent restarts``.
+```text expected-result
+removed SHA256:Zx5bN7qWm2cR9tLk4vHf8sJd1pYg6uEa3oKi0nTw+Rk sshepherd test rk (ssh-ed25519); it won't come back when the agent restarts
+```
 
 ### 5. Confirm with Windows that the agent no longer holds the key
 
@@ -74,9 +74,9 @@ sshepherd keys remove "$HOME\.ssh\sshepherd-test-rk.pub"
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> The same lines step 2 of the setup recorded, with no line for the test key's fingerprint or `sshepherd test rk`.
+```text expected-result
+The agent has no identities.
+```
 
 ### 6. Confirm both key files are untouched
 
@@ -88,7 +88,7 @@ sshepherd keys remove "$HOME\.ssh\sshepherd-test-rk.pub"
 Test-Path "$HOME\.ssh\sshepherd-test-rk", "$HOME\.ssh\sshepherd-test-rk.pub"
 ```
 
-```text expected-result __unverified__
+```text expected-result
 True
 True
 ```

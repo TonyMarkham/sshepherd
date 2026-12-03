@@ -55,9 +55,9 @@
 >
 > If it stopped with `the agent is not running …`, go on: the last step checks the agent, and says what to do.
 
-> [!EXPECTED]
->
-> One line for each standard key the agent holds that it did not hold when the setup ran, its file name and its fingerprint, or nothing when there is none.
+```text expected-result __unverified__
+id_ed25519 SHA256:J6Ga0hVNq3XiqDkzRupkbMHslE8xNwCnaZDlcZHp2Fs
+```
 
 ### 2. Take the listed keys out of the agent and delete the record
 
@@ -98,9 +98,9 @@
 >
 > If it stopped with `the agent is not running …`, go on: the last step checks the agent, and says what to do.
 
-> [!EXPECTED]
->
-> One line from `ssh-add` for each of your standard keys that the setup did not record: that it removed the key, for each key step 1 listed, or that it could not remove it, for a key the agent does not hold.
+```text expected-result __unverified__
+Identity removed: C:\Users\tony\.ssh\id_ed25519.pub ED25519 (tony@DESKTOP-NEW)
+```
 
 ### 3. Only if step 1 listed a key step 1 of the test did not add: delete only the record
 
@@ -129,9 +129,9 @@ Remove-Item "$env:TEMP\sshepherd-test-standard-keys.txt"
 >
 > If it lists a key the setup did not record that is not one you chose to keep, something other than this test added it while the test ran: note which key it is in your report.
 
-> [!EXPECTED]
->
-> The same lines step 3 of the setup recorded, plus any key you chose to keep in the agent.
+```text expected-result __unverified__
+The agent has no identities.
+```
 
 ### 5. Confirm the record is gone
 

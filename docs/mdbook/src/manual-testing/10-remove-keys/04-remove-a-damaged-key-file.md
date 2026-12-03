@@ -44,9 +44,9 @@ sshepherd keys remove "$HOME\.ssh\sshepherd-test-rd.pub"
 >
 > The line ends with two code locations in square brackets, which this leaves out because their file, line and column change with the code.
 
-> [!EXPECTED]
->
-> One line on standard error: `skipped`, the path of `sshepherd-test-rd.pub` in your `.ssh` folder, then `: it is not an OpenSSH public key file`.
+```text expected-result __unverified__
+skipped C:\Users\tony\.ssh\sshepherd-test-rd.pub: it is not an OpenSSH public key file [crates\core\src\keys\public_key_file.rs:97:28] [crates\cli\src\commands\key_argument.rs:30:71]
+```
 
 ### 2. Confirm with Windows that nothing was removed
 
@@ -58,9 +58,9 @@ sshepherd keys remove "$HOME\.ssh\sshepherd-test-rd.pub"
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> The same lines step 2 of the setup recorded.
+```text expected-result __unverified__
+The agent has no identities.
+```
 
 > [!TEARDOWN]
 >

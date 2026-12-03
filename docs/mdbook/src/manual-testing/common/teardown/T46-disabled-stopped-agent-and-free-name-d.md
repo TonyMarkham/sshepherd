@@ -39,7 +39,7 @@
 > >
 > > If the agent takes a moment to start, PowerShell prints a `WARNING: Waiting for service …` line.
 >
-> ```text expected-result __unverified__
+> ```text expected-result
 > ```
 
 ### 2. Close the administrator console
@@ -91,9 +91,8 @@
 >
 > When there is no test key, which is what a pass leaves, this prints nothing.
 
-> [!EXPECTED]
->
-> When there is a test key and the block does not stop, the only line it prints is `ssh-add` saying it removed the key, or that it could not.
+```text expected-result
+```
 
 ### 4. Confirm no test key is left
 
@@ -105,7 +104,7 @@
 Test-Path "$HOME\.ssh\sshepherd-test-d", "$HOME\.ssh\sshepherd-test-d.pub"
 ```
 
-```text expected-result __unverified__
+```text expected-result
 False
 False
 ```
@@ -126,7 +125,7 @@ Get-Service ssh-agent | Select-Object Status, StartType
 >
 > Run this teardown again, then [01. Windows SSH Agent](../../00-before-you-start/01-windows-ssh-agent.md) for whatever still differs.
 
-```text expected-result __unverified__
+```text expected-result
  Status StartType
  ------ ---------
 Running Automatic

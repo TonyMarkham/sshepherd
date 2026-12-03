@@ -35,11 +35,9 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> One line for each key the agent holds, or `The agent has no identities.`
->
-> Keep the output: it is checked against later.
+```text expected-result __unverified__
+The agent has no identities.
+```
 
 ### 3. Make the test key and add it to the agent
 
@@ -66,8 +64,6 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it stopped because `sshepherd-test-lu` is there, run the [T42. Recorded Agent Keys And Added Key LU Teardown](../teardown/T42-recorded-agent-keys-and-added-key-lu.md), then start this setup again.
 
-> [!EXPECTED]
->
-> One line.
->
-> `Identity added:`, the path of `sshepherd-test-lu` in your `.ssh` folder, and `(sshepherd test lu)`.
+```text expected-result __unverified__
+Identity added: C:\Users\tony\.ssh\sshepherd-test-lu (sshepherd test lu)
+```

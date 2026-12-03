@@ -22,9 +22,9 @@ sshepherd keys add "$HOME\.ssh\sshepherd-test-h"
 >
 > There is no `Identity added:` line and no passphrase prompt, because `ssh-add` does not run.
 
-> [!EXPECTED]
->
-> One line: `the SSH agent already holds`, the fingerprint step 3 of the setup printed, then `sshepherd test h (ssh-ed25519)`.
+```text expected-result
+the SSH agent already holds SHA256:8bqVmN8FV9xfBz5bviqVQA2sTkkdt4HtjDL/XtIdnSA sshepherd test h (ssh-ed25519)
+```
 
 ### 2. Check the message is on standard output
 
@@ -36,9 +36,9 @@ sshepherd keys add "$HOME\.ssh\sshepherd-test-h"
 sshepherd keys add "$HOME\.ssh\sshepherd-test-h" 2>$null
 ```
 
-> [!EXPECTED]
->
-> One line: `the SSH agent already holds`, the fingerprint step 3 of the setup printed, then `sshepherd test h (ssh-ed25519)`.
+```text expected-result
+the SSH agent already holds SHA256:8bqVmN8FV9xfBz5bviqVQA2sTkkdt4HtjDL/XtIdnSA sshepherd test h (ssh-ed25519)
+```
 
 ### 3. Add it again with no terminal
 
@@ -58,9 +58,9 @@ sshepherd keys add "$HOME\.ssh\sshepherd-test-h" 2>$null
 >
 > There is no `keys add needs a terminal to ask for a passphrase` error.
 
-> [!EXPECTED]
->
-> One line: `the SSH agent already holds`, the fingerprint step 3 of the setup printed, then `sshepherd test h (ssh-ed25519)`.
+```text expected-result
+the SSH agent already holds SHA256:8bqVmN8FV9xfBz5bviqVQA2sTkkdt4HtjDL/XtIdnSA sshepherd test h (ssh-ed25519)
+```
 
 ### 4. Confirm with Windows that the agent holds the key once
 
@@ -72,11 +72,9 @@ sshepherd keys add "$HOME\.ssh\sshepherd-test-h" 2>$null
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> Every key line step 2 of the setup recorded, plus exactly one more line, the same line the setup's `ssh-keygen` printed for the test key: `256`, its fingerprint, then `sshepherd test h (ED25519)`.
->
-> If the setup recorded `The agent has no identities.`, that new line is the only output.
+```text expected-result
+256 SHA256:8bqVmN8FV9xfBz5bviqVQA2sTkkdt4HtjDL/XtIdnSA sshepherd test h (ED25519)
+```
 
 > [!TEARDOWN]
 >

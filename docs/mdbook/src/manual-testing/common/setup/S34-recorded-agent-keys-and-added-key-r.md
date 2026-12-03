@@ -22,7 +22,7 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it prints an error, this console is not at the root of the repository: change to it, then run this step again.
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 2. Record the keys the agent holds
@@ -35,11 +35,9 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> One line for each key the agent holds, or `The agent has no identities.`
->
-> Keep the output: it is checked against later.
+```text expected-result
+The agent has no identities.
+```
 
 ### 3. Make the test key and add it to the agent
 
@@ -66,8 +64,6 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it stopped because `sshepherd-test-r` is there, run whichever of these teardowns belongs to the test that left it, then start this setup again: [T14. Free Name R Teardown](../teardown/T14-free-name-r.md) or [T29. Recorded Agent Keys And Added Key R Teardown](../teardown/T29-recorded-agent-keys-and-added-key-r.md).
 
-> [!EXPECTED]
->
-> One line.
->
-> `Identity added:`, the path of `sshepherd-test-r` in your `.ssh` folder, and `(sshepherd test r)`.
+```text expected-result
+Identity added: C:\Users\tony\.ssh\sshepherd-test-r (sshepherd test r)
+```

@@ -46,25 +46,32 @@ sshepherd keys add-new sshepherd-test-c
 >
 > With no `--comment`, the comment is `ssh-keygen`'s default, expected to be your user and computer name.
 
-> [!EXPECTED]
->
-> `ssh-keygen` prints `Generating public/private ed25519 key pair.`, `Enter passphrase (empty for no passphrase):` and `Enter same passphrase again:`.
->
-> Then `Your identification has been saved in` and the path of `sshepherd-test-c` in your `.ssh` folder, `Your public key has been saved in` and the same path with `.pub` added, `The key fingerprint is:`, then the fingerprint starting `SHA256:` and the default comment, `The key's randomart image is:`, and an 11-line randomart picture, different for every key.
->
-> Then sshepherd prints what `keys generate` prints.
->
-> `created`, the same fingerprint, the default comment, then `(ssh-ed25519)`.
->
-> Two spaces, `private key, keep it secret:` and the path of `sshepherd-test-c` in your `.ssh` folder.
->
-> Two spaces, `public key, give it to servers and sites such as GitHub:` and the same path with `.pub` added.
->
-> Two spaces, `next: run`, then, in backticks, `sshepherd keys add` and the private key's path.
->
-> Then `ssh-add` asks `Enter passphrase for`, the path of `sshepherd-test-c`, and `:`.
->
-> The fingerprint is different for every new key: note it, because steps 4 and 5 look for it.
+```text expected-result __unverified__
+Generating public/private ed25519 key pair.
+Enter passphrase (empty for no passphrase):
+Enter same passphrase again:
+Your identification has been saved in C:\Users\tony\.ssh\sshepherd-test-c
+Your public key has been saved in C:\Users\tony\.ssh\sshepherd-test-c.pub
+The key fingerprint is:
+SHA256:7Tn2kWqZ0bYcR5vLm8sJd3hXf1gPu6eAo9iKy4wNtBs tony@DESKTOP-NEW
+The key's randomart image is:
++--[ED25519 256]--+
+|  .o.            |
+| . +.o           |
+|. = * .          |
+| + B = .         |
+|o B * = S        |
+|.=.B.+ +         |
+|o.*=E.o          |
+|.o=*o+           |
+|.o+=+.           |
++----[SHA256]-----+
+created SHA256:7Tn2kWqZ0bYcR5vLm8sJd3hXf1gPu6eAo9iKy4wNtBs tony@DESKTOP-NEW (ssh-ed25519)
+  private key, keep it secret: C:\Users\tony\.ssh\sshepherd-test-c
+  public key, give it to servers and sites such as GitHub: C:\Users\tony\.ssh\sshepherd-test-c.pub
+  next: run `sshepherd keys add C:\Users\tony\.ssh\sshepherd-test-c`
+Enter passphrase for C:\Users\tony\.ssh\sshepherd-test-c:
+```
 
 ### 2. Give up when ssh-add asks
 
@@ -88,15 +95,9 @@ sshepherd keys add-new sshepherd-test-c
 >
 > This is what sshepherd prints today, not what the definition requires.
 
-> [!EXPECTED]
->
-> One line on standard error, in which each path is that of `sshepherd-test-c` in your `.ssh` folder:
->
-> `the new key at`, the path, ` was made but not added to the SSH agent: ssh-add stopped with exit code: 1; its message above says why, and `, then, in backticks, `sshepherd keys add` and the path, then ` tries again`;
->
-> then a code location in square brackets, worked out from today's source as `[crates\cli\src\commands\keys_command.rs:246:17]`, whose line and column change with the code;
->
-> then `; `, in backticks `sshepherd keys add` and the path, ` adds it`, and one more code location in square brackets.
+```text expected-result __unverified__
+the new key at C:\Users\tony\.ssh\sshepherd-test-c was made but not added to the SSH agent: ssh-add stopped with exit code: 1; its message above says why, and `sshepherd keys add C:\Users\tony\.ssh\sshepherd-test-c` tries again [crates\cli\src\commands\keys_command.rs:246:17]; `sshepherd keys add C:\Users\tony\.ssh\sshepherd-test-c` adds it [crates\cli\src\commands\keys_command.rs:372:27]
+```
 
 ### 3. Check the key stayed on disk
 
@@ -123,9 +124,9 @@ True
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> The same lines step 2 of the setup recorded, with no line for the fingerprint you noted in step 1.
+```text expected-result __unverified__
+The agent has no identities.
+```
 
 ### 5. Add the key with the command the error gave
 
@@ -141,15 +142,11 @@ True
 sshepherd keys add "$HOME\.ssh\sshepherd-test-c"
 ```
 
-> [!EXPECTED]
->
-> Three lines.
->
-> `Enter passphrase for`, the path of `sshepherd-test-c` in your `.ssh` folder, and `:`.
->
-> `Identity added:`, the same path, and the default comment in brackets.
->
-> `added`, the fingerprint you noted in step 1, the default comment, then ``(ssh-ed25519); the agent keeps it until `sshepherd keys remove` removes it``.
+```text expected-result __unverified__
+Enter passphrase for C:\Users\tony\.ssh\sshepherd-test-c:
+Identity added: C:\Users\tony\.ssh\sshepherd-test-c (tony@DESKTOP-NEW)
+added SHA256:7Tn2kWqZ0bYcR5vLm8sJd3hXf1gPu6eAo9iKy4wNtBs tony@DESKTOP-NEW (ssh-ed25519); the agent keeps it until `sshepherd keys remove` removes it
+```
 
 > [!TEARDOWN]
 >

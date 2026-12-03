@@ -24,7 +24,7 @@
 >
 > The error shows at once, on standard error, with no `ssh-keygen` output and no passphrase prompt.
 
-```text expected-result __unverified__
+```text expected-result
 keys add-new needs a terminal to ask for a passphrase
 ```
 
@@ -38,7 +38,7 @@ keys add-new needs a terminal to ask for a passphrase
 Test-Path "$HOME\.ssh\sshepherd-test-d", "$HOME\.ssh\sshepherd-test-d.pub"
 ```
 
-```text expected-result __unverified__
+```text expected-result
 False
 False
 ```
@@ -53,9 +53,9 @@ False
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> The same lines step 2 of the setup recorded.
+```text expected-result
+The agent has no identities.
+```
 
 > [!TEARDOWN]
 >

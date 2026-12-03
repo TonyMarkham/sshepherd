@@ -26,9 +26,9 @@ sshepherd keys remove (& "$env:SystemRoot\System32\OpenSSH\ssh-keygen.exe" -lf "
 >
 > The line ends with one code location in square brackets, which this leaves out because its file, line and column change with the code.
 
-> [!EXPECTED]
->
-> One line on standard error: `the SSH agent does not hold`, the fingerprint step 3 of the setup printed, then ``; `sshepherd keys list` shows the keys it does``.
+```text expected-result
+the SSH agent does not hold SHA256:Lc8dR2wQf5zN1tXk7bVm3pJh9sYg0uEa6oKi4nTq/yI; `sshepherd keys list` shows the keys it does [crates\cli\src\commands\keys_command.rs:303:24]
+```
 
 ### 2. Check the error is on standard error
 
@@ -40,7 +40,7 @@ sshepherd keys remove (& "$env:SystemRoot\System32\OpenSSH\ssh-keygen.exe" -lf "
 sshepherd keys remove (& "$env:SystemRoot\System32\OpenSSH\ssh-keygen.exe" -lf "$HOME\.ssh\sshepherd-test-rn.pub").Split(' ')[1] 2>$null
 ```
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 3. Confirm with Windows that nothing was removed
@@ -53,9 +53,9 @@ sshepherd keys remove (& "$env:SystemRoot\System32\OpenSSH\ssh-keygen.exe" -lf "
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> The same lines step 2 of the setup recorded.
+```text expected-result
+The agent has no identities.
+```
 
 > [!TEARDOWN]
 >

@@ -32,9 +32,9 @@
 (Get-ChildItem \\.\pipe\ | Where-Object Name -like 'pageant*').Name
 ```
 
-> [!EXPECTED]
->
-> One line: `pageant.`, your user name, `.`, and a long hash of letters and digits, which is your own.
+```text expected-result __unverified__
+pageant.tony.434cad1e953290aa16c2afd739e94ac8f9ec415f292bfefdbe58152b304deadb
+```
 
 ### 3. Run status
 
@@ -50,15 +50,11 @@ sshepherd status
 >
 > There is no `warning:` line, because `ssh` still uses the Windows service, and no `next:` line.
 
-> [!EXPECTED]
->
-> Three lines.
->
-> `running (automatic) at \\.\pipe\openssh-ssh-agent`.
->
-> `also found: Pageant at` and `\\.\pipe\` followed by the name step 2 listed.
->
-> `ssh uses: the Windows ssh-agent service at \\.\pipe\openssh-ssh-agent`.
+```text expected-result __unverified__
+running (automatic) at \\.\pipe\openssh-ssh-agent
+also found: Pageant at \\.\pipe\pageant.tony.434cad1e953290aa16c2afd739e94ac8f9ec415f292bfefdbe58152b304deadb
+ssh uses: the Windows ssh-agent service at \\.\pipe\openssh-ssh-agent
+```
 
 ### 4. Check every line is on standard output
 
@@ -70,9 +66,11 @@ sshepherd status
 sshepherd status 2>$null
 ```
 
-> [!EXPECTED]
->
-> The same three lines step 3 printed.
+```text expected-result __unverified__
+running (automatic) at \\.\pipe\openssh-ssh-agent
+also found: Pageant at \\.\pipe\pageant.tony.434cad1e953290aa16c2afd739e94ac8f9ec415f292bfefdbe58152b304deadb
+ssh uses: the Windows ssh-agent service at \\.\pipe\openssh-ssh-agent
+```
 
 > [!TEARDOWN]
 >

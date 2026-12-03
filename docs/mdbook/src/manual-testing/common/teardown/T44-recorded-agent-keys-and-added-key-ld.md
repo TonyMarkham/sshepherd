@@ -22,11 +22,9 @@
 >
 > The agent is locked when the setup added the test key and this lists no line for `sshepherd test ld`.
 
-> [!EXPECTED]
->
-> The lines step 2 of the setup recorded, plus one ending `sshepherd test ld (ED25519)`.
->
-> If the setup recorded `The agent has no identities.`, the test key's line is the only output.
+```text expected-result __unverified__
+256 SHA256:l/SSCCA7A7tbx8JMTxryIS3n17grOW5A52bHBYSGoXw sshepherd test ld (ED25519)
+```
 
 ### 2. Only if step 1 found the agent locked: unlock it
 
@@ -88,9 +86,9 @@ Agent unlocked.
 >
 > If it stopped with `the agent is not running …`, go on: the last step checks the agent, and says what to do.
 
-> [!EXPECTED]
->
-> One line from `ssh-add`, saying it removed the test key or could not remove it, or nothing if the test key's files are already gone.
+```text expected-result __unverified__
+Identity removed: C:\Users\tony\.ssh\sshepherd-test-ld.pub ED25519 (sshepherd test ld)
+```
 
 ### 4. Confirm the test key's files are gone
 
@@ -121,9 +119,9 @@ False
 >
 > If it lists a key the setup did not record, something other than this test added it while the test ran, since step 3 stops while the test key is still held: note which key it is in your report.
 
-> [!EXPECTED]
->
-> The same lines step 2 of the setup recorded.
+```text expected-result __unverified__
+The agent has no identities.
+```
 
 ### 6. Confirm the agent is running and starts at boot
 

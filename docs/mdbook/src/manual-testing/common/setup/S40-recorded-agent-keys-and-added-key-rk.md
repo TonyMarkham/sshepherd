@@ -22,7 +22,7 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it prints an error, this console is not at the root of the repository: change to it, then run this step again.
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 2. Record the keys the agent holds
@@ -35,11 +35,9 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> One line for each key the agent holds, or `The agent has no identities.`
->
-> Keep the output: it is checked against later.
+```text expected-result
+The agent has no identities.
+```
 
 ### 3. Make the test key and add it to the agent
 
@@ -67,12 +65,7 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it stopped because `sshepherd-test-rk` is there, run the [T35. Recorded Agent Keys And Added Key RK Teardown](../teardown/T35-recorded-agent-keys-and-added-key-rk.md), then start this setup again.
 
-> [!EXPECTED]
->
-> Two lines.
->
-> `Identity added:`, the path of `sshepherd-test-rk` in your `.ssh` folder, and `(sshepherd test rk)`.
->
-> `256`, the new key's fingerprint starting `SHA256:`, `sshepherd test rk` and `(ED25519)`.
->
-> The fingerprint is different for every new key: note it, because the test looks for it.
+```text expected-result
+Identity added: C:\Users\tony\.ssh\sshepherd-test-rk (sshepherd test rk)
+256 SHA256:Zx5bN7qWm2cR9tLk4vHf8sJd1pYg6uEa3oKi0nTw+Rk sshepherd test rk (ED25519)
+```

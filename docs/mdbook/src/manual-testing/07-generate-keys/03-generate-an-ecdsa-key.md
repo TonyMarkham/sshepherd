@@ -28,23 +28,31 @@ sshepherd keys generate sshepherd-test-e --type ecdsa --comment "sshepherd test 
 >
 > The type in brackets at the end of sshepherd's first line is `(ecdsa-sha2-nistp256)`, not `(ssh-ed25519)`.
 
-> [!EXPECTED]
->
-> `ssh-keygen` prints `Generating public/private ecdsa key pair.`, `Enter passphrase (empty for no passphrase):` and `Enter same passphrase again:`.
->
-> Then `Your identification has been saved in` and the path of `sshepherd-test-e` in your `.ssh` folder, `Your public key has been saved in` and the same path with `.pub` added, `The key fingerprint is:`, then the fingerprint starting `SHA256:` and `sshepherd test e`, `The key's randomart image is:`, and an 11-line randomart picture, different for every key.
->
-> Then sshepherd prints four lines.
->
-> `created`, the same fingerprint, then `sshepherd test e (ecdsa-sha2-nistp256)`.
->
-> Two spaces, `private key, keep it secret:` and the path of `sshepherd-test-e` in your `.ssh` folder.
->
-> Two spaces, `public key, give it to servers and sites such as GitHub:` and the same path with `.pub` added.
->
-> Two spaces, `next: run`, then, in backticks, `sshepherd keys add` and the private key's path.
->
-> The fingerprint is different for every new key: note it, because later steps look for it.
+```text expected-result
+Generating public/private ecdsa key pair.
+Enter passphrase (empty for no passphrase):
+Enter same passphrase again:
+Your identification has been saved in C:\Users\tony\.ssh\sshepherd-test-e
+Your public key has been saved in C:\Users\tony\.ssh\sshepherd-test-e.pub
+The key fingerprint is:
+SHA256:ulY87iUjxWTYolDb4BdyJLByqEsgRSmHpuqZjczlx5s sshepherd test e
+The key's randomart image is:
++---[ECDSA 256]---+
+| o+o=.+          |
+|o+o+ B +         |
+|Bo+ o = +        |
+|=o . o =         |
+|o.  .  .S        |
+|o. .   o+        |
+|= B . ooo..      |
+| B o ooo.+       |
+|    .Eo..        |
++----[SHA256]-----+
+created SHA256:ulY87iUjxWTYolDb4BdyJLByqEsgRSmHpuqZjczlx5s sshepherd test e (ecdsa-sha2-nistp256)
+  private key, keep it secret: C:\Users\tony\.ssh\sshepherd-test-e
+  public key, give it to servers and sites such as GitHub: C:\Users\tony\.ssh\sshepherd-test-e.pub
+  next: run `sshepherd keys add C:\Users\tony\.ssh\sshepherd-test-e`
+```
 
 ### 2. Confirm with Windows that the file holds an ECDSA key
 
@@ -56,9 +64,9 @@ sshepherd keys generate sshepherd-test-e --type ecdsa --comment "sshepherd test 
 & "$env:SystemRoot\System32\OpenSSH\ssh-keygen.exe" -lf "$HOME\.ssh\sshepherd-test-e.pub"
 ```
 
-> [!EXPECTED]
->
-> One line: `256`, the fingerprint sshepherd printed in step 1, `sshepherd test e` and `(ECDSA)`.
+```text expected-result
+256 SHA256:ulY87iUjxWTYolDb4BdyJLByqEsgRSmHpuqZjczlx5s sshepherd test e (ECDSA)
+```
 
 > [!TEARDOWN]
 >

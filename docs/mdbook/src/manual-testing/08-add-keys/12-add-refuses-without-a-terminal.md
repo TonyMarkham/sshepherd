@@ -28,8 +28,8 @@
 >
 > The error shows at once, on standard error, with no passphrase prompt and no `ssh-add` output.
 
-```text expected-result __unverified__
-keys add needs a terminal to ask for a passphrase
+```text expected-result
+keys add needs a terminal to ask for a passphrase [crates\cli\src\commands\keys_command.rs:241:5]
 ```
 
 ### 2. Confirm with Windows that the key was not added
@@ -42,9 +42,9 @@ keys add needs a terminal to ask for a passphrase
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-> [!EXPECTED]
->
-> The same lines step 2 of the setup recorded, with no line for `sshepherd test t`.
+```text expected-result
+The agent has no identities.
+```
 
 > [!TEARDOWN]
 >

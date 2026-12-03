@@ -26,15 +26,11 @@ sshepherd status
 >
 > There is no `warning:` line and no `next:` line.
 
-> [!EXPECTED]
->
-> Three lines.
->
-> `running (automatic) at \\.\pipe\openssh-ssh-agent`.
->
-> `also found: Git for Windows' ssh-agent at`, then the socket path as Windows names it: your temporary folder, then the `ssh-` folder and the `agent.` file step 3 of the setup printed, joined by backslashes.
->
-> `ssh uses: the Windows ssh-agent service at \\.\pipe\openssh-ssh-agent`.
+```text expected-result __unverified__
+running (automatic) at \\.\pipe\openssh-ssh-agent
+also found: Git for Windows' ssh-agent at C:\Users\tony\AppData\Local\Temp\ssh-Vb7mKp3xQe9w\agent.2416
+ssh uses: the Windows ssh-agent service at \\.\pipe\openssh-ssh-agent
+```
 
 ### 2. Only if Git's agent was missing from step 1: show Git Bash's temporary folder
 
@@ -50,9 +46,9 @@ sshepherd status
 cmd //c echo %TEMP%
 ```
 
-> [!EXPECTED]
->
-> A Windows path to a temporary folder, such as the `AppData\Local\Temp` folder in your home folder.
+```text expected-result __unverified__
+C:\Users\tony\AppData\Local\Temp
+```
 
 ### 3. Only if Git's agent was missing from step 1: show PowerShell's temporary folder
 
@@ -68,11 +64,9 @@ cmd //c echo %TEMP%
 $env:TEMP
 ```
 
-> [!EXPECTED]
->
-> The same folder step 2 named.
->
-> If they name different folders, note both in your report.
+```text expected-result __unverified__
+C:\Users\tony\AppData\Local\Temp
+```
 
 ### 4. Check all three lines are on standard output
 
@@ -84,9 +78,11 @@ $env:TEMP
 sshepherd status 2>$null
 ```
 
-> [!EXPECTED]
->
-> The same three lines step 1 printed.
+```text expected-result __unverified__
+running (automatic) at \\.\pipe\openssh-ssh-agent
+also found: Git for Windows' ssh-agent at C:\Users\tony\AppData\Local\Temp\ssh-Vb7mKp3xQe9w\agent.2416
+ssh uses: the Windows ssh-agent service at \\.\pipe\openssh-ssh-agent
+```
 
 ### 5. Confirm the socket file with Windows
 

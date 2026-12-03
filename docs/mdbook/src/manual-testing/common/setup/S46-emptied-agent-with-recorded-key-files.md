@@ -22,7 +22,7 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it prints an error, this console is not at the root of the repository: change to it, then run this step again.
 
-```text expected-result __unverified__
+```text expected-result
 ```
 
 ### 2. Check what the agent holds and what the teardown can add back
@@ -70,13 +70,9 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > Otherwise stop this test here, since nothing has been changed: the teardown could not add that key back.
 
-> [!EXPECTED]
->
-> One line for each key the agent holds: its `SHA256:` fingerprint, then the private key file in your `.ssh` folder whose `.pub` file has that fingerprint.
->
-> When there is no such private key file, the line is instead the one `ssh-add -l` lists for that key, with its size, fingerprint, comment and type, followed by `(no file)`.
->
-> When the agent holds no keys, the only line is `The agent has no identities.`
+```text expected-result
+The agent has no identities.
+```
 
 ### 3. Record the agent's keys
 
@@ -127,11 +123,9 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 >
 > If it stopped because `ssh-add -l` printed nothing, or because no private key file was found for one of the agent's keys, stop this test here: nothing has been changed, so there is nothing to tear down.
 
-> [!EXPECTED]
->
-> One line for each key recorded: its `SHA256:` fingerprint, then its private key file, the same lines step 2 printed.
->
-> When the agent holds no keys, the only line is `The agent has no identities.`
+```text expected-result
+The agent has no identities.
+```
 
 ### 4. Empty the agent
 
@@ -151,7 +145,7 @@ Set-Alias sshepherd (Resolve-Path .\target\release\sshepherd.exe)
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -D
 ```
 
-```text expected-result __unverified__
+```text expected-result
 All identities removed.
 ```
 
@@ -165,6 +159,6 @@ All identities removed.
 & "$env:SystemRoot\System32\OpenSSH\ssh-add.exe" -l
 ```
 
-```text expected-result __unverified__
+```text expected-result
 The agent has no identities.
 ```

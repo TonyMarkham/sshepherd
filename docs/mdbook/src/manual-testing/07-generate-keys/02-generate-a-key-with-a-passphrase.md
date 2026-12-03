@@ -26,21 +26,31 @@
 sshepherd keys generate sshepherd-test-p --comment "sshepherd test p"
 ```
 
-> [!EXPECTED]
->
-> `ssh-keygen` prints `Generating public/private ed25519 key pair.`, `Enter passphrase (empty for no passphrase):` and `Enter same passphrase again:`.
->
-> Then `Your identification has been saved in` and the path of `sshepherd-test-p` in your `.ssh` folder, `Your public key has been saved in` and the same path with `.pub` added, `The key fingerprint is:`, then the fingerprint starting `SHA256:` and `sshepherd test p`, `The key's randomart image is:`, and an 11-line randomart picture, different for every key.
->
-> Then sshepherd prints four lines.
->
-> `created`, the same fingerprint, then `sshepherd test p (ssh-ed25519)`.
->
-> Two spaces, `private key, keep it secret:` and the path of `sshepherd-test-p` in your `.ssh` folder.
->
-> Two spaces, `public key, give it to servers and sites such as GitHub:` and the same path with `.pub` added.
->
-> Two spaces, `next: run`, then, in backticks, `sshepherd keys add` and the private key's path.
+```text expected-result
+Generating public/private ed25519 key pair.
+Enter passphrase (empty for no passphrase):
+Enter same passphrase again:
+Your identification has been saved in C:\Users\tony\.ssh\sshepherd-test-p
+Your public key has been saved in C:\Users\tony\.ssh\sshepherd-test-p.pub
+The key fingerprint is:
+SHA256:KLUOk8qKVz81YZ1ALJTlX3J8V0av4fV688Ll3/S6pk0 sshepherd test p
+The key's randomart image is:
++--[ED25519 256]--+
+|     ..=o      .+|
+|      o.o  .   .o|
+|      ...o..+ o +|
+|     o oo.o+ o =.|
+|    = o.S..   o .|
+| . ..=  o      ..|
+|  o. ... .   .E+o|
+|...   o      o+o*|
+|o.     .    .o++*|
++----[SHA256]-----+
+created SHA256:KLUOk8qKVz81YZ1ALJTlX3J8V0av4fV688Ll3/S6pk0 sshepherd test p (ssh-ed25519)
+  private key, keep it secret: C:\Users\tony\.ssh\sshepherd-test-p
+  public key, give it to servers and sites such as GitHub: C:\Users\tony\.ssh\sshepherd-test-p.pub
+  next: run `sshepherd keys add C:\Users\tony\.ssh\sshepherd-test-p`
+```
 
 ### 2. Check the private key cannot be read without the passphrase
 
@@ -56,11 +66,9 @@ sshepherd keys generate sshepherd-test-p --comment "sshepherd test p"
 & "$env:SystemRoot\System32\OpenSSH\ssh-keygen.exe" -y -P '' -f "$HOME\.ssh\sshepherd-test-p"
 ```
 
-> [!EXPECTED]
->
-> One line: `Load key "`, the path of `sshepherd-test-p` in your `.ssh` folder, then `": incorrect passphrase supplied to decrypt private key`.
->
-> No key is printed.
+```text expected-result
+Load key "C:\Users\tony\.ssh\sshepherd-test-p": incorrect passphrase supplied to decrypt private key
+```
 
 ### 3. Check the private key can be read with the passphrase
 
@@ -78,11 +86,10 @@ sshepherd keys generate sshepherd-test-p --comment "sshepherd test p"
 & "$env:SystemRoot\System32\OpenSSH\ssh-keygen.exe" -y -f "$HOME\.ssh\sshepherd-test-p"
 ```
 
-> [!EXPECTED]
->
-> `Enter passphrase:`, then one line: `ssh-ed25519`, a space, the key's text, which is different for every key, a space and `sshepherd test p`.
->
-> Note the key it prints: the next step compares it with the public key file.
+```text expected-result
+Enter passphrase:
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDtvAOvKW1V2Pua6aiSOXjsR6t9UP81qS2Lg4Qh+h70F sshepherd test p
+```
 
 ### 4. Compare with the public key file
 
@@ -94,9 +101,9 @@ sshepherd keys generate sshepherd-test-p --comment "sshepherd test p"
 Get-Content "$HOME\.ssh\sshepherd-test-p.pub"
 ```
 
-> [!EXPECTED]
->
-> One line whose first two fields, `ssh-ed25519` and the text after it, are the same as in the key step 3 printed.
+```text expected-result
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDtvAOvKW1V2Pua6aiSOXjsR6t9UP81qS2Lg4Qh+h70F sshepherd test p
+```
 
 > [!TEARDOWN]
 >

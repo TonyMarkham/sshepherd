@@ -45,11 +45,8 @@
 >
 > If it stopped with `the agent is not running …`, go on: the last step checks the agent, and says what to do.
 
-> [!EXPECTED]
->
-> One line from `ssh-add` for each key a failure made, saying it removed the key or could not remove it.
->
-> If nothing was made, nothing is printed.
+```text expected-result
+```
 
 ### 2. Confirm none of the files is there
 
@@ -61,7 +58,7 @@
 Test-Path "$HOME\.ssh\sshepherd-test-y", "$HOME\.ssh\sshepherd-test-y.pub", "$HOME\.ssh\sshepherd-test-y.pub.pub"
 ```
 
-```text expected-result __unverified__
+```text expected-result
 False
 False
 False
@@ -83,7 +80,7 @@ Get-Service ssh-agent | Select-Object Status, StartType
 >
 > Run this teardown again, then [01. Windows SSH Agent](../../00-before-you-start/01-windows-ssh-agent.md) for whatever still differs.
 
-```text expected-result __unverified__
+```text expected-result
  Status StartType
  ------ ---------
 Running Automatic
