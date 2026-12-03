@@ -63,4 +63,4 @@
 
 > [!NEXT]
 >
-> [Manual Testing](../../README.md)
+> [Coverage](../../coverage.md)

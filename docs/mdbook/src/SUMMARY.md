@@ -216,3 +216,4 @@
       - [T52. Backed-Up SSH Config And Pageant Not Running Teardown](manual-testing/common/teardown/T52-backed-up-ssh-config-and-pageant-not-running.md)
       - [T53. Unset SSH_AUTH_SOCK And Free Test Pipe Teardown](manual-testing/common/teardown/T53-unset-ssh-auth-sock-and-free-test-pipe.md)
       - [T54. Stopped Disabled Agent And App Agent Teardown](manual-testing/common/teardown/T54-stopped-disabled-agent-and-app-agent.md)
+  - [Coverage](manual-testing/coverage.md)
